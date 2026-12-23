@@ -4,7 +4,7 @@
  * and optionally mass_queue (Music Assistant Queue Actions) for the queue tray and grouping checks.
  * Built by a non-developer with help from Claude (Anthropic). Provided as-is under the MIT license.
  */
-const CCM_VERSION = '2.13.0';
+const CCM_VERSION = '2.13.0-2';
 
 /* Languages. The card follows the language of the Home Assistant user's profile; `language: en` (or de, …)
    in the card config picks one. Texts are looked up by their English wording in MAEP_STRINGS (end of this file);
@@ -354,7 +354,7 @@ class MaepThisDevice {
     const out = [];
     if (cfg && cfg.sendspin_library) out.push(cfg.sendspin_library);
     if (MAEP_SRC) { try { out.push(new URL('ma-easy-player-sendspin.js?v=' + CCM_VERSION, MAEP_SRC).href); } catch (e) { /* ignore */ } }
-    out.push('https://cdn.jsdelivr.net/gh/deejay4959/ma-easy-player-card@v' + CCM_VERSION + '/ma-easy-player-sendspin.js');
+    out.push('https://cdn.jsdelivr.net/gh/salentizzero/ma-easy-player-card-fork@v' + CCM_VERSION + '/ma-easy-player-sendspin.js');
     return out;
   }
   loadLib(cfg) {
