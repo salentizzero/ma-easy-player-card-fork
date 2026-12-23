@@ -1292,13 +1292,14 @@ class MAEasyPlayerCard extends HTMLElement {
     const art = this.shadowRoot.querySelector('.np > .art');
     if (!art) return;
     const r = this.getBoundingClientRect(), w = r.width;
-    /* fixed_height: shrink the cover until Now Playing fits the card's height down to the main volume row,
-       in every layout (the buttons below it may scroll when there is little room). */
+    /* fixed_height: shrink the cover until all of Now Playing fits the card's height, down to the Lyrics / Up next
+       buttons, in every layout (it only scrolls when even the smallest cover doesn't fit). */
     if (this._view === 'now' && this.classList.contains(w > 700 ? 'fixh' : 'fixhm')) {
       const view = this.shadowRoot.querySelector('.view'), vr = this.shadowRoot.querySelector('.volrow');
       if (!view || !vr) return;
       if (art.style.maxWidth) { art.style.maxWidth = ''; art.style.marginInline = ''; }
-      const over = Math.max(art.getBoundingClientRect().bottom, vr.getBoundingClientRect().bottom) + view.scrollTop + 16 - view.getBoundingClientRect().bottom;
+      const nb = this.shadowRoot.querySelector('.np .npbtns'), nbB = nb && nb.offsetParent ? nb.getBoundingClientRect().bottom : 0;
+      const over = Math.max(art.getBoundingClientRect().bottom, vr.getBoundingClientRect().bottom, nbB) + view.scrollTop + 16 - view.getBoundingClientRect().bottom;
       if (over > 0) { art.style.maxWidth = Math.max(120, Math.floor(art.getBoundingClientRect().height - over)) + 'px'; art.style.marginInline = 'auto'; }
       return;
     }
@@ -3595,6 +3596,12 @@ img.broken{display:none}
 :host(.fixhm) .main.isnow .topbtns > *{flex:none}
 /* The mini player sits at the bottom of the card instead of floating 96px above the screen's bottom edge. */
 :host(.fixhm) .mini{position:relative;bottom:auto;margin-bottom:0}
+/* Slightly smaller controls, so cover, buttons and volume all fit a phone screen. */
+:host(.fixhm) .np{gap:12px;padding:14px}
+:host(.fixhm) .sq.sm{width:40px;height:40px;border-radius:13px}:host(.fixhm) .sq.sm svg{width:18px;height:18px}
+:host(.fixhm) .sq.md{width:48px;height:48px;border-radius:16px}:host(.fixhm) .sq.md svg{width:22px;height:22px}
+:host(.fixhm) .bigplay{width:62px;height:62px}:host(.fixhm) .bigplay svg{width:28px;height:28px}
+:host(.fixhm) .npbtns .qbtn{height:42px}
 }
 
 `;
