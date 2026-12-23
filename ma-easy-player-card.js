@@ -1137,7 +1137,7 @@ class MAEasyPlayerCard extends HTMLElement {
    * and mute work on the whole group, and a two-speaker button shows each speaker's own volume and mute.
    * The group uses Music Assistant's own group volume and group mute (through
    * Music Assistant Queue Actions). Without it, or when a speaker sends its volume or mute elsewhere
-   * (volume_entities, mute_scripts), the card moves every speaker by the same amount itself.
+   * (volume_entities, mute_scripts), the card scales the speakers itself, the same way Music Assistant does.
    * group_volume: false turns all of this off. */
   _groupMembers() {
     const P = this._player, s = this._st(P);
@@ -1165,7 +1165,8 @@ class MAEasyPlayerCard extends HTMLElement {
     return Math.min(100, Math.max(0, n)) / 100;
   }
   _groupKey(rows) { return this._player + '|' + rows.map((x) => x.member).sort().join(','); }
-  _groupLevel(rows) { return rows.reduce((t, x) => t + x.level, 0) / rows.length; }
+  /* Like Music Assistant: a group's volume is the level of its loudest speaker. */
+  _groupLevel(rows) { return Math.max(...rows.map((x) => x.level)); }
   _groupMuted(rows) { return rows.every((x) => x.muted); }
   /* Music Assistant can do the group itself when every speaker is a plain Music Assistant speaker. */
   _groupPid(rows) {
@@ -1180,12 +1181,12 @@ class MAEasyPlayerCard extends HTMLElement {
     if (pid) return this._ma('players/cmd/group_volume', { player_id: pid, volume_level: Math.round(v * 100) }).catch(() => this._groupVolSpread(rows, v));
     return this._groupVolSpread(rows, v);
   }
-  /* Move every speaker by the same amount so the average lands on v (speakers at 0 or 100 pass their share on). */
+  /* Without Music Assistant's group volume, do what it does: from the loudest speaker, scale every speaker
+     toward 100 (louder) or toward 0 (quieter), so their balance is kept. */
   _groupVolSpread(rows, v) {
-    const clamp = (x) => Math.min(1, Math.max(0, x)), total = v * rows.length;
-    let lo = -1, hi = 1;
-    for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (rows.reduce((t, x) => t + clamp(x.level + mid), 0) < total) lo = mid; else hi = mid; }
-    return Promise.all(rows.map((x) => this._volSet(x.entity, clamp(x.level + hi))));
+    const top = this._groupLevel(rows);
+    const lvl = (c) => (v >= top ? (top >= 1 ? c : c + (1 - c) * (v - top) / (1 - top)) : (top > 0 ? c * v / top : 0));
+    return Promise.all(rows.map((x) => this._volSet(x.entity, Math.min(1, Math.max(0, lvl(x.level))))));
   }
   _groupMute(rows, want) {
     const pid = this._groupPid(rows);
