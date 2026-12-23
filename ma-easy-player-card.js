@@ -3549,6 +3549,7 @@ const MAEP_ED_DEFAULTS = {
   fullscreen_idle: 15, fullscreen_return: 120, background_blur: 70, min_art_width: 400,
   instant_mix: true, equalizer: true, sleep_timer: true, queue_settings: true, mix_size: 50, mix_provider: 'plex',
   discover_rows: 12, search_limit: 12, genre_limit: 24, genre_min_tracks: 15, genre_shuffle_size: 100,
+  show_group_members: false,
 };
 const MAEP_ED_LABELS = {
   entity: 'Default speaker',
@@ -3556,6 +3557,7 @@ const MAEP_ED_LABELS = {
   exclude: 'Hide these speakers',
   pinned: 'Pin to the top of the speaker list',
   no_group: 'Never group these speakers',
+  show_group_members: 'Also list the speakers of a sync group on their own',
   compact: 'Compact layout (small tablets)',
   min_height: 'Minimum card height',
   background_blur: 'Background art blur',
@@ -3693,6 +3695,7 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'exclude', selector: mpMany },
         { name: 'pinned', selector: mpMany },
         { name: 'no_group', selector: mpMany },
+        { name: 'show_group_members', selector: { boolean: {} } },
       ] },
       { type: 'expandable', name: 'maep_layout', flatten: true, title: T_('Layout and buttons'), icon: 'mdi:view-dashboard-outline', schema: [
         { name: 'compact', selector: { boolean: {} } },
@@ -3982,6 +3985,7 @@ const MAEP_STRINGS = {
     // editor labels
     'Default speaker': 'Standard-Lautsprecher', 'Only show these speakers': 'Nur diese Lautsprecher zeigen', 'Hide these speakers': 'Diese Lautsprecher ausblenden',
     'Pin to the top of the speaker list': 'Oben in der Lautsprecherliste anheften', 'Never group these speakers': 'Diese Lautsprecher nie gruppieren',
+    'Also list the speakers of a sync group on their own': 'Lautsprecher einer Sync-Gruppe zusätzlich einzeln anzeigen',
     'Compact layout (small tablets)': 'Kompaktes Layout (kleine Tablets)', 'Minimum card height': 'Mindesthöhe der Karte', 'Background art blur': 'Unschärfe des Cover-Hintergrunds',
     'Find sharper art below this width': 'Schärferes Cover suchen unter dieser Breite', 'Display only (TV / wall screen, no buttons)': 'Nur Anzeige (TV / Wandbildschirm, keine Tasten)',
     'Home button goes to (dashboard path)': 'Start-Taste führt zu (Dashboard-Pfad)', 'Show the Stop all music button': 'Taste „Alle Musik stoppen“ zeigen',
