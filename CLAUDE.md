@@ -10,8 +10,9 @@ Der Fork gehört `salentizzero` und ist öffentlich. Hier dürfen keine privaten
 - Bevor du etwas behauptest, schau im Code nach. Sag klar, was du geprüft hast und was nur eine Vermutung ist.
 
 ## Ziel
-So wenige Änderungen wie möglich gegenüber dem Original, damit sich Updates vom Original leicht übernehmen lassen.
-Neue Optionen sind standardmässig aus, damit sich die Karte ohne Option wie das Original verhält.
+Der Fork wird eigenständig weiterentwickelt. Der Code des Originals darf frei verändert werden, auch das Standardverhalten.
+Die Karte folgt der Logik von Music Assistant: Wo Karte und MA verschieden rechnen oder anzeigen, wird die Karte an MA angepasst, nicht umgekehrt.
+Updates vom Original werden nicht mehr laufend übernommen.
 
 ## Regeln
 - `CCM_VERSION` (Zeile 7, aktuell `'2.13.0'`) nicht ändern. Der Wert steckt in der jsDelivr-Adresse der Sendspin-Datei (rund Zeile 357) und zeigt auf das Original-Repo. Unser Stand wird nur über das Git-Tag unterschieden.
@@ -22,7 +23,7 @@ Neue Optionen sind standardmässig aus, damit sich die Karte ohne Option wie das
 
 ## Wichtige Stellen (Zeilen von v2.13.0, können sich verschieben)
 - `_speakers()` rund Zeile 882–903: baut die Lautsprecherliste. Zeile 890 versteckt die Mitglieder einer MA-Sync-Gruppe, sobald die Gruppe angeboten wird.
-- Gruppen-Lautstärke und Gruppen-Mute rund Zeile 1136–1200. Mit `group_volume: false` ausschaltbar.
+- Gruppen-Lautstärke und Gruppen-Mute rund Zeile 1136–1200. Mit `group_volume: false` ausschaltbar. Gruppenwert wie in MA = lautester Lautsprecher (`_groupLevel`); ohne MA-Gruppenbefehl skaliert `_groupVolSpread` die Lautsprecher wie MA (`set_group_volume`).
 - Visueller Editor rund Zeile 3540–3830, Speichern in `_changed()`.
 
 ## Aufgaben
@@ -35,4 +36,4 @@ Neue Optionen sind standardmässig aus, damit sich die Karte ohne Option wie das
 ## Release und Update
 - Release auf GitHub mit Tag `v2.13.0-N` (N hochzählen), Ziel `main`.
 - In HACS als benutzerdefiniertes Repository, Kategorie Dashboard.
-- Änderungen vom Original holen: auf GitHub „Sync fork“. Konflikte sind vor allem an Zeile 890 zu erwarten.
+- Kein „Sync fork“ mehr: Er würde Änderungen vom Original über unsere legen und Konflikte erzeugen. Einzelne Verbesserungen aus dem Original nur gezielt und von Hand übernehmen.
