@@ -516,6 +516,15 @@ class MAEasyPlayerCard extends HTMLElement {
     /* min_height: lower the card's minimum height for small screens (default 640). */
     if (this._config.min_height != null) { const mh = Number(this._config.min_height) || 0; this.style.setProperty('--maep-minh', mh + 'px'); this.style.setProperty('--maep-npminh', Math.max(0, mh - 80) + 'px'); }
     else { this.style.removeProperty('--maep-minh'); this.style.removeProperty('--maep-npminh'); }
+    /* fixed_height / fixed_height_mobile: keep the card at one height, in pixels or "screen" (the visible screen below
+       Home Assistant's top bar); every page then scrolls inside the card. The mobile value counts when the card is
+       700px or narrower (the phone layout) and falls back to fixed_height. */
+    const fh = (x) => (x == null || x === '' ? null : String(x).trim().toLowerCase() === 'screen'
+      ? 'calc(100dvh - var(--header-height, 56px) - env(safe-area-inset-top, 0px) - 16px)' : Number(x) > 0 ? Number(x) + 'px' : null);
+    const fhD = fh(this._config.fixed_height), fhM = fh(this._config.fixed_height_mobile) || fhD;
+    this.classList.toggle('fixh', !!fhD); this.classList.toggle('fixhm', !!fhM);
+    if (fhD) this.style.setProperty('--maep-fh', fhD); else this.style.removeProperty('--maep-fh');
+    if (fhM) this.style.setProperty('--maep-fhm', fhM); else this.style.removeProperty('--maep-fhm');
     /* compact: smaller transport buttons on one row, for small tablets. */
     this.classList.toggle('compact', !!this._config.compact);
     /* background_blur: how soft the album-art background is, in px (default 70; 0 = sharp). */
@@ -3562,6 +3571,13 @@ img.broken{display:none}
 .lyrbox.tr .ll{font-size:18px}
 .pwr{width:40px;height:40px}
 }
+/* fixed_height / fixed_height_mobile: one height for the card; every page scrolls inside it. */
+:host(.fixh) .wrap{height:var(--maep-fh);min-height:0}
+:host(.fixh) .view{overflow-y:auto}
+@container maep (max-width:700px){
+:host(.fixhm) .wrap{height:var(--maep-fhm);min-height:0}
+:host(.fixhm) .view,:host(.fixhm) .view.scroll{overflow-y:auto}
+}
 
 `;
 
@@ -3589,6 +3605,8 @@ const MAEP_ED_LABELS = {
   show_group_members: 'Also list the speakers of a sync group on their own',
   compact: 'Compact layout (small tablets)',
   min_height: 'Minimum card height',
+  fixed_height: 'Fixed card height (pixels or “screen”)',
+  fixed_height_mobile: 'Fixed card height on narrow cards (pixels or “screen”)',
   background_blur: 'Background art blur',
   min_art_width: 'Find sharper art below this width',
   display_only: 'Display only (TV / wall screen, no buttons)',
@@ -3656,6 +3674,8 @@ const MAEP_ED_HELP = {
   include: 'Leave empty to show every Music Assistant speaker.',
   no_group: 'They can be played to directly but never get an Add button.',
   min_height: 'Default is 640. Lower it for small screens.',
+  fixed_height: 'Keeps the card at one height; every page scrolls inside it. “screen” fits the visible screen below the Home Assistant top bar. Empty: the card grows with its content.',
+  fixed_height_mobile: 'Used when the card is 700 px wide or narrower (phone layout). Empty: same as above.',
   show_discover: 'Turn off any menu button you don’t use. Now Playing always shows.',
   stop_all_script: 'Optional. Leave empty and Stop all music stops every playing speaker.',
   mix_provider: 'Tried first for the mix. Plex works best. Songs it doesn’t have use the service they’re playing from (Tidal, Spotify, …).',
@@ -3730,6 +3750,8 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'compact', selector: { boolean: {} } },
         { name: 'display_only', selector: { boolean: {} } },
         { name: 'min_height', selector: num(200, 2000, 10, 'px') },
+        { name: 'fixed_height', selector: { text: {} } },
+        { name: 'fixed_height_mobile', selector: { text: {} } },
         { name: 'background_blur', selector: { number: { min: 0, max: 150, step: 5, mode: 'slider', unit_of_measurement: 'px' } } },
         { name: 'min_art_width', selector: { number: { min: 0, max: 1000, step: 50, mode: 'box', unit_of_measurement: 'px' } } },
         { name: 'show_playing_on', selector: { boolean: {} } },
@@ -4044,6 +4066,10 @@ const MAEP_STRINGS = {
     'Leave empty to show every Music Assistant speaker.': 'Leer lassen, um alle Music-Assistant-Lautsprecher zu zeigen.',
     'They can be played to directly but never get an Add button.': 'Sie lassen sich direkt bespielen, bekommen aber nie eine Hinzufügen-Taste.',
     'Default is 640. Lower it for small screens.': 'Standard ist 640. Für kleine Bildschirme verringern.',
+    'Fixed card height (pixels or “screen”)': 'Feste Kartenhöhe (Pixel oder „screen“)',
+    'Fixed card height on narrow cards (pixels or “screen”)': 'Feste Kartenhöhe bei schmaler Karte (Pixel oder „screen“)',
+    'Keeps the card at one height; every page scrolls inside it. “screen” fits the visible screen below the Home Assistant top bar. Empty: the card grows with its content.': 'Die Karte bleibt immer gleich hoch, jede Seite scrollt in der Karte. „screen“ passt sie an den sichtbaren Bildschirm unter der Home-Assistant-Kopfzeile an. Leer: Die Karte wächst mit dem Inhalt.',
+    'Used when the card is 700 px wide or narrower (phone layout). Empty: same as above.': 'Gilt, wenn die Karte 700 px oder schmaler ist (Handy-Layout). Leer: wie oben.',
     'Turn off any menu button you don’t use. Now Playing always shows.': 'Schalte Menütasten aus, die du nicht brauchst. „Läuft gerade“ ist immer da.',
     'Optional. Leave empty and Stop all music stops every playing speaker.': 'Optional. Leer lassen, dann stoppt „Alle Musik stoppen“ jeden spielenden Lautsprecher.',
     'Tried first for the mix. Plex works best. Songs it doesn’t have use the service they’re playing from (Tidal, Spotify, …).': 'Wird für den Mix zuerst versucht. Plex funktioniert am besten. Songs, die es dort nicht gibt, nutzen den Dienst, von dem sie gerade laufen (Tidal, Spotify, …).',
