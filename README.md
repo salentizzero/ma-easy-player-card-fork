@@ -2,6 +2,14 @@
 
 A simple, touch-friendly [Music Assistant](https://www.music-assistant.io/) player card for Home Assistant dashboards. It's built for wall tablets, desktop and mobile dashboards: big album art, large buttons, and navigation that doesn't make you dig.
 
+> **This is a fork** of [MA Easy Player](https://github.com/deejay4959/ma-easy-player-card) by deejay4959 (Doug Middlebrooks), based on v2.13.0 and developed on its own. All credit for the card goes to the original author. Differences from the original:
+>
+> - **Group volume follows Music Assistant.** A group's volume is the level of its loudest speaker, the same value Music Assistant shows. − / + and the volume bar scale every speaker toward 0 or 100 and keep their balance, as Music Assistant does. This also fixes + lowering the group volume or doing nothing.
+> - **`show_group_members`** (off by default): also list the speakers of a Music Assistant sync group on their own, next to the group. Switch in the visual editor under **Speakers**.
+> - Versions are tagged `v2.13.0-N`.
+>
+> The rest of this README is the original documentation, with the install link and options updated for this fork.
+
 ![Now Playing](screenshot.jpg)
 
 | Discover | Search | Artists |
@@ -262,7 +270,7 @@ All of these need Music Assistant Queue Actions (`mass_queue`), except LIVE, Pla
 ### Through the Marketplace (recommended)
 
 1. Go to **Settings → Marketplace** and select **Add from link** (top right).
-2. Enter `https://github.com/deejay4959/ma-easy-player-card` and select **Add**. If asked for a type, choose **Dashboard**.
+2. Enter `https://github.com/salentizzero/ma-easy-player-card-fork` and select **Add**. If asked for a type, choose **Dashboard**.
 3. Open **MA Easy Player**, select **Install**, then refresh your browser.
 
 On Home Assistant older than 2026.11, use **HACS** instead: add the same link as a custom repository (category **Dashboard / Lovelace**) and install it.
@@ -353,11 +361,12 @@ include:
 | `stop_all_script` | string | none | Script to run for **Stop all music**. |
 | `show_stop_all` | boolean | `true` | Set to `false` to hide the **Stop all music** button. |
 | `volume_step` | number | `5` | Volume change per − / + press. |
-| `group_volume` | boolean | `true` | When the selected speaker plays to a group, the volume bar and mute work on the whole group, and a two-speaker button shows each speaker's own volume and mute. Uses Music Assistant's own group volume when Music Assistant Queue Actions is installed. Set to `false` to control only the selected speaker. |
+| `group_volume` | boolean | `true` | When the selected speaker plays to a group, the volume bar and mute work on the whole group, and a two-speaker button shows each speaker's own volume and mute. Uses Music Assistant's own group volume when Music Assistant Queue Actions is installed. As in Music Assistant, the group's volume is the level of its loudest speaker, and − / + scale every speaker toward 0 or 100. Set to `false` to control only the selected speaker. |
 | `pinned` | list | `[]` | Speakers listed first on the Speakers screen. |
 | `presets` | list | `[]` | One-tap groups (`name`, `leader`, `members`). |
 | `exclude` | list | `[]` | Speakers hidden from the Speakers screen. |
 | `include` | list | none | If set, **only** these speakers appear on the Speakers screen. |
+| `show_group_members` | boolean | `false` | Also list the speakers of a Music Assistant sync group on their own, next to the group. By default they are hidden while the card offers the group. |
 | `volume_entities` | map | none | Send a speaker's main volume slider to a different device, e.g. `media_player.living_room_tv: media_player.receiver` when the TV streamer's own volume is fixed and the receiver does the volume. The target can also be an `input_number` (its min to max is the slider's 0–100%), for a device you can only step by IR: an automation watches the number and presses volume up or down by the change. |
 | `mute_scripts` | map | none | Tapping the speaker icon next to the volume slider mutes/unmutes the speaker (or its `volume_entities` device). To do more, map a speaker to a script, e.g. one that mutes a receiver and another speaker together. |
 | `mute_states` | map | none | Show a speaker's mute icon from an `input_boolean`, e.g. for a soundbar muted by IR, where nothing reports whether it's muted. Pair it with a `mute_scripts` script that presses mute and toggles the helper. |
