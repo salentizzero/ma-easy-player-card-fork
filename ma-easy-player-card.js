@@ -512,6 +512,7 @@ class MAEasyPlayerCard extends HTMLElement {
     maepSetLang(this._hass, this._config);
     const th = String(this._config.color_theme || '').toLowerCase();
     if (['pink', 'blue', 'purple', 'orange', 'teal'].includes(th)) this.dataset.maepTheme = th; else delete this.dataset.maepTheme;
+    this._haColor();
     /* min_height: lower the card's minimum height for small screens (default 640). */
     if (this._config.min_height != null) { const mh = Number(this._config.min_height) || 0; this.style.setProperty('--maep-minh', mh + 'px'); this.style.setProperty('--maep-npminh', Math.max(0, mh - 80) + 'px'); }
     else { this.style.removeProperty('--maep-minh'); this.style.removeProperty('--maep-npminh'); }
@@ -533,8 +534,34 @@ class MAEasyPlayerCard extends HTMLElement {
   getCardSize() { return 14; }
   getGridOptions() { return { columns: 'full', rows: 10, min_rows: 8 }; }
 
+  /* color_theme: ha / ha_primary — take the accent or primary color from the Home Assistant profile or theme
+     (--accent-color / --primary-color) and derive the card's lighter and darker shades from it. */
+  _haColor() {
+    const P = ['--g', '--gx', '--gl', '--gl2', '--gd', '--gink', '--grgb', '--c', '--crgb'];
+    const name = { ha: '--accent-color', ha_primary: '--primary-color' }[String((this._config || {}).color_theme || '').toLowerCase()];
+    if (!name) {
+      if (this._haTh) { P.forEach((p) => this.style.removeProperty(p)); this._haTh = null; }
+      return;
+    }
+    const raw = this.isConnected ? getComputedStyle(this).getPropertyValue(name).trim() : '';
+    if (!raw || name + raw === this._haTh) return;
+    /* Let the browser turn any CSS color (hex, rgb(), name) into numbers. */
+    const cx = MAEasyPlayerCard._cx || (MAEasyPlayerCard._cx = document.createElement('canvas').getContext('2d'));
+    cx.fillStyle = '#000'; cx.fillStyle = raw;
+    const f = cx.fillStyle, h = /^#([0-9a-f]{6})$/i.exec(f);
+    const c = h ? [0, 2, 4].map((i) => parseInt(h[1].substr(i, 2), 16)) : (f.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+    const mix = (to, t) => c.map((v) => Math.round(v + (to - v) * t)), rgb = (a) => `rgb(${a.join(',')})`;
+    const light = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 > 0.5;
+    const v = { '--g': rgb(c), '--gx': rgb(mix(0, 0.55)), '--gl': rgb(mix(255, 0.8)), '--gl2': rgb(mix(255, 0.45)), '--gd': rgb(mix(0, 0.3)),
+      '--gink': light ? rgb(mix(0, 0.88)) : '#FFFFFF', '--grgb': c.join(','), '--c': rgb(mix(255, 0.45)), '--crgb': mix(255, 0.45).join(',') };
+    Object.keys(v).forEach((k) => this.style.setProperty(k, v[k]));
+    this._haTh = name + raw;
+  }
+
   set hass(hass) {
     this._hass = hass;
+    /* color_theme: ha / ha_primary — follow a change of the profile or theme colors, once HA has applied them. */
+    if (hass.themes !== this._thSeen || hass.selectedTheme !== this._selSeen) { this._thSeen = hass.themes; this._selSeen = hass.selectedTheme; requestAnimationFrame(() => this._haColor()); }
     if (maepSetLang(hass, this._config) && this._built) { this._sig = null; this._topSig = null; this._renderAll(); }
     if (!this._built) { this._build(); this._init(); }
     this._onHass();
@@ -559,6 +586,7 @@ class MAEasyPlayerCard extends HTMLElement {
 
   connectedCallback() {
     if (this._preview) this._pvFit();
+    this._haColor();
     this._lastTouch = Date.now();
     if (!this._tick) this._tick = setInterval(() => { this._tickProgress(); this._checkIdle(); this._radioStaleTick(); if (this._opt && Date.now() - this._opt.at >= 8000) { this._opt = null; this._sig = null; this._onHass(); } if (this._sleepLeft() !== this._sleepShown) { this._sleepShown = this._sleepLeft(); this._onHass(); } }, 1000);
     if (!this._lyrTick) this._lyrTick = setInterval(() => this._tickLyrics(), 250);
@@ -3705,7 +3733,7 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'background_blur', selector: { number: { min: 0, max: 150, step: 5, mode: 'slider', unit_of_measurement: 'px' } } },
         { name: 'min_art_width', selector: { number: { min: 0, max: 1000, step: 50, mode: 'box', unit_of_measurement: 'px' } } },
         { name: 'show_playing_on', selector: { boolean: {} } },
-        { name: 'color_theme', selector: { select: { mode: 'dropdown', options: [['', 'Green'], ['pink', 'Pink'], ['blue', 'Blue'], ['purple', 'Purple'], ['orange', 'Orange'], ['teal', 'Teal']].map(([value, l]) => ({ value, label: T_(l) })) } } },
+        { name: 'color_theme', selector: { select: { mode: 'dropdown', options: [['', 'Green'], ['pink', 'Pink'], ['blue', 'Blue'], ['purple', 'Purple'], ['orange', 'Orange'], ['teal', 'Teal'], ['ha', 'Home Assistant (accent color)'], ['ha_primary', 'Home Assistant (primary color)']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'station_badge', selector: { boolean: {} } },
         { name: 'artist_tap', selector: { select: { mode: 'dropdown', options: [['', 'Show their albums'], ['play', 'Play the artist']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'cover_swipe', selector: { boolean: {} } },
@@ -4032,6 +4060,7 @@ const MAEP_STRINGS = {
     'Leave empty to use this address on port 8095.': 'Leer lassen, um diese Adresse mit Port 8095 zu nutzen.',
     'Search results per type': 'Suchergebnisse pro Art', 'How many songs, artists, albums, … Search shows of each kind. The default is 12.': 'Wie viele Songs, Künstler, Alben, … die Suche jeweils zeigt. Standard ist 12.',
     'Green': 'Grün', 'Pink': 'Pink-Rot', 'Color': 'Farbe', 'The accent color of buttons, bars and highlights.': 'Die Akzentfarbe von Tasten, Balken und Hervorhebungen.', 'Blue': 'Blau', 'Purple': 'Lila', 'Orange': 'Orange', 'Teal': 'Türkis',
+    'Home Assistant (accent color)': 'Home Assistant (Akzentfarbe)', 'Home Assistant (primary color)': 'Home Assistant (Primärfarbe)',
     'Show the station logo on the song cover (radio)': 'Senderlogo auf dem Song-Cover zeigen (Radio)',
     'While a radio station plays a song with its own cover, the station logo shows as a small badge on it.': 'Spielt ein Radiosender einen Song mit eigenem Cover, erscheint das Senderlogo als kleines Abzeichen darauf.',
     'Artist': 'Künstler', 'Play {0}': '{0} abspielen', 'Tapping an artist': 'Tippen auf einen Künstler', 'Show their albums': 'Alben zeigen', 'Play the artist': 'Künstler abspielen',
