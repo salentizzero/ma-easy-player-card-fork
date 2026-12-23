@@ -396,6 +396,8 @@ include:
 | `ma_url` | string | this host, port 8095 | Discover: address of your Music Assistant server, used for artwork. |
 | `compact` | boolean | `false` | Smaller buttons on one row, for small tablets. |
 | `min_height` | number | `640` | Minimum card height in pixels; lower it for small screens. |
+| `fixed_height` | number or `screen` | none | Keeps the card at one height, and every page scrolls inside it. A number is pixels; `screen` fits the visible screen below the Home Assistant top bar. Without it, the card grows with its content. |
+| `fixed_height_mobile` | number or `screen` | `fixed_height` | The same for a card 700 px wide or narrower (the phone layout), e.g. `fixed_height: 800` with `fixed_height_mobile: screen`. |
 | `fullscreen` | boolean | `false` | Adds an expand button on Now Playing that hides the menus and top buttons (controls and volume stay). |
 | `fullscreen_idle` | number | `15` | Seconds with no touches, while music plays on Now Playing, before the card goes full screen by itself. `0` = manual only. |
 | `fullscreen_return` | number | `120` | After you leave full screen by hand, seconds to wait before it goes back on its own. |
