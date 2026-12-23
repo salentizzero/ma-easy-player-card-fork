@@ -15,7 +15,7 @@ Die Karte folgt der Logik von Music Assistant: Wo Karte und MA verschieden rechn
 Updates vom Original werden nicht mehr laufend übernommen.
 
 ## Regeln
-- `CCM_VERSION` (Zeile 7, aktuell `'2.13.0'`) nicht ändern. Der Wert steckt in der jsDelivr-Adresse der Sendspin-Datei (rund Zeile 357) und zeigt auf das Original-Repo. Unser Stand wird nur über das Git-Tag unterschieden.
+- `CCM_VERSION` (Zeile 7, aktuell `'2.13.0-2'`) ist die Versionsnummer der Karte und muss zum Release-Tag passen: Tag = `v` + `CCM_VERSION` (Tag `v2.13.0-2` → `'2.13.0-2'`). Vor jedem Release zuerst `CCM_VERSION` hochzählen und committen, dann das Tag setzen. Der Wert steckt in der jsDelivr-Adresse der Sendspin-Datei (rund Zeile 357), die auf diesen Fork zeigt; ohne passendes Tag findet sie die Datei dort nicht.
 - Vor jedem Commit: `node --check ma-easy-player-card.js`.
 - Ein Commit pro Änderung.
 - Neue Config-Optionen in snake_case. Soll eine Option im visuellen Editor erscheinen, braucht sie einen Eintrag in `MAEP_ED_DEFAULTS` (rund Zeile 3545), im Schema (rund Zeile 3736) und im Beschriftungsblock (rund Zeile 3590). Ein Boolean mit Wert `true` bleibt beim Speichern im Editor auch ohne diese Einträge erhalten.
@@ -33,6 +33,6 @@ Updates vom Original werden nicht mehr laufend übernommen.
 4. [x] Testen: Was passiert, wenn man ein Mitglied wählt, während die Gruppe ebenfalls sichtbar ist?
 
 ## Release und Update
-- Release auf GitHub mit Tag `v2.13.0-N` (N hochzählen), Ziel `main`.
+- Release auf GitHub mit Tag `v2.13.0-N` (N hochzählen, gleich wie `CCM_VERSION`), Ziel `main`.
 - In HACS als benutzerdefiniertes Repository, Kategorie Dashboard.
 - Kein „Sync fork“ mehr: Er würde Änderungen vom Original über unsere legen und Konflikte erzeugen. Einzelne Verbesserungen aus dem Original nur gezielt und von Hand übernehmen.
