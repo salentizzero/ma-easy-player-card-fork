@@ -521,7 +521,7 @@ class MAEasyPlayerCard extends HTMLElement {
        700px or narrower (the phone layout) and falls back to fixed_height. */
     /* Accept 700, "700px", "700 px", screen and "screen". */
     const fh = (x) => { const s = String(x == null ? '' : x).replace(/["'“”„]/g, '').trim().toLowerCase();
-      return !s ? null : s === 'screen' ? 'calc(100dvh - var(--header-height, 56px) - env(safe-area-inset-top, 0px) - 16px)' : parseFloat(s) > 0 ? parseFloat(s) + 'px' : null; };
+      return !s ? null : s === 'screen' ? 'calc(100dvh - var(--header-height, 56px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px)' : parseFloat(s) > 0 ? parseFloat(s) + 'px' : null; };
     const fhD = fh(this._config.fixed_height), fhM = fh(this._config.fixed_height_mobile) || fhD;
     this.classList.toggle('fixh', !!fhD); this.classList.toggle('fixhm', !!fhM);
     if (fhD) this.style.setProperty('--maep-fh', fhD); else this.style.removeProperty('--maep-fh');
