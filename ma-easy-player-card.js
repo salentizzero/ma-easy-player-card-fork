@@ -519,8 +519,9 @@ class MAEasyPlayerCard extends HTMLElement {
     /* fixed_height / fixed_height_mobile: keep the card at one height, in pixels or "screen" (the visible screen below
        Home Assistant's top bar); every page then scrolls inside the card. The mobile value counts when the card is
        700px or narrower (the phone layout) and falls back to fixed_height. */
-    const fh = (x) => (x == null || x === '' ? null : String(x).trim().toLowerCase() === 'screen'
-      ? 'calc(100dvh - var(--header-height, 56px) - env(safe-area-inset-top, 0px) - 16px)' : Number(x) > 0 ? Number(x) + 'px' : null);
+    /* Accept 700, "700px", "700 px", screen and "screen". */
+    const fh = (x) => { const s = String(x == null ? '' : x).replace(/["'“”„]/g, '').trim().toLowerCase();
+      return !s ? null : s === 'screen' ? 'calc(100dvh - var(--header-height, 56px) - env(safe-area-inset-top, 0px) - 16px)' : parseFloat(s) > 0 ? parseFloat(s) + 'px' : null; };
     const fhD = fh(this._config.fixed_height), fhM = fh(this._config.fixed_height_mobile) || fhD;
     this.classList.toggle('fixh', !!fhD); this.classList.toggle('fixhm', !!fhM);
     if (fhD) this.style.setProperty('--maep-fh', fhD); else this.style.removeProperty('--maep-fh');
@@ -1291,6 +1292,16 @@ class MAEasyPlayerCard extends HTMLElement {
     const art = this.shadowRoot.querySelector('.np > .art');
     if (!art) return;
     const r = this.getBoundingClientRect(), w = r.width;
+    /* fixed_height: shrink the cover until Now Playing fits the card's height down to the main volume row,
+       in every layout (the buttons below it may scroll when there is little room). */
+    if (this._view === 'now' && this.classList.contains(w > 700 ? 'fixh' : 'fixhm')) {
+      const view = this.shadowRoot.querySelector('.view'), vr = this.shadowRoot.querySelector('.volrow');
+      if (!view || !vr) return;
+      if (art.style.maxWidth) { art.style.maxWidth = ''; art.style.marginInline = ''; }
+      const over = Math.max(art.getBoundingClientRect().bottom, vr.getBoundingClientRect().bottom) + view.scrollTop + 16 - view.getBoundingClientRect().bottom;
+      if (over > 0) { art.style.maxWidth = Math.max(120, Math.floor(art.getBoundingClientRect().height - over)) + 'px'; art.style.marginInline = 'auto'; }
+      return;
+    }
     if (w < 520 || w > 700 || this._view !== 'now') { if (art.style.maxWidth) art.style.maxWidth = ''; return; }
     /* Fit down to the bottom of the main volume row (the buttons below it may scroll). */
     const vr = this.shadowRoot.querySelector('.volrow'); if (!vr) return;
@@ -3574,9 +3585,14 @@ img.broken{display:none}
 /* fixed_height / fixed_height_mobile: one height for the card; every page scrolls inside it. */
 :host(.fixh) .wrap{height:var(--maep-fh);min-height:0}
 :host(.fixh) .view{overflow-y:auto}
+/* Now Playing fills the card but never gets squeezed below its content: the page scrolls instead of cutting it off. */
+:host(.fixh) .np{min-height:0;flex:1 0 auto}
 @container maep (max-width:700px){
 :host(.fixhm) .wrap{height:var(--maep-fhm);min-height:0}
 :host(.fixhm) .view,:host(.fixhm) .view.scroll{overflow-y:auto}
+:host(.fixhm) .np{min-height:0;flex:1 0 auto}
+/* On Now Playing the top buttons sit right in the card's column (display:contents): keep them from growing into the free height. */
+:host(.fixhm) .main.isnow .topbtns > *{flex-grow:0}
 }
 
 `;
@@ -3674,7 +3690,7 @@ const MAEP_ED_HELP = {
   include: 'Leave empty to show every Music Assistant speaker.',
   no_group: 'They can be played to directly but never get an Add button.',
   min_height: 'Default is 640. Lower it for small screens.',
-  fixed_height: 'Keeps the card at one height; every page scrolls inside it. “screen” fits the visible screen below the Home Assistant top bar. Empty: the card grows with its content.',
+  fixed_height: 'Keeps the card at one height; every page scrolls inside it. Enter a number (pixels, e.g. 700) or screen to fit the visible screen below the Home Assistant top bar. Empty: the card grows with its content.',
   fixed_height_mobile: 'Used when the card is 700 px wide or narrower (phone layout). Empty: same as above.',
   show_discover: 'Turn off any menu button you don’t use. Now Playing always shows.',
   stop_all_script: 'Optional. Leave empty and Stop all music stops every playing speaker.',
@@ -4068,7 +4084,7 @@ const MAEP_STRINGS = {
     'Default is 640. Lower it for small screens.': 'Standard ist 640. Für kleine Bildschirme verringern.',
     'Fixed card height (pixels or “screen”)': 'Feste Kartenhöhe (Pixel oder „screen“)',
     'Fixed card height on narrow cards (pixels or “screen”)': 'Feste Kartenhöhe bei schmaler Karte (Pixel oder „screen“)',
-    'Keeps the card at one height; every page scrolls inside it. “screen” fits the visible screen below the Home Assistant top bar. Empty: the card grows with its content.': 'Die Karte bleibt immer gleich hoch, jede Seite scrollt in der Karte. „screen“ passt sie an den sichtbaren Bildschirm unter der Home-Assistant-Kopfzeile an. Leer: Die Karte wächst mit dem Inhalt.',
+    'Keeps the card at one height; every page scrolls inside it. Enter a number (pixels, e.g. 700) or screen to fit the visible screen below the Home Assistant top bar. Empty: the card grows with its content.': 'Die Karte bleibt immer gleich hoch, jede Seite scrollt in der Karte. Eine Zahl eingeben (Pixel, z. B. 700) oder screen, um die Karte an den sichtbaren Bildschirm unter der Home-Assistant-Kopfzeile anzupassen. Leer: Die Karte wächst mit dem Inhalt.',
     'Used when the card is 700 px wide or narrower (phone layout). Empty: same as above.': 'Gilt, wenn die Karte 700 px oder schmaler ist (Handy-Layout). Leer: wie oben.',
     'Turn off any menu button you don’t use. Now Playing always shows.': 'Schalte Menütasten aus, die du nicht brauchst. „Läuft gerade“ ist immer da.',
     'Optional. Leave empty and Stop all music stops every playing speaker.': 'Optional. Leer lassen, dann stoppt „Alle Musik stoppen“ jeden spielenden Lautsprecher.',
