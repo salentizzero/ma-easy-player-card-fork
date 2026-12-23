@@ -26,7 +26,7 @@ Neue Optionen sind standardmässig aus, damit sich die Karte ohne Option wie das
 - Visueller Editor rund Zeile 3540–3830, Speichern in `_changed()`.
 
 ## Aufgaben
-1. [ ] Option `show_group_members` (Standard aus): Mitglieder einer Sync-Gruppe zusätzlich zur Gruppe anzeigen. Änderung: in Zeile 890 die Bedingung um `&& !this._config.show_group_members` ergänzen.
+1. [x] Option `show_group_members` (Standard aus): Mitglieder einer Sync-Gruppe zusätzlich zur Gruppe anzeigen. Änderung: in Zeile 890 die Bedingung um `&& !this._config.show_group_members` ergänzen.
 2. [ ] Schalter für `show_group_members` im visuellen Editor (Default, Schema, Beschriftung).
 3. [ ] Release anlegen (siehe unten) und in HACS testen.
 4. [ ] Testen: Was passiert, wenn man ein Mitglied wählt, während die Gruppe ebenfalls sichtbar ist?
