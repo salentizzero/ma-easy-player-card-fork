@@ -27,7 +27,7 @@ Neue Optionen sind standardmässig aus, damit sich die Karte ohne Option wie das
 
 ## Aufgaben
 1. [x] Option `show_group_members` (Standard aus): Mitglieder einer Sync-Gruppe zusätzlich zur Gruppe anzeigen. Änderung: in Zeile 890 die Bedingung um `&& !this._config.show_group_members` ergänzen.
-2. [ ] Schalter für `show_group_members` im visuellen Editor (Default, Schema, Beschriftung).
+2. [x] Schalter für `show_group_members` im visuellen Editor (Default, Schema, Beschriftung).
 3. [ ] Release anlegen (siehe unten) und in HACS testen.
 4. [ ] Testen: Was passiert, wenn man ein Mitglied wählt, während die Gruppe ebenfalls sichtbar ist?
 5. [ ] Optional: beim Entwickler ein Issue oder einen Pull Request für die Option anlegen.
