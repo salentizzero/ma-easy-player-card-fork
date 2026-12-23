@@ -382,7 +382,7 @@ include:
 | `genre_shuffle_size` | number | `100` | Discover: songs queued when you shuffle a genre. |
 | `search_limit` | number | `12` | Search: results shown per kind (songs, artists, albums, …), up to 200. |
 | `language` | string | automatic | Language of the card's text: follows your Home Assistant profile, or set `en` or `de`. Anything not yet translated stays in English. |
-| `color_theme` | string | green | Accent color: `pink` (pink-red), `blue`, `purple`, `orange` or `teal`. |
+| `color_theme` | string | green | Accent color: `pink` (pink-red), `blue`, `purple`, `orange`, `teal`, `ha` (the accent color from your Home Assistant profile or theme) or `ha_primary` (its primary color). |
 | `station_badge` | boolean | `true` | Radio: shows the station logo as a small badge on the song's cover. |
 | `artist_tap` | string | albums | Tapping an artist (Search, Artists, Discover) opens a page with all their albums; `play` starts the artist right away instead. |
 | `album_tap` | string | songs | Tapping an album opens its song list (tap a song to play the album from there); `play` starts the album right away instead. |
