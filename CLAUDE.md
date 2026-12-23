@@ -30,7 +30,7 @@ Updates vom Original werden nicht mehr laufend übernommen.
 1. [x] Option `show_group_members` (Standard aus): Mitglieder einer Sync-Gruppe zusätzlich zur Gruppe anzeigen. Änderung: in Zeile 890 die Bedingung um `&& !this._config.show_group_members` ergänzen.
 2. [x] Schalter für `show_group_members` im visuellen Editor (Default, Schema, Beschriftung).
 3. [x] Release anlegen (siehe unten) und in HACS testen.
-4. [ ] Testen: Was passiert, wenn man ein Mitglied wählt, während die Gruppe ebenfalls sichtbar ist?
+4. [x] Testen: Was passiert, wenn man ein Mitglied wählt, während die Gruppe ebenfalls sichtbar ist?
 
 ## Release und Update
 - Release auf GitHub mit Tag `v2.13.0-N` (N hochzählen), Ziel `main`.
