@@ -3583,16 +3583,18 @@ img.broken{display:none}
 .pwr{width:40px;height:40px}
 }
 /* fixed_height / fixed_height_mobile: one height for the card; every page scrolls inside it. */
-:host(.fixh) .wrap{height:var(--maep-fh);min-height:0}
+:host(.fixh) .box > .wrap{height:var(--maep-fh);min-height:0}
 :host(.fixh) .view{overflow-y:auto}
 /* Now Playing fills the card but never gets squeezed below its content: the page scrolls instead of cutting it off. */
 :host(.fixh) .np{min-height:0;flex:1 0 auto}
 @container maep (max-width:700px){
-:host(.fixhm) .wrap{height:var(--maep-fhm);min-height:0}
+:host(.fixhm) .box > .wrap{height:var(--maep-fhm);min-height:0}
 :host(.fixhm) .view,:host(.fixhm) .view.scroll{overflow-y:auto}
 :host(.fixhm) .np{min-height:0;flex:1 0 auto}
 /* On Now Playing the top buttons sit right in the card's column (display:contents): keep them from growing into the free height. */
-:host(.fixhm) .main.isnow .topbtns > *{flex-grow:0}
+:host(.fixhm) .main.isnow .topbtns > *{flex:none}
+/* The mini player sits at the bottom of the card instead of floating 96px above the screen's bottom edge. */
+:host(.fixhm) .mini{position:relative;bottom:auto;margin-bottom:0}
 }
 
 `;
