@@ -887,7 +887,7 @@ class MAEasyPlayerCard extends HTMLElement {
     });
     const children = new Set();
     /* Hide a group's members only when this card actually offers that group. */
-    all.forEach((e) => { const s = H.states[e]; if (s && s.attributes.mass_player_type === 'group' && !ex.has(e) && (!inc.length || inc.includes(e))) (this._baseMembers(e) || []).forEach((m) => children.add(m)); });
+    all.forEach((e) => { const s = H.states[e]; if (s && s.attributes.mass_player_type === 'group' && !ex.has(e) && (!inc.length || inc.includes(e)) && !this._config.show_group_members) (this._baseMembers(e) || []).forEach((m) => children.add(m)); });
     /* A speaker with a before_play_scripts entry stays listed while offline: its script wakes it when you play. */
     const wake = this._config.before_play_scripts || {};
     /* this_device: this browser's own player is always offered here, even with include / exclude lists. */
