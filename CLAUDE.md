@@ -93,7 +93,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 30. [x] Wächter für das Original (`.github/workflows/upstream-watch.yml`, montags; braucht eingeschaltete Issues): GitHub Action prüft wöchentlich, ob `deejay4959/ma-easy-player-card` neue Commits hat, und legt im Fork ein Issue mit der Liste an.
 31. [x] `card_background: cover`: dunkler Ton der Cover-Farbe hinter der Karte (`--maep-coverbg` aus `_coverApply()`, weicher Übergang), unabhängig von `color_theme`; im Editor als Schalter `maep_cardbg_cover` (wird in `_changed()` zu `card_background: cover`).
 32. [x] `keep_awake` (`playing` / `true` / `always`): Bildschirm bleibt an, solange Musik läuft bzw. immer, auf jeder Seite der Karte (`_wakeSync()` in `_onHass()`, `setConfig()`, `visibilitychange`; Screen Wake Lock, nur über https; Home-Assistant-App von Hand ausprobieren).
-33. [ ] Sanfter Farbwechsel bei `color_theme: cover` (vermutlich nur mit `CSS.registerProperty`, gilt für die ganze Seite).
+33. [x] Sanfter Farbwechsel bei `color_theme: cover`: in JavaScript Bild für Bild über 0,7 s (`_tintFade()`, `_tintStop()`), nicht mit `CSS.registerProperty` (gälte für die ganze Seite und könnte gleichnamige Variablen anderer Karten stören); „Bewegung reduzieren“ springt. Der Testaufbau ruft vor dem Messen `_tintStop(true)` auf.
 34. [ ] Eigene Screenshots für die README aus dem Testaufbau (Schublade, Cover als Hintergrund, Farbe aus dem Cover, feste Höhe), nur mit Testnamen und Testbild.
 
 ## Release und Update
