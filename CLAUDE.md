@@ -92,7 +92,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 29. [x] Editor-Prüfung im Regressionstest (Fall `editor` in `regress.py`): Jede Option kommt im Editor genau einmal vor, hat eine Beschriftung (`MAEP_ED_LABELS`) und eine deutsche Übersetzung; keine Option geht beim Umbau verloren.
 30. [x] Wächter für das Original (`.github/workflows/upstream-watch.yml`, montags; braucht eingeschaltete Issues): GitHub Action prüft wöchentlich, ob `deejay4959/ma-easy-player-card` neue Commits hat, und legt im Fork ein Issue mit der Liste an.
 31. [x] `card_background: cover`: dunkler Ton der Cover-Farbe hinter der Karte (`--maep-coverbg` aus `_coverApply()`, weicher Übergang), unabhängig von `color_theme`; im Editor als Schalter `maep_cardbg_cover` (wird in `_changed()` zu `card_background: cover`).
-32. [ ] `keep_awake`: Bildschirm bleibt an, solange auf Now Playing Musik läuft (Screen Wake Lock API; Home-Assistant-App ausprobieren).
+32. [x] `keep_awake` (`playing` / `true` / `always`): Bildschirm bleibt an, solange Musik läuft bzw. immer, auf jeder Seite der Karte (`_wakeSync()` in `_onHass()`, `setConfig()`, `visibilitychange`; Screen Wake Lock, nur über https; Home-Assistant-App von Hand ausprobieren).
 33. [ ] Sanfter Farbwechsel bei `color_theme: cover` (vermutlich nur mit `CSS.registerProperty`, gilt für die ganze Seite).
 34. [ ] Eigene Screenshots für die README aus dem Testaufbau (Schublade, Cover als Hintergrund, Farbe aus dem Cover, feste Höhe), nur mit Testnamen und Testbild.
 
