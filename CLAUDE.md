@@ -44,6 +44,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 - `.topbtns .pill.green` hat `flex-basis:100%`; `flex-grow:0` allein reicht nicht, es braucht `flex:none`.
 - `.mini` ist auf dem Handy `sticky` mit `bottom:96px` und `margin-bottom:96px` (Zeile 4511).
 - `:host(.x) .sel` schlägt ein einfaches `.sel` (höhere Spezifität).
+- `_gvFit()` muss nach `_artFit()` laufen: Das Panel der Einzellautstärken hängt an der Lautstärkezeile, und die verschiebt sich, wenn das Cover kleiner wird oder überlappt.
 - `.view.scroll.lnl` / `.lns` (A–Z-Listen) haben `contain:size` und `min-height:var(--lzmin)` (Zeile 4544); mit fester Höhe muss die Mindesthöhe weg, sonst ragt die Liste aus der Karte.
 
 ## Aufgaben
@@ -64,10 +65,11 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 15. [x] iPhone: Long-Press auf ein Cover öffnet nur noch das Menü der Karte, nicht zusätzlich „Bild sichern“ von iOS (`-webkit-touch-callout:none`, v2.14.0-2).
 16. [ ] `cover_style`: was das Cover macht, wenn Now Playing mit fester Höhe nicht Platz hat. Eine Variante nach der anderen, alle im Editor-Dropdown „Cover bei wenig Platz“:
     - [x] `shrink` (Standard): Cover wird kleiner (`_artFit()`).
-    - [x] `overlap`: Info-Teil schiebt sich mit Milchglas über das Cover, mindestens 45 % bleiben sichtbar; nur wenn Cover und Info untereinander stehen (v2.14.0-3).
+    - [x] `overlap`: Info-Teil schiebt sich mit Milchglas über das Cover, mindestens 45 % bleiben sichtbar; nur wenn Cover und Info untereinander stehen (v2.14.0-3). Mittig und Senderlogo im sichtbaren Teil des Covers (v2.14.0-4).
     - [ ] `background`: Cover scharf als ganzer Hintergrund, Titel und Steuerung unten auf einem Verlauf; auch für den Desktop.
     - [ ] `drawer`: Steuerung als Schublade, nach unten wischen zeigt das ganze Cover (Gesten: Cover-Wischen für nächsten Titel beachten).
     - [ ] `sticky`: Cover bleibt oben stehen, der Rest gleitet beim Scrollen darüber.
+17. [x] Mit fester Höhe öffnet die Liste der Einzellautstärken (`.gvols`) als Panel nach oben über Now Playing statt nach unten (`_gvFit()`, Klasse `gvpop`, v2.14.0-4).
 
 ## Release und Update
 - Ablauf: `CCM_VERSION` hochzählen (`2.14.0-N`) und committen, pushen, dann das Tag `v2.14.0-N` mit git setzen und pushen. Das Release selbst veröffentlichst du im Browser auf GitHub (Tag wählen, Ziel `main`); die `gh`-CLI ist nicht installiert.
