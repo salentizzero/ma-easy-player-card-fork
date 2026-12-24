@@ -48,6 +48,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 - `scrollHeight` zählt den Rahmen nicht mit: Wer `max-height` (mit `box-sizing:border-box`) daraus setzt, muss den Rahmen addieren, sonst erscheint eine kurze Scrollleiste.
 - `getGridOptions()` meldet mit fester Höhe `rows: 'auto'`, sonst 10 Zeilen wie im Original; ein `grid_options` im YAML der Karte gilt vorher.
 - `_gvFit()` muss nach `_artFit()` laufen: Das Panel der Einzellautstärken hängt an der Lautstärkezeile, und die verschiebt sich, wenn das Cover kleiner wird oder überlappt.
+- Absolut platzierte Elemente in einem Flex- oder Grid-Container beachten `align-self` / `justify-self`: Ein `center` lässt sie trotz `inset:0` auf den Inhalt schrumpfen (darum `align-self:stretch` beim Cover als Hintergrund).
 - `.view.scroll.lnl` / `.lns` (A–Z-Listen) haben `contain:size` und `min-height:var(--lzmin)` (Zeile 4544); mit fester Höhe muss die Mindesthöhe weg, sonst ragt die Liste aus der Karte.
 
 ## Aufgaben
@@ -69,7 +70,8 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 16. [ ] `cover_style`: was das Cover macht, wenn Now Playing mit fester Höhe nicht Platz hat. Eine Variante nach der anderen, alle im Editor-Dropdown „Cover bei wenig Platz“:
     - [x] `shrink` (Standard): Cover wird kleiner (`_artFit()`).
     - [x] `overlap`: Info-Teil schiebt sich mit Milchglas über das Cover, mindestens 45 % bleiben sichtbar; nur wenn Cover und Info untereinander stehen (v2.14.0-3). Mittig und Senderlogo im sichtbaren Teil des Covers (v2.14.0-4).
-    - [ ] `background`: Cover scharf als ganzer Hintergrund, Titel und Steuerung unten auf einem Verlauf; auch für den Desktop.
+    - [x] `background`: Cover scharf als ganzer Hintergrund, Titel und Steuerung unten auf einem Verlauf; gilt mit fester Höhe immer, in jedem Layout (Klasse `bgc`, `--bgh`, v2.14.0-7).
+    - [x] Pro Layout einstellbar: `cover_style_mobile` / `_medium` / `_wide` (`_coverStyle()`, v2.14.0-7).
     - [ ] `drawer`: Steuerung als Schublade, nach unten wischen zeigt das ganze Cover (Gesten: Cover-Wischen für nächsten Titel beachten).
     - [ ] `sticky`: Cover bleibt oben stehen, der Rest gleitet beim Scrollen darüber.
 17. [x] Mit fester Höhe öffnet die Liste der Einzellautstärken (`.gvols`) als Panel nach oben über Now Playing statt nach unten (`_gvFit()`, Klasse `gvpop`, v2.14.0-4).
@@ -77,6 +79,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 19. [x] Schmales Layout: − / Lautstärke / + auf eigener Zeile (`.vbr` in der Lautstärkezeile); Abstand unter dem Milchglas bei `overlap` (v2.14.0-6).
 20. [x] Lautsprecherseite kompakter: runde Knöpfe + / × / Haken, „Nicht gruppierbar“ in der Statuszeile, Option `show_speaker_tips` (v2.14.0-6).
 21. [x] `card_background` / `card_background_opacity`: Farbe hinter der ganzen Karte (`--maep-cardbg`, Klasse `cardbg`, `color-mix`) (v2.14.0-6).
+22. [ ] Einstellungen im visuellen Editor aufräumen: Es sind viele Optionen geworden; logischer gruppieren, einfacher und übersichtlicher machen (z. B. Gruppen nach Thema, Seltenes weiter nach hinten, Optionen pro Layout zusammen).
 
 ## Release und Update
 - Ablauf: `CCM_VERSION` hochzählen (`2.14.0-N`) und committen, pushen, dann das Tag `v2.14.0-N` mit git setzen und pushen. Das Release selbst veröffentlichst du im Browser auf GitHub (Tag wählen, Ziel `main`); die `gh`-CLI ist nicht installiert.
