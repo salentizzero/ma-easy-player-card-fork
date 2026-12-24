@@ -2351,13 +2351,14 @@ class MAEasyPlayerCard extends HTMLElement {
     const presets = (this._config.presets || []).concat(lsGet('maep.presets', []));
     const summary = leader ? [this._name(leader)].concat(added.map((m) => this._name(m))) : [];
     const leaderPlaying = !!leader && this._isPlaying(this._st(leader));
+    const tips = this._config.show_speaker_tips !== false;  /* the fork: show_speaker_tips: false hides the tips */
     return `<section class="groupbox">
-        <div class="ghead"><div><span class="kicker">${T_(leaderPlaying ? 'Playing on' : 'Selected')}</span><div class="gsum">${summary.length ? (summary.length > 1 ? T_('{0} speakers', summary.length) + ' · ' : '') + esc(summary.join(', ')) : T_('No speaker selected')}</div></div>
+        <div class="ghead"><div class="gline"><span class="kicker">${T_(leaderPlaying ? 'Playing on' : 'Selected')}</span><div class="gsum">${summary.length ? (summary.length > 1 ? T_('{0} speakers', summary.length) + ' · ' : '') + esc(summary.join(', ')) : T_('No speaker selected')}</div></div>
           <div class="row">${added.length ? `<button class="pill sm" data-a="savepreset">${T_('Save as one-tap group')}</button><button class="pill sm" data-a="ungroup">${T_('Ungroup all')}</button>` : ''}</div></div>
-        ${presets.length ? `<div class="row wrap"><span class="muted sm">${T_('One-tap groups:')}</span>${presets.map((p, i) => `<button class="pill cyan" data-a="preset" data-i="${i}">${esc(p.name)}</button>`).join('')}</div>${presets.length > (this._config.presets || []).length ? `<div class="muted sm">${T_('Long-press a saved group to delete it.')}</div>` : ''}` : '<div class="muted sm">' + T_('Tip: group some speakers, then “Save as one-tap group” to make a button for it. Long-press a saved group to delete it.') + '</div>'}
+        ${presets.length ? `<div class="row wrap"><span class="muted sm">${T_('One-tap groups:')}</span>${presets.map((p, i) => `<button class="pill cyan" data-a="preset" data-i="${i}">${esc(p.name)}</button>`).join('')}</div>${tips && presets.length > (this._config.presets || []).length ? `<div class="muted sm">${T_('Long-press a saved group to delete it.')}</div>` : ''}` : tips ? '<div class="muted sm">' + T_('Tip: group some speakers with +, then “Save as one-tap group” to make a button for it. Long-press a saved group to delete it.') + '</div>' : ''}
       </section>
       ${this._htmlThisDevice()}
-      <span class="sec">${esc(T_('Tap a speaker to control it · Add to group it with {0}', leader ? this._name(leader) : T_('the current speaker')))}</span>
+      ${tips ? `<span class="sec">${esc(T_('Tap a speaker to control it · + groups it with {0}', leader ? this._name(leader) : T_('the current speaker')))}</span>` : ''}
       <div class="spk">${sp.map((s) => {
         const e = s.entity_id, isLeader = e === leader, inGroup = added.includes(e), otherLeader = !isLeader && !inGroup ? this._leaderOf(e) : null;
         const solo = (this._config.no_group || []).includes(e) || (this._config.no_group || []).includes(leader);
@@ -2365,12 +2366,15 @@ class MAEasyPlayerCard extends HTMLElement {
         const pw = this._powerOf(e);
         const playing = this._isPlaying(s), title = s.attributes.media_title;
         const st = playing ? title || T_('Playing') : s.state === 'paused' || this._isPausedHere(e) ? T_('Paused') + (title ? ' · ' + title : '') : s.state === 'unavailable' ? T_('Asleep · wakes when you play') : pw === false ? T_('Off') : T_('Idle');
-        const status = isLeader ? st : inGroup ? T_('In this group') : otherLeader ? T_('Grouped with {0}', this._name(otherLeader)) : st;
-        let btn;
-        if (isLeader) btn = `<span class="tag sel">${T_('Selected')}</span>`;
-        else if (inGroup) btn = `<button class="pill sm red" data-a="unjoin" data-e="${e}">${T_('Remove')}</button>`;
-        else if (can) btn = `<button class="pill sm green" data-a="join" data-e="${e}">${T_('Add')}</button>`;
-        else btn = solo ? '' : `<span class="tag dash">${T_('Can’t group')}</span>`;
+        /* The fork: round buttons (check / × / +) instead of words, and “Can’t group” in the status line, so a speaker
+           takes one row less. */
+        const cant = !isLeader && !inGroup && !can && !solo;
+        const status0 = isLeader ? st : inGroup ? T_('In this group') : otherLeader ? T_('Grouped with {0}', this._name(otherLeader)) : st;
+        const status = cant ? T_('Can’t group') + ' · ' + status0 : status0;
+        let btn = '';
+        if (isLeader) btn = `<span class="circ sel" role="img" aria-label="${T_('Selected')}" title="${T_('Selected')}">${I.check}</span>`;
+        else if (inGroup) btn = `<button class="circ red" data-a="unjoin" data-e="${e}" aria-label="${esc(T_('Remove {0}', this._name(e)))}" title="${T_('Remove')}">${I.x}</button>`;
+        else if (can) btn = `<button class="circ add" data-a="join" data-e="${e}" aria-label="${esc(T_('Add {0}', this._name(e)))}" title="${T_('Add')}">${I.plus}</button>`;
         const move = leaderPlaying && !isLeader && !inGroup && s.state !== 'playing' ? `<button class="pill sm cyan" data-a="move" data-e="${e}">${T_('Move music here')}</button>` : '';
         /* Music here: its cover, play/pause and volume, without selecting the speaker first. Grouped speakers share
            the group's playback, so they only get their own volume. */
@@ -4334,6 +4338,11 @@ img.broken{display:none}
 .sbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:center;flex:0 1 auto;margin-left:auto;min-width:0}
 .tag{display:inline-flex;align-items:center;height:44px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.12)}
 .tag.sel{background:rgba(var(--grgb),.2);color:var(--gl)}
+.gline{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:2px;min-width:0}
+.sbtns .circ{font-size:24px;font-weight:500;color:var(--tx)}.sbtns .circ svg{width:20px;height:20px}
+.circ.add{border-color:rgba(var(--grgb),.5);background:linear-gradient(150deg,rgba(var(--grgb),.22),rgba(255,255,255,.05));color:var(--gl)}
+.circ.red{border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.14)}
+.circ.sel{border-color:transparent;background:rgba(var(--grgb),.2);color:var(--gl)}
 .orb.pic{position:relative;overflow:hidden}.orb.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sctl{flex:1 1 100%;gap:10px;margin:0}
 .sctl .circ{font-size:22px;font-weight:500}
@@ -4544,12 +4553,16 @@ img.broken{display:none}
 .tile{padding:8px;border-radius:18px}
 .spk{grid-template-columns:1fr}
 .scard{flex-wrap:wrap}
-.sbtns{width:100%;justify-content:flex-end}
+/* The fork: power and check / − / + stay on the speaker's name row; “Move music here” goes below it. */
+.spick{flex:1 1 0}
+.sbtns{display:contents}
+.sbtns .pill{order:1;flex:1 1 100%;justify-content:center}
+.sctl{order:2}
 .tracks{grid-template-columns:1fr}
 .searchbox{padding:14px;border-radius:24px}
 .sinput{height:52px}.sinput input{font-size:17px}
 .libhead .row{flex-wrap:wrap}
-.groupbox{padding:14px}
+.groupbox{padding:14px;gap:10px}
 .gsum{font-size:17px}
 /* 2.7.2: the bottom margin lets the last item (e.g. the bottom speaker) scroll up clear of the floating now-playing bar. */
 .mini{position:sticky;bottom:96px;z-index:4;margin-bottom:96px;background:linear-gradient(150deg,rgba(var(--grgb),.2),rgba(255,255,255,.05) 60%),rgba(14,17,28,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -4712,7 +4725,7 @@ const MAEP_ED_DEFAULTS = {
   fullscreen_idle: 15, fullscreen_return: 120, background_blur: 70, min_art_width: 400,
   instant_mix: true, equalizer: true, sleep_timer: true, queue_settings: true, mix_size: 50, mix_provider: 'plex',
   discover_rows: 12, search_limit: 12, genre_limit: 24, genre_min_tracks: 15, genre_shuffle_size: 100,
-  show_group_members: false,
+  show_group_members: false, show_speaker_tips: true,
 };
 const MAEP_ED_LABELS = {
   entity: 'Default speaker',
@@ -4721,6 +4734,7 @@ const MAEP_ED_LABELS = {
   pinned: 'Pin to the top of the speaker list',
   no_group: 'Never group these speakers',
   show_group_members: 'Also list the speakers of a sync group on their own',
+  show_speaker_tips: 'Show the tips on the Speakers page',
   compact: 'Compact layout (small tablets)',
   min_height: 'Minimum card height',
   fixed_height: 'Fixed card height (pixels or “screen”)',
@@ -4875,6 +4889,7 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'pinned', selector: mpMany },
         { name: 'no_group', selector: mpMany },
         { name: 'show_group_members', selector: { boolean: {} } },
+        { name: 'show_speaker_tips', selector: { boolean: {} } },
       ] },
       { type: 'expandable', name: 'maep_layout', flatten: true, title: T_('Layout and buttons'), icon: 'mdi:view-dashboard-outline', schema: [
         { name: 'compact', selector: { boolean: {} } },
@@ -5104,8 +5119,8 @@ const MAEP_STRINGS = {
     // speakers
     'Playing on': 'Läuft auf', '{0} speakers': '{0} Lautsprecher', 'Save as one-tap group': 'Als Gruppe speichern', 'Ungroup all': 'Alle trennen',
     'One-tap groups:': 'Gespeicherte Gruppen:',
-    'Tip: group some speakers, then “Save as one-tap group” to make a button for it. Long-press a saved group to delete it.': 'Tipp: Verbinde Lautsprecher über „Hinzufügen“ und tippe dann auf „Als Gruppe speichern“. Die Gruppe steht danach hier zur Auswahl. Zum Löschen lange darauf drücken.',
-    'Tap a speaker to control it · Add to group it with {0}': 'Lautsprecher antippen, um ihn zu steuern · „Hinzufügen“ gruppiert ihn mit {0}',
+    'Tip: group some speakers with +, then “Save as one-tap group” to make a button for it. Long-press a saved group to delete it.': 'Tipp: Verbinde Lautsprecher über „+“ und tippe dann auf „Als Gruppe speichern“. Die Gruppe steht danach hier zur Auswahl. Zum Löschen lange darauf drücken.',
+    'Tap a speaker to control it · + groups it with {0}': 'Lautsprecher antippen, um ihn zu steuern · „+“ gruppiert ihn mit {0}', 'Add {0}': '{0} hinzufügen',
     'the current speaker': 'dem aktuellen Lautsprecher', 'Playing': 'Spielt', 'Paused': 'Pausiert', 'Asleep · wakes when you play': 'Schläft · wacht beim Abspielen auf',
     'Idle': 'Bereit', 'In this group': 'In dieser Gruppe', 'Grouped with {0}': 'Gruppiert mit {0}', 'Selected': 'Ausgewählt', 'Pause {0}': '{0} pausieren',
     'Remove': 'Entfernen', 'Add': 'Hinzufügen', 'Can’t group': 'Nicht gruppierbar', 'Move music here': 'Musik hierher holen',
@@ -5236,6 +5251,7 @@ const MAEP_STRINGS = {
     'Cover when space is short': 'Cover bei wenig Platz', 'Make it smaller': 'Verkleinern', 'Slide the controls over it': 'Steuerung darüberschieben',
     'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout).': 'Mit fester Kartenhöhe, wenn „Läuft gerade“ nicht ganz Platz hat: das Cover verkleinern oder Titel und Steuerung darüberschieben (Handy-Layout).',
     'Show the station logo on the song cover (radio)': 'Senderlogo auf dem Song-Cover zeigen (Radio)',
+    'Show the tips on the Speakers page': 'Tipps auf der Lautsprecherseite zeigen',
     'While a radio station plays a song with its own cover, the station logo shows as a small badge on it.': 'Spielt ein Radiosender einen Song mit eigenem Cover, erscheint das Senderlogo als kleines Abzeichen darauf.',
     'Artist': 'Künstler', 'Play {0}': '{0} abspielen', 'Tapping an artist': 'Tippen auf einen Künstler', 'Show their albums': 'Alben zeigen', 'Play the artist': 'Künstler abspielen',
     'Show their albums (good for audio drama series), or start playing the artist right away.': 'Alben zeigen (praktisch für Hörspielreihen) oder den Künstler gleich abspielen.',
