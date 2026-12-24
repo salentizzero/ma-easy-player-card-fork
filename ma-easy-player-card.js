@@ -1646,7 +1646,9 @@ class MAEasyPlayerCard extends HTMLElement {
       if (info && info.style.marginTop) info.style.marginTop = '';
       np.style.removeProperty('--lap'); np.classList.remove('ovl');  /* measure without the panel's gap below */
       const nb = this.shadowRoot.querySelector('.np .npbtns'), nbB = nb && nb.offsetParent ? nb.getBoundingClientRect().bottom : 0;
-      let over = Math.max(art.getBoundingClientRect().bottom, vr.getBoundingClientRect().bottom, nbB) + view.scrollTop + 16 - view.getBoundingClientRect().bottom;
+      /* Room below the last row: Now Playing's own bottom padding (24px in the two-column layout), at least 16px. */
+      const pb = Math.max(16, parseFloat(getComputedStyle(np).paddingBottom) || 0);
+      let over = Math.max(art.getBoundingClientRect().bottom, vr.getBoundingClientRect().bottom, nbB) + view.scrollTop + pb - view.getBoundingClientRect().bottom;
       /* cover_style: overlap — slide the song info and controls up over the cover instead of shrinking it. At least 45%
          of the cover stays in view; past that the cover also gets smaller. Only where the info sits below the cover. */
       const ovl = this._config.cover_style === 'overlap' && info && getComputedStyle(info).display !== 'contents'
