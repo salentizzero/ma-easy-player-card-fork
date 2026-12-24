@@ -7,7 +7,7 @@ A simple, touch-friendly [Music Assistant](https://www.music-assistant.io/) play
 > - **Group volume follows Music Assistant.** A group's volume is the level of its loudest speaker, the same value Music Assistant shows. − / + and the volume bar scale every speaker toward 0 or 100 and keep their balance, as Music Assistant does. This also fixes + lowering the group volume or doing nothing.
 > - **`show_group_members`** (off by default): also list the speakers of a Music Assistant sync group on their own, next to the group. Switch in the visual editor under **Speakers**.
 > - **Colors from Home Assistant:** `color_theme: ha` uses the accent color of your Home Assistant profile or theme, `ha_primary` its primary color. They follow a theme change by themselves.
-> - **`fixed_height` and `fixed_height_mobile`:** keep the card at one height (pixels, or `screen` for the visible screen below the top bar), and every page scrolls inside it. On Now Playing the cover shrinks until everything fits; in the phone layout the controls are a little smaller. Set them under **Layout and buttons**.
+> - **`fixed_height` and `fixed_height_mobile`:** keep the card at one height (pixels, or `screen` for the visible screen below the top bar), and every page scrolls inside it. On Now Playing the cover shrinks until everything fits; in the phone layout the controls are a little smaller. Set them under **Layout and buttons**. On a sections dashboard the card then takes as many rows as it needs, so it doesn't run into the next section.
 > - Library pages load 50 items at a time instead of 120 (also the size of each part the A–Z lists load). `library_layout: list` from earlier fork versions still works; it is now called `library_view`.
 > - **`cover_style: overlap`:** with a fixed height, the song and controls slide over the cover instead of making it smaller.
 > - **Each speaker's volume opens upward** with a fixed height: the list for a group opens as a panel over Now Playing, above the volume row, instead of making the page longer.
@@ -416,7 +416,7 @@ include:
 | `search_limit` | number | `12` | Search: results shown per kind (songs, artists, albums, …), up to 200. |
 | `language` | string | automatic | Language of the card's text: follows your Home Assistant profile, or set `en` or `de`. Anything not yet translated stays in English. |
 | `color_theme` | string | green | Accent color: `pink` (pink-red), `blue`, `purple`, `orange`, `teal`, `ha` (the accent color from your Home Assistant profile or theme) or `ha_primary` (its primary color). |
-| `station_badge` | boolean | `true` | Radio: shows the station logo as a small badge on the song's cover. |
+| `station_badge` | boolean | `true` | Radio: shows the station logo as a small badge (a rounded square) on the song's cover. |
 | `artist_tap` | string | albums | Tapping an artist (Search, Artists, Discover) opens a page with all their albums; `play` starts the artist right away instead. |
 | `album_tap` | string | songs | Tapping an album opens its song list (tap a song to play the album from there); `play` starts the album right away instead. |
 | `playlist_tap` | string | songs | Tapping a playlist opens its song list (tap a song to play from there); `play` starts it right away instead. The play button on album, playlist and artist tiles always plays right away. |

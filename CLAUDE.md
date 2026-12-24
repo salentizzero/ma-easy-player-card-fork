@@ -44,6 +44,9 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 - `.topbtns .pill.green` hat `flex-basis:100%`; `flex-grow:0` allein reicht nicht, es braucht `flex:none`.
 - `.mini` ist auf dem Handy `sticky` mit `bottom:96px` und `margin-bottom:96px` (Zeile 4511).
 - `:host(.x) .sel` schlägt ein einfaches `.sel` (höhere Spezifität).
+- Im 2-spaltigen Layout (`:host(.mid) .np`) ist Now Playing ein Grid. Ein absolut platziertes Kind mit `grid-column` misst ab dem Grid-Bereich (innerhalb des Innenabstands), nicht ab `offsetParent`; darum hat `.gvols.gvpop` `grid-column:auto;grid-row:auto`.
+- `scrollHeight` zählt den Rahmen nicht mit: Wer `max-height` (mit `box-sizing:border-box`) daraus setzt, muss den Rahmen addieren, sonst erscheint eine kurze Scrollleiste.
+- `getGridOptions()` meldet mit fester Höhe `rows: 'auto'`, sonst 10 Zeilen wie im Original; ein `grid_options` im YAML der Karte gilt vorher.
 - `_gvFit()` muss nach `_artFit()` laufen: Das Panel der Einzellautstärken hängt an der Lautstärkezeile, und die verschiebt sich, wenn das Cover kleiner wird oder überlappt.
 - `.view.scroll.lnl` / `.lns` (A–Z-Listen) haben `contain:size` und `min-height:var(--lzmin)` (Zeile 4544); mit fester Höhe muss die Mindesthöhe weg, sonst ragt die Liste aus der Karte.
 
