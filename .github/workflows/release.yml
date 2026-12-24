@@ -1,0 +1,67 @@
+# Creates the GitHub release when a version tag (v2.14.0.N) is pushed.
+# - Checks that CCM_VERSION in ma-easy-player-card.js matches the tag, and that the file parses (node --check).
+# - The release text is the tag's message (git tag -a vX --cleanup=verbatim -F notes.md); with no message,
+#   GitHub writes one from the commits.
+# Run it by hand (Actions → Release → Run workflow) with an existing tag for a dry run: it checks and shows the
+# release text, and creates nothing.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to check (dry run, creates nothing), e.g. v2.14.0.13'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+      DRY: ${{ github.event_name != 'push' }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check the tag name
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Tag '$TAG' is not of the form v2.14.0.N"; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+
+      # checkout can leave a lightweight copy of the tag, without its message: fetch the tag itself.
+      - name: Fetch the tag with its message
+        run: git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+
+      - name: Check CCM_VERSION and the file
+        run: |
+          V=$(sed -n "s/^const CCM_VERSION = '\(.*\)';.*/\1/p" ma-easy-player-card.js)
+          [ "v$V" = "$TAG" ] || { echo "::error::CCM_VERSION is '$V', the tag is $TAG"; exit 1; }
+          node --check ma-easy-player-card.js
+          echo "CCM_VERSION $V matches $TAG"
+
+      - name: Release text
+        run: |
+          git tag -l --format='%(contents)' "$TAG" > notes.md
+          if [ "$(git cat-file -t "$TAG")" != tag ] || [ "$(tr -d '[:space:]' < notes.md)" = "$TAG" ]; then
+            echo "::warning::No release text in the tag message: GitHub writes one from the commits."
+            : > notes.md
+          fi
+          cat notes.md
+
+      - name: Create the release
+        if: env.DRY != 'true'
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "Release $TAG exists already: left as it is."; exit 0; fi
+          if [ -s notes.md ]; then
+            gh release create "$TAG" --verify-tag --latest --title "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" --verify-tag --latest --title "$TAG" --generate-notes
+          fi
