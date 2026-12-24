@@ -11,6 +11,10 @@ A simple, touch-friendly [Music Assistant](https://www.music-assistant.io/) play
 > - Library pages load 50 items at a time instead of 120 (also the size of each part the A–Z lists load). `library_layout: list` from earlier fork versions still works; it is now called `library_view`.
 > - **`cover_style: overlap`:** with a fixed height, the song and controls slide over the cover instead of making it smaller.
 > - **Each speaker's volume opens upward** with a fixed height: the list for a group opens as a panel over Now Playing, above the volume row, instead of making the page longer.
+> - **Phone layout: volume on a row of its own.** With the sleep timer, sound or group buttons, − / volume bar / + get the full width on a second row, so the bar is easier to use. With `cover_style: overlap` the frosted panel keeps a gap to the Lyrics / Up next buttons.
+> - **A more compact Speakers page:** round buttons on each speaker's name row (+ to add, × to remove, a check for the selected one) instead of a row of words, "Can't group" in the status line, and "Playing on" on one line with the speakers. **`show_speaker_tips: false`** hides the tips there.
+> - **`card_background` and `card_background_opacity`:** a color behind the whole card, with an opacity, instead of leaving it see-through. Set them under **Layout and buttons**.
+> - **Station logo** on a radio song's cover is a rounded square.
 > - **Podcasts as a list too:** the tiles / list button on the Podcasts page also works for podcasts, not only for audiobooks.
 > - Versions are tagged `v2.14.0-N`.
 >
@@ -268,7 +272,7 @@ All of these need Music Assistant Queue Actions (`mass_queue`), except LIVE, Pla
 
 - Tap the speaker name at the top to open the Speakers screen, then tap a speaker to control it
 - Speakers with music show its cover, play/pause and their volume, so you can change them without selecting them first
-- **Add / Remove** speakers to build a group; only speakers Music Assistant says can group together are offered, the rest show "Can't group"
+- **+ / ×** add and remove speakers to build a group; only speakers Music Assistant says can group together are offered, the rest show "Can't group" in their status line
 - **Move music here** transfers the queue to another speaker
 - **Power button** for speakers Music Assistant can switch on and off
 - **Ungroup all** in one tap
@@ -400,6 +404,7 @@ include:
 | `exclude` | list | `[]` | Speakers hidden from the Speakers screen. |
 | `include` | list | none | If set, **only** these speakers appear on the Speakers screen. |
 | `show_group_members` | boolean | `false` | Also list the speakers of a Music Assistant sync group on their own, next to the group. By default they are hidden while the card offers the group. |
+| `show_speaker_tips` | boolean | `true` | `false` hides the tips on the Speakers page (how to save a group, the line above the speaker list). |
 | `volume_entities` | map | none | Send a speaker's main volume slider to a different device, e.g. `media_player.living_room_tv: media_player.receiver` when the TV streamer's own volume is fixed and the receiver does the volume. The target can also be an `input_number` (its min to max is the slider's 0–100%), for a device you can only step by IR: an automation watches the number and presses volume up or down by the change. |
 | `mute_scripts` | map | none | Tapping the speaker icon next to the volume slider mutes/unmutes the speaker (or its `volume_entities` device). To do more, map a speaker to a script, e.g. one that mutes a receiver and another speaker together. |
 | `mute_states` | map | none | Show a speaker's mute icon from an `input_boolean`, e.g. for a soundbar muted by IR, where nothing reports whether it's muted. Pair it with a `mute_scripts` script that presses mute and toggles the helper. |
@@ -416,6 +421,8 @@ include:
 | `search_limit` | number | `12` | Search: results shown per kind (songs, artists, albums, …), up to 200. |
 | `language` | string | automatic | Language of the card's text: follows your Home Assistant profile, or set `en` or `de`. Anything not yet translated stays in English. |
 | `color_theme` | string | green | Accent color: `pink` (pink-red), `blue`, `purple`, `orange`, `teal`, `ha` (the accent color from your Home Assistant profile or theme) or `ha_primary` (its primary color). |
+| `card_background` | color | none | A color behind the whole card instead of leaving it see-through: a CSS color such as `"#1c2340"`, `[28, 35, 64]` (what the editor's color picker saves), or `theme` for your theme's card color. |
+| `card_background_opacity` | number | `100` | Opacity of `card_background` in percent (0 = see-through). Set alone, it uses your theme's card color. |
 | `station_badge` | boolean | `true` | Radio: shows the station logo as a small badge (a rounded square) on the song's cover. |
 | `artist_tap` | string | albums | Tapping an artist (Search, Artists, Discover) opens a page with all their albums; `play` starts the artist right away instead. |
 | `album_tap` | string | songs | Tapping an album opens its song list (tap a song to play the album from there); `play` starts the album right away instead. |

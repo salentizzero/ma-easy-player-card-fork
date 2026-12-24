@@ -73,6 +73,10 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
     - [ ] `drawer`: Steuerung als Schublade, nach unten wischen zeigt das ganze Cover (Gesten: Cover-Wischen für nächsten Titel beachten).
     - [ ] `sticky`: Cover bleibt oben stehen, der Rest gleitet beim Scrollen darüber.
 17. [x] Mit fester Höhe öffnet die Liste der Einzellautstärken (`.gvols`) als Panel nach oben über Now Playing statt nach unten (`_gvFit()`, Klasse `gvpop`, v2.14.0-4).
+18. [x] Senderlogo als Quadrat mit runden Ecken; Panel der Einzellautstärken im 2-spaltigen Layout bündig; `getGridOptions()` mit fester Höhe `rows: 'auto'` (v2.14.0-5).
+19. [x] Schmales Layout: − / Lautstärke / + auf eigener Zeile (`.vbr` in der Lautstärkezeile); Abstand unter dem Milchglas bei `overlap` (v2.14.0-6).
+20. [x] Lautsprecherseite kompakter: runde Knöpfe + / × / Haken, „Nicht gruppierbar“ in der Statuszeile, Option `show_speaker_tips` (v2.14.0-6).
+21. [x] `card_background` / `card_background_opacity`: Farbe hinter der ganzen Karte (`--maep-cardbg`, Klasse `cardbg`, `color-mix`) (v2.14.0-6).
 
 ## Release und Update
 - Ablauf: `CCM_VERSION` hochzählen (`2.14.0-N`) und committen, pushen, dann das Tag `v2.14.0-N` mit git setzen und pushen. Das Release selbst veröffentlichst du im Browser auf GitHub (Tag wählen, Ziel `main`); die `gh`-CLI ist nicht installiert.
