@@ -3629,11 +3629,11 @@ class MAEasyPlayerCard extends HTMLElement {
     if (!items || (tab === 'books' && Date.now() - (P.booksAt || 0) > 60000)) this._loadPods(tab, true);
     const tabs = this._bookCount && this._podCount !== 0
       ? `<div class="row"><button class="pill sm ${tab === 'podcasts' ? 'sel' : ''}" data-a="podtab" data-s="podcasts">${I.podcast}<span>${T_('Podcasts')}</span></button><button class="pill sm ${tab === 'books' ? 'sel' : ''}" data-a="podtab" data-s="books">${I.book}<span>${T_('Audiobooks')}</span></button></div>` : '';
-    const head = `<div class="libhead"><span class="sec">${tab === 'books' ? T_('Your audiobooks · tap one to open it') : T_('Your podcasts · tap a show for its episodes')}</span>${tab === 'books' ? `<div class="row wrap">${tabs}${this._rowsBtn()}</div>` : tabs}</div>`;
+    const head = `<div class="libhead"><span class="sec">${tab === 'books' ? T_('Your audiobooks · tap one to open it') : T_('Your podcasts · tap a show for its episodes')}</span><div class="row wrap">${tabs}${this._rowsBtn()}</div></div>`;
     if (!items) return head + '<div class="loading">' + T_('Loading…') + '</div>';
     if (!items.length) return head + `<p class="muted">${tab === 'books' ? T_('No audiobooks in Music Assistant yet.') : T_('No podcasts yet. Add shows in Music Assistant, or find them with Search.')}</p>`;
     const lz = tab === 'books' && this._navOn('podcasts'); if (lz) this._lzBooks(items);
-    const gc = tab === 'books' && this._rowsOn() ? 'grid asrows' : 'grid';
+    const gc = this._rowsOn() ? 'grid asrows' : 'grid';  /* the fork: podcasts as a list too, not only audiobooks */
     const grid = lz ? `<div class="lzbox"><div class="${gc} lzg"></div></div>` : `<div class="${gc}">${items.map((it) => this._ptile(it, tab === 'books')).join('')}</div>`;
     if (tab !== 'books') return head + grid;
     const going = this._booksGoing().slice(0, 6);
@@ -4536,6 +4536,7 @@ img.broken{display:none}
 .asrows .tile .tsub{grid-column:2;align-self:start;margin:1px 0 0;padding:0;line-height:1.35;text-align:left}
 .asrows .tile .tplay,.asrows .tile .img.round .tplay{position:absolute;right:12px;top:50%;bottom:auto;left:auto;transform:translateY(-50%);width:44px;height:44px;opacity:1}
 .asrows .tile .tprog{left:86px;right:66px;bottom:5px;height:3px}
+.asrows .tile[data-a="podopen"]{padding-right:14px}
 /* Long lists: only the rows in view are drawn; the slider / # A–Z bar sits on the right edge. */
 .lzbox{position:relative;flex:none;overflow-anchor:none}
 .lzg{position:absolute;left:0;right:0;top:0}
