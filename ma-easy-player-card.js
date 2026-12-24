@@ -1632,15 +1632,17 @@ class MAEasyPlayerCard extends HTMLElement {
       const np = art.parentNode, info = np.querySelector('.info');
       if (art.style.maxWidth) { art.style.maxWidth = ''; art.style.marginInline = ''; }
       if (info && info.style.marginTop) info.style.marginTop = '';
-      np.style.removeProperty('--lap');
+      np.style.removeProperty('--lap'); np.classList.remove('ovl');  /* measure without the panel's gap below */
       const nb = this.shadowRoot.querySelector('.np .npbtns'), nbB = nb && nb.offsetParent ? nb.getBoundingClientRect().bottom : 0;
-      const over = Math.max(art.getBoundingClientRect().bottom, vr.getBoundingClientRect().bottom, nbB) + view.scrollTop + 16 - view.getBoundingClientRect().bottom;
+      let over = Math.max(art.getBoundingClientRect().bottom, vr.getBoundingClientRect().bottom, nbB) + view.scrollTop + 16 - view.getBoundingClientRect().bottom;
       /* cover_style: overlap — slide the song info and controls up over the cover instead of shrinking it. At least 45%
          of the cover stays in view; past that the cover also gets smaller. Only where the info sits below the cover. */
       const ovl = this._config.cover_style === 'overlap' && info && getComputedStyle(info).display !== 'contents'
         && art.getBoundingClientRect().bottom <= info.getBoundingClientRect().top + 1;
       np.classList.toggle('ovm', !!ovl); np.classList.toggle('ovl', !!ovl && over > 0);
       if (over <= 0) return;
+      /* The frosted panel keeps a gap to the Lyrics / Up next buttons below it (.np.ovl .info margin-bottom). */
+      if (ovl) over += parseFloat(getComputedStyle(np).getPropertyValue('--ovp')) || 0;
       const ah = art.getBoundingClientRect().height;
       let size = ah, lap = 0;
       if (ovl) { size = Math.min(ah, Math.max(120, (ah - over) / 0.45)); lap = Math.max(0, Math.min(Math.floor(size * 0.55), Math.floor(over - (ah - size)))); }
@@ -4681,6 +4683,7 @@ img.broken{display:none}
 .np.ovm{--ovp:12px}
 .np.ovm .info{z-index:3;box-sizing:border-box;width:calc(100% + 2 * var(--ovp));padding:var(--ovp);margin:0 calc(-1 * var(--ovp)) calc(-1 * var(--ovp));border-radius:24px}
 /* The station logo moves up to the bottom of the part of the cover still in view. */
+.np.ovl .info{margin-bottom:0}
 .np.ovl .stbadge{left:8px;bottom:calc(var(--lap,0px) + var(--ovp) + 8px)}
 .np.ovl .info{background:rgba(10,12,22,.62);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 -18px 40px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.np.ovl .info,:host .gvols.gvpop{background:rgba(10,12,22,.92)}}
