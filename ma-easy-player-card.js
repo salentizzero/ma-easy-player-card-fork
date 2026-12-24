@@ -1717,9 +1717,21 @@ class MAEasyPlayerCard extends HTMLElement {
       <button class="pill sm ${sort === 'play_count_desc' ? 'sel' : ''}" data-a="sort" data-s="play_count_desc">${T_('Most played')}</button></div></div>`;
     if (!items) return head + '<div class="loading">' + T_('Loading…') + '</div>';
     if (!items.length) return head + `<p class="muted">${fav ? T_('No favorites here yet. Tap the heart on Now Playing to add one.') : T_('Nothing here yet.')}</p>`;
-    const cls = v === 'playlists' ? 'grid pl' : 'grid';
-    return head + `<div class="${cls}">${items.map((it, i) => this._tile(it, v, i)).join('')}</div>` +
+    const list = this._config.library_layout === 'list';
+    const cls = list ? 'tracks lib' : v === 'playlists' ? 'grid pl' : 'grid';
+    return head + `<div class="${cls}">${items.map((it, i) => list ? this._lrow(it, v) : this._tile(it, v, i)).join('')}</div>` +
       (this._libMore[v] ? '<div class="morewrap"><button class="pill" data-a="more">' + T_('Load more') + '</button></div>' : '');
+  }
+
+  /* library_layout: list — one row per item with a small cover. Where a tap opens the item's page, a ▶ button
+     at the end plays it right away, like the play button on a tile. */
+  _lrow(it, v) {
+    const round = it.media_type === 'artist';
+    const sub = it.media_type === 'album' && it.artists && it.artists[0] ? it.artists[0].name : '';
+    return `<div class="trow"><button class="tmain" data-a="playitem" data-uri="${esc(it.uri)}" data-t="${esc(it.media_type)}" data-n="${esc(it.name)}">
+      <span class="qart ${round ? 'round' : ''}" style="background:${gradFor(it.name)}">${it.image && it.image !== 'null' ? `<img loading="lazy" src="${esc(it.image)}" alt="">` : it.media_type === 'radio' ? `<span class="ticon">${I.radio}</span>` : ''}</span>
+      <span class="qtxt"><b>${esc(it.name)}</b>${sub ? `<small class="tsub">${esc(sub)}</small>` : ''}</span>
+      ${this._libOpens(v) ? `<span class="circ lplay" data-a="tileplay" role="button" aria-label="${esc(T_('Play {0}', it.name))}">${I.play}</span>` : ''}</button></div>`;
   }
 
   _tile(it, v, i) {
@@ -3583,6 +3595,11 @@ img.broken{display:none}
 .lyrbox.tr .ll{font-size:18px}
 .pwr{width:40px;height:40px}
 }
+/* library_layout: list — rows on the library pages (same rows as songs in Search). */
+.tracks.lib .qart.round{border-radius:50%}
+.tracks.lib .tsub{margin:0;padding:0}
+.tracks.lib .lplay{margin-left:auto;width:40px;height:40px}
+.tracks.lib .lplay svg{margin-left:2px}
 /* fixed_height / fixed_height_mobile: one height for the card; every page scrolls inside it. */
 :host(.fixh) .box > .wrap{height:var(--maep-fh);min-height:0}
 :host(.fixh) .view{overflow-y:auto}
@@ -3675,6 +3692,7 @@ const MAEP_ED_LABELS = {
   artist_tap: 'Tapping an artist',
   album_tap: 'Tapping an album',
   playlist_tap: 'Tapping a playlist',
+  library_layout: 'Library pages',
   return_to_now: 'Back to Now Playing after (seconds)',
   radio_stale: 'Radio: show the station after (seconds)',
   cover_swipe: 'Swipe the cover to skip',
@@ -3722,6 +3740,7 @@ const MAEP_ED_HELP = {
   artist_tap: 'Show their albums (good for audio drama series), or start playing the artist right away.',
   album_tap: 'Show its songs first, or start playing the album right away.',
   playlist_tap: 'Show its songs first, or start playing the playlist right away. The play button on a tile always plays right away.',
+  library_layout: 'Playlists, Artists, Albums and Radio as tiles with large covers, or as a list with one row each (more fits on the screen).',
   radio_stale: 'Some stations keep the last song title through ads and news. After this long with the same song, the station shows again. 0 = off, default 420.',
   cover_swipe: 'On Now Playing, swipe the cover left for the next track and right for the previous one.',
   recent_count: 'While nothing plays, Now Playing shows what was played last (this speaker first). Number of entries, 0 = off.',
@@ -3789,6 +3808,7 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'return_to_now', selector: { number: { min: 0, max: 1800, step: 10, mode: 'box', unit_of_measurement: 's' } } },
         { name: 'album_tap', selector: { select: { mode: 'dropdown', options: [['', 'Show its songs'], ['play', 'Play the album']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'playlist_tap', selector: { select: { mode: 'dropdown', options: [['', 'Show its songs'], ['play', 'Play the playlist']].map(([value, l]) => ({ value, label: T_(l) })) } } },
+        { name: 'library_layout', selector: { select: { mode: 'dropdown', options: [['', 'Tiles'], ['list', 'List']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'show_stop_all', selector: { boolean: {} } },
         ...(c.show_stop_all !== false ? [{ name: 'stop_all_script', selector: { entity: { domain: 'script' } } }] : []),
         { name: 'home_path', selector: { text: {} } },
@@ -4112,6 +4132,8 @@ const MAEP_STRINGS = {
     'Search results per type': 'Suchergebnisse pro Art', 'How many songs, artists, albums, … Search shows of each kind. The default is 12.': 'Wie viele Songs, Künstler, Alben, … die Suche jeweils zeigt. Standard ist 12.',
     'Green': 'Grün', 'Pink': 'Pink-Rot', 'Color': 'Farbe', 'The accent color of buttons, bars and highlights.': 'Die Akzentfarbe von Tasten, Balken und Hervorhebungen.', 'Blue': 'Blau', 'Purple': 'Lila', 'Orange': 'Orange', 'Teal': 'Türkis',
     'Home Assistant (accent color)': 'Home Assistant (Akzentfarbe)', 'Home Assistant (primary color)': 'Home Assistant (Primärfarbe)',
+    'Library pages': 'Bibliotheksseiten', 'Tiles': 'Kacheln', 'List': 'Liste',
+    'Playlists, Artists, Albums and Radio as tiles with large covers, or as a list with one row each (more fits on the screen).': 'Playlists, Künstler, Alben und Radio als Kacheln mit grossen Covern oder als Liste mit einer Zeile pro Eintrag (mehr auf einen Blick).',
     'Show the station logo on the song cover (radio)': 'Senderlogo auf dem Song-Cover zeigen (Radio)',
     'While a radio station plays a song with its own cover, the station logo shows as a small badge on it.': 'Spielt ein Radiosender einen Song mit eigenem Cover, erscheint das Senderlogo als kleines Abzeichen darauf.',
     'Artist': 'Künstler', 'Play {0}': '{0} abspielen', 'Tapping an artist': 'Tippen auf einen Künstler', 'Show their albums': 'Alben zeigen', 'Play the artist': 'Künstler abspielen',
