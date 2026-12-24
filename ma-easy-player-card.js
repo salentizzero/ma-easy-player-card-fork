@@ -1984,7 +1984,7 @@ class MAEasyPlayerCard extends HTMLElement {
           ${kind ? `<button class="sq sm" data-a="skip" data-d="30" aria-label="${T_('Ahead 30 seconds')}" title="${T_('Ahead 30 seconds')}">${I.fwd30}</button>` : `<button class="sq sm ${rep !== 'off' && !live ? 'lit' : ''}${dim}" data-a="repeat" aria-label="${T_('Repeat')} ${rep}">${I.repeat}${rep === 'one' && !live ? '<i class="one">1</i>' : ''}</button>`}
           <button class="sq sm stopbtn" data-a="stop" aria-label="${T_('Stop')}">${I.stop}</button>
         </div>
-        <div class="volrow">${this._sleepShow() ? `<button class="volico sleepico ${this._sleepLeft() ? 'lit' : ''}" data-a="sleep" aria-label="${T_('Sleep timer')}${this._sleepLeft() ? ', ' + T_('{0} min left', this._sleepLeft()) : ''}" title="${T_('Sleep timer')}">${I.moon}${this._sleepLeft() ? `<span class="sleepmin">${this._sleepLeft()}</span>` : ''}</button>` : ''}${this._eqShow() ? `<button class="volico eqico ${this._eqLit() ? 'lit' : ''}" data-a="eq" aria-label="${this._eqLit() ? T_('Sound (equalizer on)') : T_('Sound (equalizer off)')}" title="${T_('Sound')}">${I.eq}</button>` : ''}${gRows.length ? `<button class="volico groupico ${gOpen ? 'lit' : ''}" data-a="gvols" aria-expanded="${gOpen}" aria-label="${gOpen ? T_("Hide each speaker's volume") : T_("Show each speaker's volume")}" title="${T_("Each speaker's volume")}">${I.group}</button>` : ''}<button class="volico ${mainMuted ? 'muted' : ''}" data-a="mute" aria-label="${gRows.length ? (mainMuted ? T_('Unmute the group') : T_('Mute the group')) : (mainMuted ? T_('Unmute') : T_('Mute'))}">${mainMuted ? I.volumeOff : I.volume}</button>
+        <div class="volrow">${this._sleepShow() ? `<button class="volico sleepico ${this._sleepLeft() ? 'lit' : ''}" data-a="sleep" aria-label="${T_('Sleep timer')}${this._sleepLeft() ? ', ' + T_('{0} min left', this._sleepLeft()) : ''}" title="${T_('Sleep timer')}">${I.moon}${this._sleepLeft() ? `<span class="sleepmin">${this._sleepLeft()}</span>` : ''}</button>` : ''}${this._eqShow() ? `<button class="volico eqico ${this._eqLit() ? 'lit' : ''}" data-a="eq" aria-label="${this._eqLit() ? T_('Sound (equalizer on)') : T_('Sound (equalizer off)')}" title="${T_('Sound')}">${I.eq}</button>` : ''}${gRows.length ? `<button class="volico groupico ${gOpen ? 'lit' : ''}" data-a="gvols" aria-expanded="${gOpen}" aria-label="${gOpen ? T_("Hide each speaker's volume") : T_("Show each speaker's volume")}" title="${T_("Each speaker's volume")}">${I.group}</button>` : ''}<button class="volico ${mainMuted ? 'muted' : ''}" data-a="mute" aria-label="${gRows.length ? (mainMuted ? T_('Unmute the group') : T_('Mute the group')) : (mainMuted ? T_('Unmute') : T_('Mute'))}">${mainMuted ? I.volumeOff : I.volume}</button>${this._sleepShow() || this._eqShow() || gRows.length ? '<i class="vbr"></i>' : ''}
           <button class="sq sm txt" data-a="vol" data-d="-1" aria-label="${gRows.length ? T_('Group volume down') : T_('Volume down')}">−</button>
           <div class="volcol"><div class="vol" data-a="volset" aria-label="${gRows.length ? T_('Group volume') : T_('Volume')}"><div class="volfill" style="width:${vol}%"></div></div></div>
           <button class="sq sm txt" data-a="vol" data-d="1" aria-label="${gRows.length ? T_('Group volume up') : T_('Volume up')}">+</button>
@@ -4249,6 +4249,7 @@ img.broken{display:none}
 .volcol{flex:1;display:flex;flex-direction:column;gap:6px}
 .vol{height:16px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;cursor:pointer;touch-action:none}
 .vollbl{font-size:14px;color:rgba(226,232,255,.7)}
+.vbr{display:none}
 .volico{flex:none;display:flex;align-items:center;justify-content:center;padding:6px;margin:-6px;border:none;background:transparent;border-radius:12px;color:rgba(236,240,255,.8)}.volico.muted{color:var(--r)}.volico svg{width:30px;height:30px}
 .vlbl{flex:none;min-width:30px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(226,232,255,.7);line-height:1.1}
 .vol2{margin-top:-6px}
@@ -4532,6 +4533,11 @@ img.broken{display:none}
 .stopbtn svg{width:18px;height:18px}
 .prog-wrap,.volrow{margin-right:0!important}
 .volrow{gap:10px}.volico svg{width:24px;height:24px}
+/* The fork: with sleep timer, sound or group buttons, the volume buttons and slider get a row of their own, so the
+   slider is wide enough to use. */
+.volrow:has(> .vbr){flex-wrap:wrap;column-gap:16px;row-gap:12px}.volrow:has(> .vbr) .volico{margin:-6px 0}
+.vbr{display:block;flex-basis:100%;height:0}
+.vbr ~ .volcol{margin-inline:-12px}
 .tray{position:fixed;left:8px;right:8px;top:auto;bottom:96px;height:68vh;width:auto;max-width:none;z-index:20;transform:translateY(120%)}
 .tray.open{transform:none}
 .grid,.grid.pl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
