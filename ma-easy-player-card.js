@@ -580,6 +580,18 @@ class MAEasyPlayerCard extends HTMLElement {
     this.classList.toggle('fixh', !!fhD); this.classList.toggle('fixhm', !!fhM);
     if (fhD) this.style.setProperty('--maep-fh', fhD); else this.style.removeProperty('--maep-fh');
     if (fhM) this.style.setProperty('--maep-fhm', fhM); else this.style.removeProperty('--maep-fhm');
+    /* card_background / card_background_opacity (the fork): a background color behind the whole card instead of
+       leaving it see-through. A CSS color, [r, g, b] from the editor's color picker, or theme (the theme's card color,
+       also used when only the opacity is set); opacity 0–100 %, default 100. */
+    const cb = this._config.card_background, co = this._config.card_background_opacity;
+    if ((cb != null && cb !== '') || (co != null && co !== '')) {
+      const col = Array.isArray(cb) && cb.length === 3 ? 'rgb(' + cb.map((x) => Number(x) || 0).join(',') + ')'
+        : cb && !Array.isArray(cb) && String(cb).trim().toLowerCase() !== 'theme' ? String(cb).trim().replace(/[;{}]/g, '')
+        : 'var(--ha-card-background, var(--card-background-color, #1c1c1c))';
+      const op = co == null || co === '' ? 100 : Math.max(0, Math.min(100, Number(co) || 0));
+      this.style.setProperty('--maep-cardbg', 'color-mix(in srgb, ' + col + ' ' + op + '%, transparent)');
+      this.classList.add('cardbg');
+    } else { this.style.removeProperty('--maep-cardbg'); this.classList.remove('cardbg'); }
     /* compact: smaller transport buttons on one row, for small tablets. */
     this.classList.toggle('compact', !!this._config.compact);
     /* background_blur: how soft the album-art background is, in px (default 70; 0 = sharp). */
@@ -4164,6 +4176,8 @@ svg{display:block}
    next to other cards, e.g. in the main column of a sidebar view. */
 .box{container:maep/inline-size;height:100%}
 .wrap{display:flex;gap:20px;height:100%;min-height:var(--maep-minh,640px);font-family:Outfit,Inter,system-ui,sans-serif;color:var(--tx)}
+/* card_background (the fork): a color behind the whole card, set in setConfig as --maep-cardbg. */
+:host(.cardbg) .box > .wrap{background:var(--maep-cardbg);padding:14px;border-radius:40px}
 .rail{flex:none;width:128px;display:flex;flex-direction:column;gap:10px;padding:14px 12px;border-radius:30px;background:var(--glass);border:var(--bd)}
 .spacer{flex:1}
 .raildiv{height:1px;margin:2px 6px;background:rgba(255,255,255,.12)}
@@ -4563,6 +4577,7 @@ img.broken{display:none}
 .sinput{height:52px}.sinput input{font-size:17px}
 .libhead .row{flex-wrap:wrap}
 .groupbox{padding:14px;gap:10px}
+:host(.cardbg) .box > .wrap{padding:10px;border-radius:34px}
 .gsum{font-size:17px}
 /* 2.7.2: the bottom margin lets the last item (e.g. the bottom speaker) scroll up clear of the floating now-playing bar. */
 .mini{position:sticky;bottom:96px;z-index:4;margin-bottom:96px;background:linear-gradient(150deg,rgba(var(--grgb),.2),rgba(255,255,255,.05) 60%),rgba(14,17,28,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -4735,6 +4750,8 @@ const MAEP_ED_LABELS = {
   no_group: 'Never group these speakers',
   show_group_members: 'Also list the speakers of a sync group on their own',
   show_speaker_tips: 'Show the tips on the Speakers page',
+  card_background: 'Card background color',
+  card_background_opacity: 'Card background opacity',
   compact: 'Compact layout (small tablets)',
   min_height: 'Minimum card height',
   fixed_height: 'Fixed card height (pixels or “screen”)',
@@ -4801,6 +4818,8 @@ const MAEP_ED_LABELS = {
   search_limit: 'Search results per type',
 };
 const MAEP_ED_HELP = {
+  card_background: 'A color behind the whole card instead of leaving it see-through. With only an opacity, your theme’s card color is used.',
+  card_background_opacity: '0 = see-through, 100 = solid (the default once a color is set).',
   entity: 'The speaker the card starts on.',
   show_podcasts: 'Shows by itself once Music Assistant has podcasts or audiobooks.',
   favorites: 'A heart on Now Playing marks the song or station as a Music Assistant favorite; library pages get a Favorites filter. Needs Music Assistant Queue Actions.',
@@ -4902,6 +4921,8 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'min_art_width', selector: { number: { min: 0, max: 1000, step: 50, mode: 'box', unit_of_measurement: 'px' } } },
         { name: 'show_playing_on', selector: { boolean: {} } },
         { name: 'color_theme', selector: { select: { mode: 'dropdown', options: [['', 'Green'], ['pink', 'Pink'], ['blue', 'Blue'], ['purple', 'Purple'], ['orange', 'Orange'], ['teal', 'Teal'], ['ha', 'Home Assistant (accent color)'], ['ha_primary', 'Home Assistant (primary color)']].map(([value, l]) => ({ value, label: T_(l) })) } } },
+        { name: 'card_background', selector: { color_rgb: {} } },
+        { name: 'card_background_opacity', selector: { number: { min: 0, max: 100, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'station_badge', selector: { boolean: {} } },
         { name: 'artist_tap', selector: { select: { mode: 'dropdown', options: [['', 'Show their albums'], ['play', 'Play the artist']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'list_nav', selector: { select: { mode: 'dropdown', options: [['', 'A slider on the right edge'], ['letters', 'A # A–Z bar'], ['off', 'Neither (Load more button)']].map(([value, l]) => ({ value, label: T_(l) })) } } },
@@ -5252,6 +5273,9 @@ const MAEP_STRINGS = {
     'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout).': 'Mit fester Kartenhöhe, wenn „Läuft gerade“ nicht ganz Platz hat: das Cover verkleinern oder Titel und Steuerung darüberschieben (Handy-Layout).',
     'Show the station logo on the song cover (radio)': 'Senderlogo auf dem Song-Cover zeigen (Radio)',
     'Show the tips on the Speakers page': 'Tipps auf der Lautsprecherseite zeigen',
+    'Card background color': 'Hintergrundfarbe der Karte', 'Card background opacity': 'Deckkraft des Kartenhintergrunds',
+    'A color behind the whole card instead of leaving it see-through. With only an opacity, your theme’s card color is used.': 'Eine Farbe hinter der ganzen Karte, statt sie durchsichtig zu lassen. Ist nur die Deckkraft gesetzt, gilt die Kartenfarbe deines Themes.',
+    '0 = see-through, 100 = solid (the default once a color is set).': '0 = durchsichtig, 100 = deckend (Standard, sobald eine Farbe gesetzt ist).',
     'While a radio station plays a song with its own cover, the station logo shows as a small badge on it.': 'Spielt ein Radiosender einen Song mit eigenem Cover, erscheint das Senderlogo als kleines Abzeichen darauf.',
     'Artist': 'Künstler', 'Play {0}': '{0} abspielen', 'Tapping an artist': 'Tippen auf einen Künstler', 'Show their albums': 'Alben zeigen', 'Play the artist': 'Künstler abspielen',
     'Show their albums (good for audio drama series), or start playing the artist right away.': 'Alben zeigen (praktisch für Hörspielreihen) oder den Künstler gleich abspielen.',
