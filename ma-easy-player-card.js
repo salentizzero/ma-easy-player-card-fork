@@ -4751,7 +4751,13 @@ img.broken{display:none}
 .np.bgc > .art.badged{overflow:hidden}
 .np.bgc .stbadge{left:16px;top:16px;bottom:auto;width:min(16%,88px)}
 .np.bgc::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(8,10,18,0) calc(100% - var(--bgh,60%) - 90px),rgba(8,10,18,.55) calc(100% - var(--bgh,60%)),rgba(8,10,18,.88) 100%)}
+  background:linear-gradient(180deg,rgba(8,10,18,0) calc(100% - var(--bgh,60%) - 90px),rgba(8,10,18,.62) calc(100% - var(--bgh,60%)),rgba(8,10,18,.9) 100%)}
+/* Buttons on the cover: a dark frosted fill so they stand out from bright covers. A button that can't be used (shuffle
+   and repeat on the radio) keeps its fill and dims only its icon, instead of fading away into the picture. */
+.np.bgc .sq:not(.lit):not(.stopbtn),.np.bgc .favbtn{background:rgba(10,12,22,.5);border-color:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.np.bgc .sq.dim{opacity:1}.np.bgc .sq.dim > *{opacity:.3}
+.np.bgc .volico svg{filter:drop-shadow(0 1px 4px rgba(0,0,0,.75))}
+.np.bgc .vol{background:rgba(10,12,22,.45)}
 .np.bgc .info,.np.bgc .titles,.np.bgc .prog-wrap,.np.bgc .ctrls,.np.bgc .volrow{position:relative;z-index:1}
 .np.bgc .info{justify-content:flex-end}
 .np.bgc .prog-wrap,.np.bgc .volrow,.np.bgc .gvols{margin-right:0}
