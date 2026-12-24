@@ -1342,7 +1342,7 @@ class MAEasyPlayerCard extends HTMLElement {
      the volume bar keep working). */
   _drwStart(e) {
     if (this._view !== 'now' || (e.button != null && e.button !== 0) || !e.target.closest) return;
-    if (!e.target.closest('.np.drw .dgrip, .np.drw .titles') || e.target.closest('button:not(.dgrip)')) return;
+    if (!e.target.closest('.np.drw .dgrip, .np.drw .titles') || e.target.closest('button:not(.dgrip):not(.kbtn)')) return;
     const x0 = e.clientX, y0 = e.clientY; let done = false;
     const move = (ev) => {
       if (ev.pointerId !== e.pointerId || done) return;
@@ -4050,7 +4050,7 @@ class MAEasyPlayerCard extends HTMLElement {
     if (!b) return;
     if (this._suppressClick) { this._suppressClick = false; return; }
     /* The click that ends a drag can land on another control (e.g. play/pause under the progress bar): ignore it. */
-    if (Date.now() - Math.max(this._seekDragEnd || 0, this._volDragEnd || 0, this._swipeEnd || 0, this._lnEnd || 0) < 400) return;
+    if (Date.now() - Math.max(this._seekDragEnd || 0, this._volDragEnd || 0, this._swipeEnd || 0, this._lnEnd || 0, this._drwDragAt || 0) < 400) return;
     const a = b.dataset.a, P = this._player, H = this._hass;
     const tgt = { entity_id: P };
     switch (a) {
@@ -4852,7 +4852,7 @@ img.broken{display:none}
 .dgrip{display:none}
 .np.drw::after{display:none}
 .np.drw .info{box-sizing:border-box;padding:4px 16px 16px;border-radius:26px;border:1px solid rgba(255,255,255,.12);background:rgba(10,12,22,.6);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 -18px 40px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
-.np.drw .dgrip{display:flex;align-items:center;justify-content:center;align-self:center;width:84px;height:24px;margin:0 auto -6px;padding:0;border:none;background:transparent;touch-action:none;cursor:grab}
+.np.drw .dgrip{display:flex;align-items:center;justify-content:center;align-self:center;width:120px;height:30px;margin:0 auto 6px;padding:0;border:none;background:transparent;touch-action:none;cursor:grab}
 .np.drw .dgrip i{display:block;width:44px;height:5px;border-radius:999px;background:rgba(255,255,255,.5)}
 .np.drw .titles{touch-action:none}
 .np.drw .info{align-self:flex-end}  /* wide layout: at the bottom, not the full height */
