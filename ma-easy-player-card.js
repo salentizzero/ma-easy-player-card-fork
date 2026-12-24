@@ -773,6 +773,7 @@ class MAEasyPlayerCard extends HTMLElement {
     root.addEventListener('pointerdown', (e) => this._volDragStart(e));
     root.addEventListener('pointerdown', (e) => this._seekDragStart(e));
     root.addEventListener('pointerdown', (e) => this._swipeStart(e));
+    root.addEventListener('pointerdown', (e) => this._drwStart(e));
     root.addEventListener('pointerdown', (e) => this._qDragStart(e));
     root.addEventListener('pointerdown', (e) => this._qSwipeStart(e));
     root.addEventListener('keydown', (e) => {
@@ -1314,6 +1315,38 @@ class MAEasyPlayerCard extends HTMLElement {
        touch, so the first tap after a drag was lost and pages stopped scrolling until a reload. */
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   }
+  /* cover_style: drawer — fold the drawer down (shut) or up, and slide it there. */
+  _drwSet(shut) {
+    shut = !!shut;
+    if (shut === !!this._drwShut) return;
+    this._drwShut = shut; lsSet('maep.drawer', shut);
+    const np = this.shadowRoot.querySelector('.np.drw'), info = np && np.querySelector('.info'); if (!info) return;
+    const t0 = info.getBoundingClientRect().top;
+    np.classList.toggle('dshut', shut);
+    const g = np.querySelector('.dgrip');
+    if (g) { const l = shut ? T_('Show the controls') : T_('Show the whole cover'); g.setAttribute('aria-expanded', String(!shut)); g.setAttribute('aria-label', l); g.title = l; }
+    const t1 = info.getBoundingClientRect().top;
+    if (info.animate && t0 !== t1 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches))
+      info.animate([{ transform: `translateY(${t0 - t1}px)` }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    this._gvFit();
+  }
+  /* Drag the drawer's grip or the song title down to fold it, up to open it (vertical only, so the cover swipe and
+     the volume bar keep working). */
+  _drwStart(e) {
+    if (this._view !== 'now' || (e.button != null && e.button !== 0) || !e.target.closest) return;
+    if (!e.target.closest('.np.drw .dgrip, .np.drw .titles') || e.target.closest('button:not(.dgrip)')) return;
+    const x0 = e.clientX, y0 = e.clientY; let done = false;
+    const move = (ev) => {
+      if (ev.pointerId !== e.pointerId || done) return;
+      const dx = ev.clientX - x0, dy = ev.clientY - y0;
+      if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx) * 1.5) { done = true; this._drwDragAt = Date.now(); this._drwSet(dy > 0); }
+    };
+    const end = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  }
   /* Swipe the cover on Now Playing: left for the next track, right for the previous one (cover_swipe: false
      turns it off). The cover follows the finger; the jump happens on release past a quarter of its width. */
   _swipeStart(e) {
@@ -1623,7 +1656,9 @@ class MAEasyPlayerCard extends HTMLElement {
          of .np, like offsetParent, not from the grid area inside its padding. */
       const vr = R.querySelector('.np .volrow'), op = gv.offsetParent, view = gv.closest('.view'); if (!vr || !op) return;
       const o = op.getBoundingClientRect(), v = vr.getBoundingClientRect(), np = R.querySelector('.np').getBoundingClientRect();
-      gv.style.left = Math.round(v.left - o.left) + 'px'; gv.style.width = Math.round(v.width) + 'px';
+      /* In the drawer (cover_style: drawer) as wide as the drawer, not its padded volume row. */
+      const npE = R.querySelector('.np'), hz = npE.classList.contains('drw') && npE.querySelector('.info') ? npE.querySelector('.info').getBoundingClientRect() : v;
+      gv.style.left = Math.round(hz.left - o.left) + 'px'; gv.style.width = Math.round(hz.width) + 'px';
       /* Room up to the top of Now Playing, or of the visible part when the page is scrolled. The height needed counts
          the border too (scrollHeight leaves it out), plus 1px for rounding: otherwise a short scroll bar shows. */
       const top = Math.max(np.top, view ? view.getBoundingClientRect().top : np.top);
@@ -1653,8 +1688,8 @@ class MAEasyPlayerCard extends HTMLElement {
       if (info && info.style.marginTop) info.style.marginTop = '';
       np.style.removeProperty('--lap'); np.classList.remove('ovl');  /* measure without the panel's gap below */
       /* cover_style: background — nothing to fit; the gradient starts a little above the song title (--bgh). */
-      const cs = this._coverStyle(), bgc = !!this._bgcOk && cs === 'background';
-      np.classList.toggle('bgc', bgc);
+      const cs = this._coverStyle(), bgc = !!this._bgcOk && (cs === 'background' || cs === 'drawer');
+      np.classList.toggle('bgc', bgc); np.classList.toggle('drw', bgc && cs === 'drawer'); np.classList.toggle('dshut', bgc && cs === 'drawer' && !!this._drwShut);
       if (bgc) {
         np.classList.remove('ovm');
         const t = np.querySelector('.titles');
@@ -1681,7 +1716,7 @@ class MAEasyPlayerCard extends HTMLElement {
       if (lap) { info.style.marginTop = 'calc(' + -lap + 'px - var(--ovp))'; np.style.setProperty('--lap', lap + 'px'); }
       return;
     }
-    art.parentNode.classList.remove('bgc');  /* cover_style: background only with a fixed height */
+    art.parentNode.classList.remove('bgc', 'drw', 'dshut');  /* cover_style: background / drawer only with a fixed height */
     if (w < 520 || w > 700 || this._view !== 'now') { if (art.style.maxWidth) art.style.maxWidth = ''; return; }
     /* Fit down to the bottom of the main volume row (the buttons below it may scroll). */
     const vr = this.shadowRoot.querySelector('.volrow'); if (!vr) return;
@@ -1999,10 +2034,16 @@ class MAEasyPlayerCard extends HTMLElement {
        controls lie on a dark gradient at the bottom. Not for lyrics or transcripts, nor when nothing plays. _artFit
        turns it on or off when the layout changes (another cover style, or no fixed height). */
     this._bgcOk = active && !panel.startsWith('<div class="art lyr');
-    return `<section class="np${rec && rec.length ? ' hasrec' : ''}${this._bgcOk && this._fixOn() && this._coverStyle() === 'background' ? ' bgc' : ''}">
+    /* cover_style: drawer — the same, with the song and controls in a drawer that folds down to the title and
+       play / pause (tap or drag its grip or the title; remembered in this browser). */
+    const csNow = this._fixOn() ? this._coverStyle() : '', bgcNow = this._bgcOk && (csNow === 'background' || csNow === 'drawer');
+    if (this._drwShut == null) this._drwShut = !!lsGet('maep.drawer', false);
+    const c0 = this._config, drwAny = this._bgcOk && ['cover_style', 'cover_style_mobile', 'cover_style_medium', 'cover_style_wide'].some((k) => c0[k] === 'drawer');
+    const grip = drwAny ? `<button class="dgrip" data-a="drawer" aria-expanded="${!this._drwShut}" aria-label="${this._drwShut ? T_('Show the controls') : T_('Show the whole cover')}" title="${this._drwShut ? T_('Show the controls') : T_('Show the whole cover')}"><i></i></button>` : '';
+    return `<section class="np${rec && rec.length ? ' hasrec' : ''}${bgcNow ? ' bgc' : ''}${bgcNow && csNow === 'drawer' ? ' drw' + (this._drwShut ? ' dshut' : '') : ''}">
       <div class="wash"></div>
       ${panel}
-      <div class="info">
+      <div class="info">${grip}
         <div class="titles">
           ${this._config.show_playing_on === false ? '' : `<span class="kicker">${esc(kicker)}</span>`}
           <div class="ttl"><h2 class="title">${esc(active ? m.title : T_('Pick some music'))}</h2>${heart || plus ? `<span class="ttlbtns">${heart}${plus}</span>` : ''}</div>
@@ -4012,6 +4053,7 @@ class MAEasyPlayerCard extends HTMLElement {
       case 'stop': this._lastMeta = null; if (P) { this._stopAt[P] = Date.now(); delete this._pz[P]; this._opt = null; this._queue = []; this._sig = null; this._onHass(); this._renderTray(); this._do(this._svc('media_player', 'media_stop', {}, tgt), T_('Stopped')); } break;
       case 'shuffle': if (P) this._do(this._svc('media_player', 'shuffle_set', { shuffle: !this._st(P).attributes.shuffle }, tgt)); break;
       case 'repeat': if (P) { const r = this._st(P).attributes.repeat || 'off'; this._do(this._svc('media_player', 'repeat_set', { repeat: r === 'off' ? 'all' : r === 'all' ? 'one' : 'off' }, tgt)); } break;
+      case 'drawer': if (Date.now() - (this._drwDragAt || 0) > 500) this._drwSet(!this._drwShut); break;
       case 'gvols': { const k = this._groupKey(this._groupRows()); this._gvKey = this._gvKey === k ? null : k; this._renderView(); this._$('.groupico')?.focus({ preventScroll: true }); break; }
       case 'vol': if (!b.dataset.ve && P) { const g = this._groupRows(); if (g.length) { this._do(this._groupVolSet(g, this._volStep(this._groupLevel(g), +b.dataset.d))); break; } }
         if (!b.dataset.ve && P && this._volEnt(P) !== P) b.dataset.ve = this._volEnt(P);
@@ -4754,7 +4796,7 @@ img.broken{display:none}
   background:linear-gradient(180deg,rgba(8,10,18,0) calc(100% - var(--bgh,60%) - 90px),rgba(8,10,18,.62) calc(100% - var(--bgh,60%)),rgba(8,10,18,.9) 100%)}
 /* Buttons on the cover: a dark frosted fill so they stand out from bright covers. A button that can't be used (shuffle
    and repeat on the radio) keeps its fill and dims only its icon, instead of fading away into the picture. */
-.np.bgc .sq:not(.lit):not(.stopbtn),.np.bgc .favbtn{background:rgba(10,12,22,.5);border-color:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.np.bgc:not(.drw) .sq:not(.lit):not(.stopbtn),.np.bgc:not(.drw) .favbtn{background:rgba(10,12,22,.5);border-color:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .np.bgc .sq.dim{opacity:1}.np.bgc .sq.dim > *{opacity:.3}
 .np.bgc .volico svg{filter:drop-shadow(0 1px 4px rgba(0,0,0,.75))}
 .np.bgc .vol{background:rgba(10,12,22,.45)}
@@ -4762,6 +4804,25 @@ img.broken{display:none}
 .np.bgc .info{justify-content:flex-end}
 .np.bgc .prog-wrap,.np.bgc .volrow,.np.bgc .gvols{margin-right:0}
 @container maep (min-width:701px){.np.bgc .ctrls{justify-content:center}}  /* the phone layout spreads them across */
+/* cover_style: drawer — the song and controls on a frosted drawer with a grip; shut (dshut) it keeps only the title
+   and play / pause, so the whole cover shows. */
+.dgrip{display:none}
+.np.drw::after{display:none}
+.np.drw .info{box-sizing:border-box;padding:4px 16px 16px;border-radius:26px;border:1px solid rgba(255,255,255,.12);background:rgba(10,12,22,.6);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 -18px 40px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+.np.drw .dgrip{display:flex;align-items:center;justify-content:center;align-self:center;width:84px;height:24px;margin:0 auto -6px;padding:0;border:none;background:transparent;touch-action:none;cursor:grab}
+.np.drw .dgrip i{display:block;width:44px;height:5px;border-radius:999px;background:rgba(255,255,255,.5)}
+.np.drw .titles{touch-action:none}
+.np.drw .info{align-self:flex-end}  /* wide layout: at the bottom, not the full height */
+:host(.mid) .np.drw{grid-template-rows:minmax(0,1fr);align-content:stretch}
+:host(.mid) .np.drw .info{display:flex;grid-column:1/-1;grid-row:1/-1;align-self:end}
+:host(.mid) .np.drw .titles,:host(.mid) .np.drw .prog-wrap{align-self:stretch}
+.np.drw.dshut .info{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.np.drw.dshut .dgrip{flex-basis:100%}
+.np.drw.dshut .titles{flex:1 1 0;min-width:0}
+.np.drw.dshut .ctrls{display:contents}
+.np.drw.dshut .ctrls > :not(.bigplay),.np.drw.dshut .prog-wrap,.np.drw.dshut .volrow,.np.drw.dshut .gvols,.np.drw.dshut .recent{display:none}
+.np.drw.dshut .bigplay{flex:none;width:60px;height:60px}.np.drw.dshut .bigplay svg{width:26px;height:26px}
+@container maep (max-width:700px){.np.drw.dshut > .npbtns{display:none}}
 .np.bgc .title,.np.bgc .artist,.np.bgc .kicker{text-shadow:0 1px 12px rgba(0,0,0,.6)}
 :host(.mid) .np.bgc{grid-template-columns:minmax(0,1fr)}
 :host(.mid) .np.bgc .titles,:host(.mid) .np.bgc .prog-wrap{grid-column:1}
@@ -4887,7 +4948,7 @@ const MAEP_ED_HELP = {
   min_height: 'Default is 640. Lower it for small screens.',
   fixed_height: 'Keeps the card at one height; every page scrolls inside it. Enter a number (pixels, e.g. 700) or screen to fit the visible screen below the Home Assistant top bar. Empty: the card grows with its content.',
   fixed_height_mobile: 'Used when the card is 700 px wide or narrower (phone layout). Empty: same as above.',
-  cover_style: 'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout).',
+  cover_style: 'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout). In a drawer: the same, and the drawer folds down to the title and play / pause (drag or tap its grip).',
   show_discover: 'Turn off any menu button you don’t use. Now Playing always shows.',
   stop_all_script: 'Optional. Leave empty and Stop all music stops every playing speaker.',
   mix_provider: 'Tried first for the mix. Plex works best. Songs it doesn’t have use the service they’re playing from (Tidal, Spotify, …).',
@@ -4968,8 +5029,8 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'min_height', selector: num(200, 2000, 10, 'px') },
         { name: 'fixed_height', selector: { text: {} } },
         { name: 'fixed_height_mobile', selector: { text: {} } },
-        { name: 'cover_style', selector: { select: { mode: 'dropdown', options: [['', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background']].map(([value, l]) => ({ value, label: T_(l) })) } } },
-        ...['cover_style_mobile', 'cover_style_medium', 'cover_style_wide'].map((name) => ({ name, selector: { select: { mode: 'dropdown', options: [['', 'Same as above'], ['shrink', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background']].map(([value, l]) => ({ value, label: T_(l) })) } } })),
+        { name: 'cover_style', selector: { select: { mode: 'dropdown', options: [['', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background'], ['drawer', 'Controls in a drawer over the cover']].map(([value, l]) => ({ value, label: T_(l) })) } } },
+        ...['cover_style_mobile', 'cover_style_medium', 'cover_style_wide'].map((name) => ({ name, selector: { select: { mode: 'dropdown', options: [['', 'Same as above'], ['shrink', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background'], ['drawer', 'Controls in a drawer over the cover']].map(([value, l]) => ({ value, label: T_(l) })) } } })),
         { name: 'background_blur', selector: { number: { min: 0, max: 150, step: 5, mode: 'slider', unit_of_measurement: 'px' } } },
         { name: 'min_art_width', selector: { number: { min: 0, max: 1000, step: 50, mode: 'box', unit_of_measurement: 'px' } } },
         { name: 'show_playing_on', selector: { boolean: {} } },
@@ -5323,7 +5384,8 @@ const MAEP_STRINGS = {
     'Green': 'Grün', 'Pink': 'Pink-Rot', 'Color': 'Farbe', 'The accent color of buttons, bars and highlights.': 'Die Akzentfarbe von Tasten, Balken und Hervorhebungen.', 'Blue': 'Blau', 'Purple': 'Lila', 'Orange': 'Orange', 'Teal': 'Türkis',
     'Home Assistant (accent color)': 'Home Assistant (Akzentfarbe)', 'Home Assistant (primary color)': 'Home Assistant (Primärfarbe)',
     'Cover when space is short': 'Cover bei wenig Platz', 'Make it smaller': 'Verkleinern', 'Slide the controls over it': 'Steuerung darüberschieben',
-    'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout).': 'Mit fester Kartenhöhe, wenn „Läuft gerade“ nicht ganz Platz hat: das Cover verkleinern oder Titel und Steuerung darüberschieben (Handy-Layout). Als Hintergrund füllt das Cover immer ganz „Läuft gerade“, Titel und Steuerung liegen darauf (jedes Layout).', 'Cover as the background': 'Cover als Hintergrund',
+    'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout). In a drawer: the same, and the drawer folds down to the title and play / pause (drag or tap its grip).': 'Mit fester Kartenhöhe, wenn „Läuft gerade“ nicht ganz Platz hat: das Cover verkleinern oder Titel und Steuerung darüberschieben (Handy-Layout). Als Hintergrund füllt das Cover immer ganz „Läuft gerade“, Titel und Steuerung liegen darauf (jedes Layout). Als Schublade: ebenso, und die Schublade klappt bis auf Titel und Play/Pause zu (Griff ziehen oder antippen).', 'Cover as the background': 'Cover als Hintergrund', 'Controls in a drawer over the cover': 'Steuerung als Schublade über dem Cover',
+    'Show the controls': 'Steuerung zeigen', 'Show the whole cover': 'Ganzes Cover zeigen',
     '… on narrow cards (phone layout)': '… auf schmalen Karten (Handy-Layout)', '… in the two-column layout': '… im zweispaltigen Layout', '… on wide cards': '… auf breiten Karten',
     'Same as above': 'Wie oben',
     'Instead of the setting above, for a card 700 px wide or narrower.': 'Statt der Einstellung oben, für eine Karte bis 700 px Breite.',
