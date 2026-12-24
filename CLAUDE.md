@@ -73,13 +73,15 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
     - [x] `background`: Cover scharf als ganzer Hintergrund, Titel und Steuerung unten auf einem Verlauf; gilt mit fester Höhe immer, in jedem Layout (Klasse `bgc`, `--bgh`, v2.14.0-7). Knöpfe mit dunklem Milchglas, inaktive nur mit gedämpftem Symbol (v2.14.0-8).
     - [x] Pro Layout einstellbar: `cover_style_mobile` / `_medium` / `_wide` (`_coverStyle()`, v2.14.0-7).
     - [x] `drawer`: wie `background`, Steuerung in einer Milchglas-Schublade mit Griff; Griff oder Titel nach unten ziehen oder Griff antippen klappt sie bis auf Titel und Play/Pause zu (Klassen `drw` / `dshut`, `_drwSet()`, `_drwStart()`, localStorage `maep.drawer`; Cover-Wischen bleibt waagrecht, v2.14.0-9).
-    - [ ] `sticky`: Cover bleibt oben stehen, der Rest gleitet beim Scrollen darüber.
+    - [x] `sticky`: Cover bleibt oben stehen (`position:sticky`, `.np` mit `overflow:clip`), der Rest gleitet beim Scrollen als Milchglas darüber; nur untereinander (Klasse `stk`, v2.14.0-10).
+    - [x] Option `cover_fit` zu `background` / `drawer`: ganzes Cover als Quadrat oben über der unscharfen Kopie (`.wash`), Grösse aus `_artFit()` (`--fitw` / `--fitt`), wächst mit der zugeklappten Schublade (v2.14.0-10).
 17. [x] Mit fester Höhe öffnet die Liste der Einzellautstärken (`.gvols`) als Panel nach oben über Now Playing statt nach unten (`_gvFit()`, Klasse `gvpop`, v2.14.0-4).
 18. [x] Senderlogo als Quadrat mit runden Ecken; Panel der Einzellautstärken im 2-spaltigen Layout bündig; `getGridOptions()` mit fester Höhe `rows: 'auto'` (v2.14.0-5).
 19. [x] Schmales Layout: − / Lautstärke / + auf eigener Zeile (`.vbr` in der Lautstärkezeile); Abstand unter dem Milchglas bei `overlap` (v2.14.0-6).
 20. [x] Lautsprecherseite kompakter: runde Knöpfe + / × / Haken, „Nicht gruppierbar“ in der Statuszeile, Option `show_speaker_tips` (v2.14.0-6).
 21. [x] `card_background` / `card_background_opacity`: Farbe hinter der ganzen Karte (`--maep-cardbg`, Klasse `cardbg`, `color-mix`) (v2.14.0-6).
 22. [ ] Einstellungen im visuellen Editor aufräumen: Es sind viele Optionen geworden; logischer gruppieren, einfacher und übersichtlicher machen (z. B. Gruppen nach Thema, Seltenes weiter nach hinten, Optionen pro Layout zusammen).
+23. [ ] Hauptmenü und Lautsprecherauswahl im schmalen Layout kompakter: brauchen oben viel Höhe. Entschieden: A + D. A: Lautsprecher über „Läuft auf … ▾“ auf Now Playing wählen, die eigene Lautsprecher-Zeile entfällt dort (auf den Bibliotheksseiten klein oben oder im Menü). D: Zeilen flacher (Menü-Knöpfe 44 statt 56 px, Lautsprecher-Knopf 40 px), „Alle Musik stoppen“ als rundes Symbol in der Menüzeile.
 
 ## Release und Update
 - Ablauf: `CCM_VERSION` hochzählen (`2.14.0-N`) und committen, pushen, dann das Tag `v2.14.0-N` mit git setzen und pushen. Das Release selbst veröffentlichst du im Browser auf GitHub (Tag wählen, Ziel `main`); die `gh`-CLI ist nicht installiert.
