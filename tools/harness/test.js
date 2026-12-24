@@ -8,7 +8,17 @@ const hass = {
     media_duration: 200, media_position: 20, media_position_updated_at: now } } },
   entities: { [ent]: { platform: 'music_assistant', entity_id: ent } },
   language: 'de', locale: { language: 'de' }, themes: { darkMode: true }, selectedTheme: null, user: { name: 'test', id: '1' },
-  callService: async () => {}, callWS: async () => [], callApi: async () => ({}), hassUrl: (p) => p || '', auth: { data: { hassUrl: '' } },
+  callService: async () => {},
+  /* Music Assistant answers: one loaded config entry, and 60 library items per kind (so "Load more" shows). */
+  callWS: async (m) => {
+    if (m.type === 'config_entries/get') return m.domain === 'music_assistant' ? [{ entry_id: 'test', state: 'loaded' }] : [];
+    if (m.type === 'call_service' && m.service === 'get_library') {
+      const t = m.service_data.media_type, off = m.service_data.offset || 0, n = Math.max(0, Math.min(m.service_data.limit, 60 - off));
+      return { response: { items: Array.from({ length: n }, (_, i) => ({ name: t + ' ' + (off + i + 1), uri: 'library://' + t + '/' + (off + i + 1),
+        media_type: t, image: null, artists: t === 'album' ? [{ name: 'Test Artist' }] : undefined })) } };
+    }
+    return [];
+  }, callApi: async () => ({}), hassUrl: (p) => p || '', auth: { data: { hassUrl: '' } },
   connection: { subscribeMessage: async () => () => {}, subscribeEvents: async () => () => {}, sendMessagePromise: async () => ({}) },
 };
 const card = document.createElement('ma-easy-player-card');
