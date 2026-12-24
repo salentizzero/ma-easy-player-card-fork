@@ -88,6 +88,13 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 25. [x] Release automatisch: `.github/workflows/release.yml` (Tag-Push `v*`, prüft `CCM_VERSION`, Text aus der Tag-Nachricht, Probelauf per „Run workflow“).
 26. [x] Regressionstest im Testaufbau: `tools/harness/regress.py` mit `baseline.json` (41 Fälle, JS-Fehler, Überläufe, Scrollen, Positionen der Hauptteile).
 27. ~~„Als Nächstes“ umsortieren~~ (gibt es schon aus dem Original: Song am Griff `.qgrip` ziehen oder Pfeiltasten, `_qDragStart()`, MA-Befehl `player_queues/move_item`).
+28. [x] Fix vom Original übernommen (PR #19, `5d4ea12`, v2.14.0.15): Ein schärferes Song-Cover landete bei Radio im Senderlogo statt im grossen Cover (`_checkArt()`: `.art>img` statt `.art img`). Von Hand, ohne Merge.
+29. [ ] Editor-Prüfung im Regressionstest: Jede Option kommt im Editor genau einmal vor, hat eine Beschriftung (`MAEP_ED_LABELS`) und eine deutsche Übersetzung; keine Option geht beim Umbau verloren.
+30. [ ] Wächter für das Original: GitHub Action prüft wöchentlich, ob `deejay4959/ma-easy-player-card` neue Commits hat, und legt im Fork ein Issue mit der Liste an.
+31. [ ] `card_background: cover`: dunkle Version der Cover-Farbe hinter der ganzen Karte, mit `card_background_opacity`.
+32. [ ] `keep_awake`: Bildschirm bleibt an, solange auf Now Playing Musik läuft (Screen Wake Lock API; Home-Assistant-App ausprobieren).
+33. [ ] Sanfter Farbwechsel bei `color_theme: cover` (vermutlich nur mit `CSS.registerProperty`, gilt für die ganze Seite).
+34. [ ] Eigene Screenshots für die README aus dem Testaufbau (Schublade, Cover als Hintergrund, Farbe aus dem Cover, feste Höhe), nur mit Testnamen und Testbild.
 
 ## Release und Update
 - Ablauf: Regressionstest laufen lassen, `CCM_VERSION` hochzählen (`2.14.0.N`) und committen, pushen. Den Release-Text (Englisch: `## Changes` …, `## Update` …) in eine Datei im Scratchpad schreiben, dann `git tag -a v2.14.0.N --cleanup=verbatim -F <datei>` und das Tag pushen. Ohne `--cleanup=verbatim` löscht git die Zeilen mit `#`.
