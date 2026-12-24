@@ -38,3 +38,15 @@ python3 -I tools/harness/regress.py --update   # write baseline.json from this r
 - Before a merge from the original: run it on the old state (all ok), merge, run it again; every finding is something the merge moved.
 - The baseline depends on Chrome's version and fonts. After a Chrome update a run on an unchanged card can find small shifts: check them once, then `--update`.
 - Before measuring, the test runs the card's `_alignEnds()` once (cover and panel fit), as a browser does after a redraw, and ends a color blend in progress (`_tintStop(true)`, `color_theme: cover`): Chrome's `--dump-dom` doesn't always draw frames, so neither would run by itself.
+
+## README screenshots
+
+`screenshots.py` makes the fork's pictures in the README: `screenshot-fork-phone.jpg` (four phone views side by side) and `screenshot-fork-medium.jpg` (the two-column layout), at twice the resolution, with the harness's top bar cut off.
+
+```sh
+python3 -I tools/harness/screenshots.py
+```
+
+- They use `"harness_demo": true`: a made-up song (Evening Glow, Sample Artist) with an abstract cover drawn in `test.js`, and a speaker called Living Room. No real album art, no private names.
+- The card is set to `language: en`. Which views it shows is set at the top of `screenshots.py`.
+- Needs macOS's `sips` to turn the PNGs into JPEGs; the single shots stay in `tools/harness/out/shots/`.

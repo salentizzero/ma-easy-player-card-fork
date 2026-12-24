@@ -39,6 +39,16 @@ if ((window.CFG || {}).harness_pic) hass.states[ent].attributes.entity_picture =
   + '<rect width="600" height="600" fill="url(#g)"/><rect x="12" y="12" width="576" height="576" fill="none" stroke="#fff" stroke-width="8"/>'
   + '<circle cx="300" cy="300" r="150" fill="#f6e05e"/><text x="300" y="80" font-size="48" font-family="sans-serif" fill="#fff" text-anchor="middle">TOP</text>'
   + '<text x="300" y="560" font-size="48" font-family="sans-serif" fill="#fff" text-anchor="middle">BOTTOM</text></svg>');
+/* "harness_demo": true — for the README screenshots: a made-up song with an abstract cover (drawn here, no real album
+   art) and a speaker called Living Room, instead of the test names and test pattern. */
+if ((window.CFG || {}).harness_demo) {
+  Object.assign(hass.states[ent].attributes, { friendly_name: 'Living Room', media_title: 'Evening Glow', media_artist: 'Sample Artist', media_album_name: 'Demo Album',
+    entity_picture: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs>'
+      + '<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1f4b"/><stop offset=".55" stop-color="#c2477a"/><stop offset="1" stop-color="#f7a65a"/></linearGradient>'
+      + '<radialGradient id="u" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffb347"/></radialGradient></defs>'
+      + '<rect width="600" height="600" fill="url(#s)"/><circle cx="300" cy="350" r="120" fill="url(#u)"/>'
+      + '<path d="M0 420 Q150 370 300 420 T600 420 V600 H0Z" fill="#3b1d4a" opacity=".85"/><path d="M0 480 Q150 440 300 485 T600 470 V600 H0Z" fill="#24123a"/></svg>') });
+}
 /* "harness_ls": {"key": value} — values the card finds in localStorage, e.g. {"maep.drawer": true} for a shut drawer. */
 /* Every run starts empty: all runs share one Chrome profile, so the card's saved choices would carry over. */
 localStorage.clear();
