@@ -54,7 +54,7 @@ Updates vom Original werden nicht mehr laufend übernommen.
 7. [x] `fixed_height` / `fixed_height_mobile` (Pixel oder `screen`), Now Playing passt auf dem Handy ganz in die Karte.
 8. [x] `screen` auf dem iPhone prüfen (v2.13.0-7, untere Safe Area abgezogen): passt.
 9. [x] Einträge pro Ladevorgang auf den Bibliotheksseiten: `PAGE` von 120 auf 50 gesenkt (v2.13.0-8). Keine Option, weil die Liste mit `fixed_height` in der Karte scrollt.
-10. [ ] Option `library_layout`: Bibliothek als Kacheln (heute), Liste oder Zeilen (die Zeilen-Darstellung `.hrow` von Discover, rund Zeile 1783, gibt es schon).
+10. [x] Option `library_layout`: Bibliothek als Kacheln (Standard) oder Liste (`list`, gleiche Zeilen wie die Songs in der Suche, `_lrow()`). Zeilen zum Seitwärtsscrollen wie in Discover verworfen: passen nicht zu „Mehr laden“.
 11. ~~Sprungleiste A–Z auf den Bibliotheksseiten~~ (gestrichen: mit 50 Einträgen pro Ladevorgang und der Suche nicht nötig).
 
 ## Release und Update
