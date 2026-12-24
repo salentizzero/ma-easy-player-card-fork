@@ -90,7 +90,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 27. ~~„Als Nächstes“ umsortieren~~ (gibt es schon aus dem Original: Song am Griff `.qgrip` ziehen oder Pfeiltasten, `_qDragStart()`, MA-Befehl `player_queues/move_item`).
 28. [x] Fix vom Original übernommen (PR #19, `5d4ea12`, v2.14.0.15): Ein schärferes Song-Cover landete bei Radio im Senderlogo statt im grossen Cover (`_checkArt()`: `.art>img` statt `.art img`). Von Hand, ohne Merge.
 29. [x] Editor-Prüfung im Regressionstest (Fall `editor` in `regress.py`): Jede Option kommt im Editor genau einmal vor, hat eine Beschriftung (`MAEP_ED_LABELS`) und eine deutsche Übersetzung; keine Option geht beim Umbau verloren.
-30. [ ] Wächter für das Original: GitHub Action prüft wöchentlich, ob `deejay4959/ma-easy-player-card` neue Commits hat, und legt im Fork ein Issue mit der Liste an.
+30. [x] Wächter für das Original (`.github/workflows/upstream-watch.yml`, montags; braucht eingeschaltete Issues): GitHub Action prüft wöchentlich, ob `deejay4959/ma-easy-player-card` neue Commits hat, und legt im Fork ein Issue mit der Liste an.
 31. [ ] `card_background: cover`: dunkle Version der Cover-Farbe hinter der ganzen Karte, mit `card_background_opacity`.
 32. [ ] `keep_awake`: Bildschirm bleibt an, solange auf Now Playing Musik läuft (Screen Wake Lock API; Home-Assistant-App ausprobieren).
 33. [ ] Sanfter Farbwechsel bei `color_theme: cover` (vermutlich nur mit `CSS.registerProperty`, gilt für die ganze Seite).
@@ -101,4 +101,5 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 - Die GitHub Action `.github/workflows/release.yml` erstellt dann das Release: Sie prüft, dass `CCM_VERSION` zum Tag passt und `node --check` durchgeht, und nimmt die Tag-Nachricht als Text (ohne Nachricht schreibt GitHub einen aus den Commits). Schlägt sie fehl (Actions-Tab auf GitHub): Ursache beheben, Tag lokal und auf GitHub löschen (`git tag -d`, `git push origin :refs/tags/…`) und neu setzen. Probelauf ohne Release: Actions → Release → Run workflow mit einem bestehenden Tag. Die `gh`-CLI ist lokal nicht installiert.
 - Reine Änderungen an Doku oder `tools/` brauchen kein Release.
 - In HACS als benutzerdefiniertes Repository, Kategorie Dashboard. HACS lädt nur `ma-easy-player-card.js` (`hacs.json`).
+- Wächter: `.github/workflows/upstream-watch.yml` legt montags ein Issue (Label `upstream`) an, wenn das Original neue Commits hat; jedes Issue merkt sich den zuletzt gemeldeten Stand (`upstream-head`). Nach dem Prüfen bzw. Übernehmen das Issue schliessen.
 - Kein „Sync fork“ auf GitHub: Er würde Änderungen vom Original ungeprüft über unsere legen. Übernahmen aus dem Original nur lokal per Merge (siehe Ziel) oder gezielt von Hand.
