@@ -1,7 +1,7 @@
 # CLAUDE.md – Fork von ma-easy-player-card
 
 Fork von `deejay4959/ma-easy-player-card` (Home-Assistant-Karte für Music Assistant, eine einzige JS-Datei, MIT-Lizenz).
-Der Fork gehört `salentizzero` und ist öffentlich. Hier dürfen keine privaten Daten stehen (keine IPs, Tokens, Domains).
+Der Fork gehört `salentizzero` und ist öffentlich. Hier dürfen keine privaten Daten stehen (keine IPs, Tokens, Domains, keine echten Namen von Geräten oder Personen), auch nicht in `tools/` oder in Screenshots.
 
 ## Zusammenarbeit
 - Antworte auf Deutsch. Commit-Nachrichten kurz und auf Englisch.
@@ -15,24 +15,50 @@ Die Karte folgt der Logik von Music Assistant: Wo Karte und MA verschieden rechn
 Updates vom Original werden nicht mehr laufend übernommen.
 
 ## Regeln
-- `CCM_VERSION` (Zeile 7, aktuell `'2.13.0-2'`) ist die Versionsnummer der Karte und muss zum Release-Tag passen: Tag = `v` + `CCM_VERSION` (Tag `v2.13.0-2` → `'2.13.0-2'`). Vor jedem Release zuerst `CCM_VERSION` hochzählen und committen, dann das Tag setzen. Der Wert steckt in der jsDelivr-Adresse der Sendspin-Datei (rund Zeile 357), die auf diesen Fork zeigt; ohne passendes Tag findet sie die Datei dort nicht.
+- `CCM_VERSION` (Zeile 7) ist die Versionsnummer der Karte und muss zum Release-Tag passen: Tag = `v` + `CCM_VERSION` (Tag `v2.13.0-7` → `'2.13.0-7'`). Der Wert steckt in der jsDelivr-Adresse der Sendspin-Datei (rund Zeile 357), die auf diesen Fork zeigt; ohne passendes Tag findet sie die Datei dort nicht.
 - Vor jedem Commit: `node --check ma-easy-player-card.js`.
 - Ein Commit pro Änderung.
-- Neue Config-Optionen in snake_case. Soll eine Option im visuellen Editor erscheinen, braucht sie einen Eintrag in `MAEP_ED_DEFAULTS` (rund Zeile 3545), im Schema (rund Zeile 3736) und im Beschriftungsblock (rund Zeile 3590). Ein Boolean mit Wert `true` bleibt beim Speichern im Editor auch ohne diese Einträge erhalten.
-- Es gibt keine automatischen Tests. Geprüft wird von Hand in Home Assistant.
+- Neue Config-Optionen in snake_case. Soll eine Option im visuellen Editor erscheinen, braucht sie einen Eintrag in `MAEP_ED_DEFAULTS` (rund Zeile 3615), in der Beschriftung `MAEP_ED_LABELS` (rund Zeile 3624), bei Bedarf einen Hilfetext in `MAEP_ED_HELP` (rund Zeile 3690) und einen Eintrag im Schema `_schema()` (rund Zeile 3758). Ein Boolean mit Wert `true` bleibt beim Speichern im Editor auch ohne diese Einträge erhalten.
+- Neue Texte (Karte und Editor) bekommen eine deutsche Übersetzung in `MAEP_STRINGS.de` (ab rund Zeile 3911).
+- Neue Optionen kommen in die Optionstabelle der README und, wenn sie den Fork vom Original unterscheiden, in den Fork-Hinweis oben in der README.
 
-## Wichtige Stellen (Zeilen von v2.13.0, können sich verschieben)
-- `_speakers()` rund Zeile 882–903: baut die Lautsprecherliste. Zeile 890 versteckt die Mitglieder einer MA-Sync-Gruppe, sobald die Gruppe angeboten wird.
-- Gruppen-Lautstärke und Gruppen-Mute rund Zeile 1136–1200. Mit `group_volume: false` ausschaltbar. Gruppenwert wie in MA = lautester Lautsprecher (`_groupLevel`); ohne MA-Gruppenbefehl skaliert `_groupVolSpread` die Lautsprecher wie MA (`set_group_volume`).
-- Visueller Editor rund Zeile 3540–3830, Speichern in `_changed()`.
+## Prüfen
+- Layout und CSS: mit dem Testaufbau in `tools/harness/` (headless Chrome mit einem Mock-Home-Assistant, siehe `tools/harness/README.md`). Beispiel: `tools/harness/run.sh 390 844 '{"fixed_height_mobile":"screen"}' phone` gibt Screenshot und Grössen von Cover, Steuerung, Lautstärke und Knöpfen aus. Ausgaben landen in `tools/harness/out/` (nicht im Repo).
+- Alles mit Music Assistant, Diensten und echten Lautsprechern: von Hand in Home Assistant, nach dem Release über HACS.
+
+## Wichtige Stellen (Zeilen von v2.13.0-7, können sich verschieben)
+- `setConfig` rund Zeile 510: liest `fixed_height` / `fixed_height_mobile` (Zahl, `700px` oder `screen`), setzt die Klassen `fixh` / `fixhm` auf der Karte und die CSS-Variablen `--maep-fh` / `--maep-fhm`. `screen` = `100dvh` minus HA-Kopfzeile, obere und untere Safe Area und 16 px.
+- `_haColor()` rund Zeile 549: Farbthemen `ha` / `ha_primary` lesen `--accent-color` / `--primary-color` aus dem HA-Theme und setzen daraus die Akzentfarben der Karte. Wird bei Theme-Wechsel neu berechnet (`set hass`).
+- `_speakers()` rund Zeile 920–941: baut die Lautsprecherliste. Zeile 928 versteckt die Mitglieder einer MA-Sync-Gruppe, sobald die Gruppe angeboten wird, ausser mit `show_group_members`. Der Editor hat ein eigenes `_speakers()` (rund Zeile 3747).
+- Gruppen-Lautstärke und Gruppen-Mute rund Zeile 1180–1250. Mit `group_volume: false` ausschaltbar. Gruppenwert wie in MA = lautester Lautsprecher (`_groupLevel`); ohne MA-Gruppenbefehl skaliert `_groupVolSpread` die Lautsprecher wie MA (`set_group_volume`: hoch Richtung 100, runter Richtung 0).
+- `_artFit()` rund Zeile 1291: verkleinert das Cover. Der erste Zweig gilt für `fixed_height`: Cover so klein, dass Now Playing bis zu den Knöpfen Lyrics / Als Nächstes in die Karte passt (mindestens 120 px). Aufgerufen über den ResizeObserver (Zeile 704) → `_alignEnds()`.
+- CSS-Block für `fixed_height` am Ende des Stylesheets (rund Zeile 3586). Die Handy-Regeln (`fixhm`) stehen in `@container maep (max-width:700px)`.
+- Visueller Editor rund Zeile 3615–3910, Speichern in `_changed()` (rund Zeile 3889).
+- `PAGE = 120` (Zeile 282): wie viele Einträge die Bibliotheksseiten auf einmal laden.
+
+## Stolperfallen im CSS
+- Das schmale Layout („Handy“) hängt an der Breite der Karte, nicht des Bildschirms: `@container maep (max-width:700px)`.
+- Die Klasse `wrap` gibt es zweimal: der äussere Rahmen (`.box > .wrap`) und Knopfzeilen (`.row.wrap`). Regeln für den Rahmen immer mit `.box > .wrap` schreiben.
+- `.main.isnow .top` und `.topbtns` haben `display:contents` (Zeile 3501); ihre Kinder sind direkt Flex-Kinder von `.main`.
+- `.topbtns .pill.green` hat `flex-basis:100%`; `flex-grow:0` allein reicht nicht, es braucht `flex:none`.
+- `.mini` ist auf dem Handy `sticky` mit `bottom:96px` und `margin-bottom:96px` (Zeile 3536).
+- `:host(.x) .sel` schlägt ein einfaches `.sel` (höhere Spezifität).
 
 ## Aufgaben
-1. [x] Option `show_group_members` (Standard aus): Mitglieder einer Sync-Gruppe zusätzlich zur Gruppe anzeigen. Änderung: in Zeile 890 die Bedingung um `&& !this._config.show_group_members` ergänzen.
+1. [x] Option `show_group_members` (Standard aus): Mitglieder einer Sync-Gruppe zusätzlich zur Gruppe anzeigen.
 2. [x] Schalter für `show_group_members` im visuellen Editor (Default, Schema, Beschriftung).
-3. [x] Release anlegen (siehe unten) und in HACS testen.
-4. [x] Testen: Was passiert, wenn man ein Mitglied wählt, während die Gruppe ebenfalls sichtbar ist?
+3. [x] Release anlegen und in HACS testen.
+4. [x] Testen: Was passiert, wenn man ein Mitglied wählt, während die Gruppe ebenfalls sichtbar ist? (Funktioniert, keine Änderung nötig.)
+5. [x] Gruppen-Lautstärke wie MA: Anzeige = lautester Lautsprecher, − / + skalieren wie `set_group_volume`.
+6. [x] Farbthemen `ha` und `ha_primary` (Farben aus dem HA-Profil).
+7. [x] `fixed_height` / `fixed_height_mobile` (Pixel oder `screen`), Now Playing passt auf dem Handy ganz in die Karte.
+8. [ ] `screen` auf dem iPhone prüfen (v2.13.0-7, untere Safe Area abgezogen). Falls die Höhe noch nicht passt: Syntax `screen-N` (N Pixel weniger) überlegen.
+9. [ ] Option `library_page_size`: Anzahl Einträge pro Ladevorgang auf den Bibliotheksseiten (heute fest `PAGE = 120`).
+10. [ ] Option `library_layout`: Bibliothek als Kacheln (heute), Liste oder Zeilen (die Zeilen-Darstellung `.hrow` von Discover, rund Zeile 1783, gibt es schon).
+11. [ ] Sprungleiste A–Z auf den Bibliotheksseiten.
 
 ## Release und Update
-- Release auf GitHub mit Tag `v2.13.0-N` (N hochzählen, gleich wie `CCM_VERSION`), Ziel `main`.
-- In HACS als benutzerdefiniertes Repository, Kategorie Dashboard.
+- Ablauf: `CCM_VERSION` hochzählen (`2.13.0-N`) und committen, pushen, dann das Tag `v2.13.0-N` mit git setzen und pushen. Das Release selbst veröffentlichst du im Browser auf GitHub (Tag wählen, Ziel `main`); die `gh`-CLI ist nicht installiert.
+- Reine Änderungen an Doku oder `tools/` brauchen kein Release.
+- In HACS als benutzerdefiniertes Repository, Kategorie Dashboard. HACS lädt nur `ma-easy-player-card.js` (`hacs.json`).
 - Kein „Sync fork“ mehr: Er würde Änderungen vom Original über unsere legen und Konflikte erzeugen. Einzelne Verbesserungen aus dem Original nur gezielt und von Hand übernehmen.
