@@ -26,6 +26,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 ## Prüfen
 - Layout und CSS: mit dem Testaufbau in `tools/harness/` (headless Chrome mit einem Mock-Home-Assistant, siehe `tools/harness/README.md`). Beispiel: `tools/harness/run.sh 390 844 '{"fixed_height_mobile":"screen"}' phone` gibt Screenshot und Grössen von Cover, Steuerung, Lautstärke und Knöpfen aus. Der Mock liefert auch 60 Einträge pro Bibliotheksseite. Ausgaben landen in `tools/harness/out/` (nicht im Repo).
 - Regressionstest: `python3 -I tools/harness/regress.py` rendert 44 Fälle (alle `cover_style` in Handy / Mittel / Breit, Gruppen-Panel, Lautsprecher, Alben, Farbe aus dem Cover) und prüft den visuellen Editor (Fall `editor`: keine Option doppelt oder verloren, jede mit Beschriftung und deutscher Übersetzung) und vergleicht sie mit `tools/harness/baseline.json`. Vor jedem Release laufen lassen. Nach einer gewollten Layout-Änderung Screenshots prüfen (`--shots`), dann `--update` und `baseline.json` mit der Änderung committen. Vor einem Merge vom Original: vorher alles ok, nach dem Merge zeigt jede Meldung, was der Merge verschoben hat.
+- README-Bilder des Forks: `python3 -I tools/harness/screenshots.py` (nach sichtbaren Änderungen neu erzeugen und mitcommitten). Nie echte Screenshots aus Home Assistant ins Repo.
 - Alles mit Music Assistant, Diensten und echten Lautsprechern: von Hand in Home Assistant, nach dem Release über HACS.
 
 ## Wichtige Stellen (Zeilen von v2.14.0-1, können sich verschieben)
@@ -94,7 +95,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 31. [x] `card_background: cover`: dunkler Ton der Cover-Farbe hinter der Karte (`--maep-coverbg` aus `_coverApply()`, weicher Übergang), unabhängig von `color_theme`; im Editor als Schalter `maep_cardbg_cover` (wird in `_changed()` zu `card_background: cover`).
 32. [x] `keep_awake` (`playing` / `true` / `always`): Bildschirm bleibt an, solange Musik läuft bzw. immer, auf jeder Seite der Karte (`_wakeSync()` in `_onHass()`, `setConfig()`, `visibilitychange`; Screen Wake Lock, nur über https; Home-Assistant-App von Hand ausprobieren).
 33. [x] Sanfter Farbwechsel bei `color_theme: cover`: in JavaScript Bild für Bild über 0,7 s (`_tintFade()`, `_tintStop()`), nicht mit `CSS.registerProperty` (gälte für die ganze Seite und könnte gleichnamige Variablen anderer Karten stören); „Bewegung reduzieren“ springt. Der Testaufbau ruft vor dem Messen `_tintStop(true)` auf.
-34. [ ] Eigene Screenshots für die README aus dem Testaufbau (Schublade, Cover als Hintergrund, Farbe aus dem Cover, feste Höhe), nur mit Testnamen und Testbild.
+34. [x] Eigene Screenshots für die README: `tools/harness/screenshots.py` erzeugt `screenshot-fork-phone.jpg` und `screenshot-fork-medium.jpg` (Demo-Song und gezeichnetes Cover über `harness_demo`, Sprache Englisch).
 
 ## Release und Update
 - Ablauf: Regressionstest laufen lassen, `CCM_VERSION` hochzählen (`2.14.0.N`) und committen, pushen. Den Release-Text (Englisch: `## Changes` …, `## Update` …) in eine Datei im Scratchpad schreiben, dann `git tag -a v2.14.0.N --cleanup=verbatim -F <datei>` und das Tag pushen. Ohne `--cleanup=verbatim` löscht git die Zeilen mit `#`.
