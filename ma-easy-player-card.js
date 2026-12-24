@@ -1645,13 +1645,22 @@ class MAEasyPlayerCard extends HTMLElement {
       if (art.style.maxWidth) { art.style.maxWidth = ''; art.style.marginInline = ''; }
       if (info && info.style.marginTop) info.style.marginTop = '';
       np.style.removeProperty('--lap'); np.classList.remove('ovl');  /* measure without the panel's gap below */
+      /* cover_style: background — nothing to fit; the gradient starts a little above the song title (--bgh). */
+      const cs = this._config.cover_style, bgc = !!this._bgcOk && cs === 'background';
+      np.classList.toggle('bgc', bgc);
+      if (bgc) {
+        np.classList.remove('ovm');
+        const t = np.querySelector('.titles');
+        if (t) np.style.setProperty('--bgh', Math.round(np.getBoundingClientRect().bottom - t.getBoundingClientRect().top) + 'px');
+        return;
+      }
       const nb = this.shadowRoot.querySelector('.np .npbtns'), nbB = nb && nb.offsetParent ? nb.getBoundingClientRect().bottom : 0;
       /* Room below the last row: Now Playing's own bottom padding (24px in the two-column layout), at least 16px. */
       const pb = Math.max(16, parseFloat(getComputedStyle(np).paddingBottom) || 0);
       let over = Math.max(art.getBoundingClientRect().bottom, vr.getBoundingClientRect().bottom, nbB) + view.scrollTop + pb - view.getBoundingClientRect().bottom;
       /* cover_style: overlap — slide the song info and controls up over the cover instead of shrinking it. At least 45%
          of the cover stays in view; past that the cover also gets smaller. Only where the info sits below the cover. */
-      const ovl = this._config.cover_style === 'overlap' && info && getComputedStyle(info).display !== 'contents'
+      const ovl = cs === 'overlap' && info && getComputedStyle(info).display !== 'contents'
         && art.getBoundingClientRect().bottom <= info.getBoundingClientRect().top + 1;
       np.classList.toggle('ovm', !!ovl); np.classList.toggle('ovl', !!ovl && over > 0);
       if (over <= 0) return;
@@ -1665,6 +1674,7 @@ class MAEasyPlayerCard extends HTMLElement {
       if (lap) { info.style.marginTop = 'calc(' + -lap + 'px - var(--ovp))'; np.style.setProperty('--lap', lap + 'px'); }
       return;
     }
+    art.parentNode.classList.remove('bgc');  /* cover_style: background only with a fixed height */
     if (w < 520 || w > 700 || this._view !== 'now') { if (art.style.maxWidth) art.style.maxWidth = ''; return; }
     /* Fit down to the bottom of the main volume row (the buttons below it may scroll). */
     const vr = this.shadowRoot.querySelector('.volrow'); if (!vr) return;
@@ -1978,7 +1988,11 @@ class MAEasyPlayerCard extends HTMLElement {
       : `<div class="art${badge ? ' badged' : ''}" style="background:${active ? gradFor(m.title || 'x') : 'linear-gradient(135deg, var(--g) 0%, var(--gx) 100%)'}">${badge}${pic ? `<img src="${esc(pic)}" alt="${kind ? T_('Show art') : T_('Album art')}"${kind === 'episode' && (m.album || m.artist) ? ` data-pod="${esc(m.album || m.artist)}"` : ''}>` : kind === 'book' ? I.book : kind ? I.podcast : live ? I.radio : I.note}</div>`;
     const dim = live ? ' dim" disabled aria-disabled="true' : '';
     const rec = !active ? this._recentItems() : null;
-    return `<section class="np${rec && rec.length ? ' hasrec' : ''}">
+    /* cover_style: background (the fork) — with a fixed height the cover fills all of Now Playing, the song and
+       controls lie on a dark gradient at the bottom. Not for lyrics or transcripts, nor when nothing plays. _artFit
+       turns it on or off when the layout changes (another cover style, or no fixed height). */
+    this._bgcOk = active && !panel.startsWith('<div class="art lyr');
+    return `<section class="np${rec && rec.length ? ' hasrec' : ''}${this._bgcOk && this._fixOn() && this._config.cover_style === 'background' ? ' bgc' : ''}">
       <div class="wash"></div>
       ${panel}
       <div class="info">
@@ -4722,6 +4736,22 @@ img.broken{display:none}
 .np.ovl .info{margin-bottom:0}
 .np.ovl .stbadge{left:8px;bottom:calc(var(--lap,0px) + var(--ovp) + 8px)}
 .np.ovl .info{background:rgba(10,12,22,.62);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 -18px 40px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+/* cover_style: background — the cover fills all of Now Playing, a dark gradient from a little above the title
+   (--bgh, set by _artFit) keeps the song and controls readable. */
+.np.bgc{justify-content:flex-end}
+.np.bgc > .wash{display:none}
+.np.bgc > .art{position:absolute;inset:0;z-index:0;grid-area:auto;align-self:stretch;justify-self:stretch;width:auto;max-width:none;height:auto;aspect-ratio:auto;margin:0;border-radius:0;box-shadow:none;overflow:hidden}
+.np.bgc > .art.badged{overflow:hidden}
+.np.bgc .stbadge{left:16px;top:16px;bottom:auto;width:min(16%,88px)}
+.np.bgc::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,10,18,0) calc(100% - var(--bgh,60%) - 90px),rgba(8,10,18,.55) calc(100% - var(--bgh,60%)),rgba(8,10,18,.88) 100%)}
+.np.bgc .info,.np.bgc .titles,.np.bgc .prog-wrap,.np.bgc .ctrls,.np.bgc .volrow{position:relative;z-index:1}
+.np.bgc .info{justify-content:flex-end}
+.np.bgc .prog-wrap,.np.bgc .volrow,.np.bgc .gvols{margin-right:0}.np.bgc .ctrls{justify-content:center}
+.np.bgc .title,.np.bgc .artist,.np.bgc .kicker{text-shadow:0 1px 12px rgba(0,0,0,.6)}
+:host(.mid) .np.bgc{grid-template-columns:minmax(0,1fr)}
+:host(.mid) .np.bgc .titles,:host(.mid) .np.bgc .prog-wrap{grid-column:1}
+@container maep (max-width:700px){.np.bgc > .npbtns{position:relative;inset:auto;z-index:1}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.np.ovl .info,:host .gvols.gvpop{background:rgba(10,12,22,.92)}}
 /* fixed_height: each speaker's volume as a panel that opens upward over Now Playing (placed by _gvFit). */
 :host .np .gvols.gvpop{position:absolute;z-index:6;visibility:hidden;box-sizing:border-box;margin:0;grid-column:auto;grid-row:auto;padding:12px 14px;gap:10px;border-radius:20px;overflow-y:auto;
@@ -4837,7 +4867,7 @@ const MAEP_ED_HELP = {
   min_height: 'Default is 640. Lower it for small screens.',
   fixed_height: 'Keeps the card at one height; every page scrolls inside it. Enter a number (pixels, e.g. 700) or screen to fit the visible screen below the Home Assistant top bar. Empty: the card grows with its content.',
   fixed_height_mobile: 'Used when the card is 700 px wide or narrower (phone layout). Empty: same as above.',
-  cover_style: 'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout).',
+  cover_style: 'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout).',
   show_discover: 'Turn off any menu button you don’t use. Now Playing always shows.',
   stop_all_script: 'Optional. Leave empty and Stop all music stops every playing speaker.',
   mix_provider: 'Tried first for the mix. Plex works best. Songs it doesn’t have use the service they’re playing from (Tidal, Spotify, …).',
@@ -4918,7 +4948,7 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'min_height', selector: num(200, 2000, 10, 'px') },
         { name: 'fixed_height', selector: { text: {} } },
         { name: 'fixed_height_mobile', selector: { text: {} } },
-        { name: 'cover_style', selector: { select: { mode: 'dropdown', options: [['', 'Make it smaller'], ['overlap', 'Slide the controls over it']].map(([value, l]) => ({ value, label: T_(l) })) } } },
+        { name: 'cover_style', selector: { select: { mode: 'dropdown', options: [['', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'background_blur', selector: { number: { min: 0, max: 150, step: 5, mode: 'slider', unit_of_measurement: 'px' } } },
         { name: 'min_art_width', selector: { number: { min: 0, max: 1000, step: 50, mode: 'box', unit_of_measurement: 'px' } } },
         { name: 'show_playing_on', selector: { boolean: {} } },
@@ -5272,7 +5302,7 @@ const MAEP_STRINGS = {
     'Green': 'Grün', 'Pink': 'Pink-Rot', 'Color': 'Farbe', 'The accent color of buttons, bars and highlights.': 'Die Akzentfarbe von Tasten, Balken und Hervorhebungen.', 'Blue': 'Blau', 'Purple': 'Lila', 'Orange': 'Orange', 'Teal': 'Türkis',
     'Home Assistant (accent color)': 'Home Assistant (Akzentfarbe)', 'Home Assistant (primary color)': 'Home Assistant (Primärfarbe)',
     'Cover when space is short': 'Cover bei wenig Platz', 'Make it smaller': 'Verkleinern', 'Slide the controls over it': 'Steuerung darüberschieben',
-    'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout).': 'Mit fester Kartenhöhe, wenn „Läuft gerade“ nicht ganz Platz hat: das Cover verkleinern oder Titel und Steuerung darüberschieben (Handy-Layout).',
+    'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout).': 'Mit fester Kartenhöhe, wenn „Läuft gerade“ nicht ganz Platz hat: das Cover verkleinern oder Titel und Steuerung darüberschieben (Handy-Layout). Als Hintergrund füllt das Cover immer ganz „Läuft gerade“, Titel und Steuerung liegen darauf (jedes Layout).', 'Cover as the background': 'Cover als Hintergrund',
     'Show the station logo on the song cover (radio)': 'Senderlogo auf dem Song-Cover zeigen (Radio)',
     'Show the tips on the Speakers page': 'Tipps auf der Lautsprecherseite zeigen',
     'Card background color': 'Hintergrundfarbe der Karte', 'Card background opacity': 'Deckkraft des Kartenhintergrunds',
