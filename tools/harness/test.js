@@ -1,6 +1,7 @@
 /* Mock Home Assistant for the layout harness: one Music Assistant speaker playing a song.
    Settings come from window.CFG (card config) and window.VIEW (menu page to open, e.g. "search"). */
 const ent = 'media_player.test_speaker', now = new Date().toISOString();
+const MQ = !!(window.CFG || {}).harness_mq;
 const hass = {
   states: { [ent]: { entity_id: ent, state: 'playing', last_updated: now, last_changed: now, attributes: {
     friendly_name: 'Test Speaker', mass_player_type: 'player', supported_features: 1048575, volume_level: 0.3,
@@ -11,7 +12,15 @@ const hass = {
   callService: async () => {},
   /* Music Assistant answers: one loaded config entry, and 60 library items per kind (so "Load more" shows). */
   callWS: async (m) => {
-    if (m.type === 'config_entries/get') return m.domain === 'music_assistant' ? [{ entry_id: 'test', state: 'loaded' }] : [];
+    if (m.type === 'config_entries/get') return m.domain === 'music_assistant' ? [{ entry_id: 'test', state: 'loaded' }]
+      : m.domain === 'mass_queue' && MQ ? [{ entry_id: 'mq', state: 'loaded' }] : [];
+    /* With "harness_mq": true in the config: Music Assistant Queue Actions answers too (12 podcasts, nothing else). */
+    if (MQ && m.type === 'call_service' && m.service === 'send_command') {
+      const c = m.service_data.command;
+      if (c === 'music/podcasts/library_items') return { response: { result: Array.from({ length: 12 }, (_, i) => ({ name: 'Podcast ' + (i + 1), uri: 'library://podcast/' + (i + 1),
+        item_id: String(i + 1), provider: 'library', publisher: 'Test Publisher', media_type: 'podcast' })) } };
+      return { response: { result: null } };
+    }
     if (m.type === 'call_service' && m.service === 'get_library') {
       const t = m.service_data.media_type, off = m.service_data.offset || 0, n = Math.max(0, Math.min(m.service_data.limit, 60 - off));
       return { response: { items: Array.from({ length: n }, (_, i) => ({ name: t + ' ' + (off + i + 1), uri: 'library://' + t + '/' + (off + i + 1),

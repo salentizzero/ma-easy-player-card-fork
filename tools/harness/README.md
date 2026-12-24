@@ -9,11 +9,11 @@ tools/harness/run.sh <width> <height> '<cfg-json>' <name> [view]
 
 tools/harness/run.sh 390 844 '{"fixed_height_mobile":"screen"}' phone          # Now Playing, phone
 tools/harness/run.sh 1200 900 '{"fixed_height":700}' search search             # Search page, desktop
-tools/harness/run.sh 390 844 '{"library_layout":"list"}' albums albums         # Albums as a list, phone
+tools/harness/run.sh 390 844 '{"library_view":"list"}' albums albums           # Albums as a list, phone
 ```
 
 - `width` and `height` are the browser window in pixels; the card fills the width minus 16 px, below a 56 px stand-in for the Home Assistant top bar.
-- `cfg-json` is added to the card config (`type` and `entity` are set already).
-- `view` opens a menu page: `discover`, `playlists`, `artists`, `albums`, `radio`, `search`, `speakers`.
+- `cfg-json` is added to the card config (`type` and `entity` are set already). Add `"harness_mq": true` to have Music Assistant Queue Actions (`mass_queue`) answer too, with 12 podcasts (use it with `"show_podcasts": true` and the view `podcasts`).
+- `view` opens a menu page: `discover`, `playlists`, `artists`, `albums`, `radio`, `podcasts`, `search`, `speakers`.
 - Screenshot and page go to `tools/harness/out/<name>.png` / `.html`; the folder is not committed.
 - Needs Python 3 and Google Chrome. On macOS Chrome is found by itself; elsewhere set `CHROME=/path/to/chrome`.
