@@ -69,7 +69,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 13. [x] Listenansicht auch für Podcasts, nicht nur für Hörbücher (v2.14.0-2, `_htmlPodcasts()`).
 14. ~~Doppelte Scrollleiste in der Mac-App von Home Assistant~~ (nach den Änderungen bis v2.14.0-11 nicht mehr aufgetreten).
 15. [x] iPhone: Long-Press auf ein Cover öffnet nur noch das Menü der Karte, nicht zusätzlich „Bild sichern“ von iOS (`-webkit-touch-callout:none`, v2.14.0-2).
-16. [ ] `cover_style`: was das Cover macht, wenn Now Playing mit fester Höhe nicht Platz hat. Eine Variante nach der anderen, alle im Editor-Dropdown „Cover bei wenig Platz“:
+16. [ ] `cover_style`: was das Cover macht, wenn Now Playing mit fester Höhe nicht Platz hat. Eine Variante nach der anderen, alle im Editor-Dropdown „Cover auf „Läuft gerade““ (Abschnitt „Layout und Cover“, nur mit fester Höhe sichtbar):
     - [x] `shrink` (Standard): Cover wird kleiner (`_artFit()`).
     - [x] `overlap`: Info-Teil schiebt sich mit Milchglas über das Cover, mindestens 45 % bleiben sichtbar; nur wenn Cover und Info untereinander stehen (v2.14.0-3). Mittig und Senderlogo im sichtbaren Teil des Covers (v2.14.0-4).
     - [x] `background`: Cover scharf als ganzer Hintergrund, Titel und Steuerung unten auf einem Verlauf; gilt mit fester Höhe immer, in jedem Layout (Klasse `bgc`, `--bgh`, v2.14.0-7). Knöpfe mit dunklem Milchglas, inaktive nur mit gedämpftem Symbol (v2.14.0-8).
@@ -82,7 +82,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 19. [x] Schmales Layout: − / Lautstärke / + auf eigener Zeile (`.vbr` in der Lautstärkezeile); Abstand unter dem Milchglas bei `overlap` (v2.14.0-6).
 20. [x] Lautsprecherseite kompakter: runde Knöpfe + / × / Haken, „Nicht gruppierbar“ in der Statuszeile, Option `show_speaker_tips` (v2.14.0-6).
 21. [x] `card_background` / `card_background_opacity`: Farbe hinter der ganzen Karte (`--maep-cardbg`, Klasse `cardbg`, `color-mix`) (v2.14.0-6).
-22. [ ] Einstellungen im visuellen Editor aufräumen: Es sind viele Optionen geworden; logischer gruppieren, einfacher und übersichtlicher machen (z. B. Gruppen nach Thema, Seltenes weiter nach hinten, Optionen pro Layout zusammen).
+22. [x] Einstellungen im visuellen Editor aufgeräumt (v2.14.0.13): Abschnitte Lautsprecher, Aussehen, Layout und Cover, Läuft gerade, Menütasten, Bibliothek, Wiedergabe, Lautstärke, Songtexte, Vollbild, Dieses Gerät, Erweitert; Skripte pro Lautsprecher in „Lautsprecher“ bzw. „Lautstärke“; Cover-Optionen nur mit fester Höhe, `cover_fit` nur mit `background` / `drawer`, die drei Layouts in „Cover: pro Layout anders“. Neue Option: im passenden Abschnitt von `_schema()` eintragen.
 23. [x] Hauptmenü und Lautsprecherauswahl im schmalen Layout kompakter (v2.14.0-11; `.kbtn`, Klasse `kpick` auf `.main`, `.railstop`): brauchen oben viel Höhe. Entschieden: A + D. A: Lautsprecher über „Läuft auf … ▾“ auf Now Playing wählen, die eigene Lautsprecher-Zeile entfällt dort (auf den Bibliotheksseiten klein oben oder im Menü). D: Zeilen flacher (Menü-Knöpfe 44 statt 56 px, Lautsprecher-Knopf 40 px), „Alle Musik stoppen“ als rundes Symbol in der Menüzeile.
 24. [ ] Farbthema `cover`: Akzentfarbe aus dem laufenden Cover (Pixel lesen wie `artProbe`; Cover von fremden Seiten sind nicht lesbar, dann normale Farbe).
 25. [ ] Release automatisch: GitHub Action erstellt beim Push eines Tags das Release und prüft, dass `CCM_VERSION` zum Tag passt.
