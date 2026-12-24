@@ -23,6 +23,14 @@ A simple, touch-friendly [Music Assistant](https://www.music-assistant.io/) play
 >
 > The rest of this README is the original documentation, with the install link and options updated for this fork.
 
+**The fork at a glance** (made with the test setup in `tools/harness`, a made-up song and cover):
+
+![Phone layout: the cover as the background, the controls in a drawer, the drawer folded with the whole cover, and colors from the cover](screenshot-fork-phone.jpg)
+
+![Two-column layout with the accent color and card background taken from the cover](screenshot-fork-medium.jpg)
+
+*The pictures below are from the original.*
+
 ![Now Playing](screenshot.jpg)
 
 | Discover | Search | Artists |
