@@ -2,6 +2,8 @@
    Settings come from window.CFG (card config) and window.VIEW (menu page to open, e.g. "search"). */
 const ent = 'media_player.test_speaker', now = new Date().toISOString();
 const MQ = !!(window.CFG || {}).harness_mq;
+/* "harness_group": true — the speaker plays as a group with two more; "harness_click": a selector to click once loaded. */
+const GRP = !!(window.CFG || {}).harness_group, CLICK = (window.CFG || {}).harness_click;
 const hass = {
   states: { [ent]: { entity_id: ent, state: 'playing', last_updated: now, last_changed: now, attributes: {
     friendly_name: 'Test Speaker', mass_player_type: 'player', supported_features: 1048575, volume_level: 0.3,
@@ -33,7 +35,15 @@ const hass = {
 const card = document.createElement('ma-easy-player-card');
 card.setConfig(Object.assign({ type: 'custom:ma-easy-player-card', entity: ent }, window.CFG || {}));
 document.getElementById('wrap').appendChild(card);
+if (GRP) {
+  hass.states[ent].attributes.group_members = [ent, 'media_player.test_speaker_2', 'media_player.test_speaker_3'];
+  [['media_player.test_speaker_2', 'Kitchen', 0.45], ['media_player.test_speaker_3', 'Bathroom', 0.2]].forEach(([e, n, v]) => {
+    hass.states[e] = { entity_id: e, state: 'playing', last_updated: now, last_changed: now, attributes: { friendly_name: n, mass_player_type: 'player', supported_features: 1048575, volume_level: v } };
+    hass.entities[e] = { platform: 'music_assistant', entity_id: e };
+  });
+}
 card.hass = hass;
+if (CLICK) setTimeout(() => { const b = card.shadowRoot.querySelector(CLICK); if (b) b.click(); else document.getElementById('log').textContent += 'CLICK: nothing matches ' + CLICK + '\n'; }, 800);
 if (window.VIEW) setTimeout(() => { const b = card.shadowRoot.querySelector('[data-v="' + window.VIEW + '"]'); if (b) b.click(); }, 300);
 
 setTimeout(() => {
@@ -48,11 +58,11 @@ setTimeout(() => {
   const v = R.querySelector('.view');
   L.textContent += [
     'card ' + card.className + ' h' + Math.round(card.getBoundingClientRect().height),
-    q('.box > .wrap'), q('.main'), q('.view'), q('.np'), q('.np > .art'), q('[data-v=speakers].pill'), q('.titles'), q('.ctrls'), q('.volrow'), q('.npbtns'), q('.mini'),
+    q('.box > .wrap'), q('.main'), q('.view'), q('.np'), q('.np > .art'), q('[data-v=speakers].pill'), q('.titles'), q('.ctrls'), q('.volrow'), q('.npbtns'), q('.mini'), q('.gvols'), q('.stbadge'),
     v ? 'view scrollHeight ' + v.scrollHeight + ' clientHeight ' + v.clientHeight : 'view: none',
     'scrollers: ' + ([...R.querySelectorAll('*')].filter((e) => { const k = getComputedStyle(e); return /auto|scroll/.test(k.overflowY) && e.scrollHeight > e.clientHeight + 1; })
       .map((e) => e.tagName.toLowerCase() + '.' + String(e.className).replace(/ /g, '.') + ' (' + e.clientHeight + '/' + e.scrollHeight + ', bar ' + getComputedStyle(e).scrollbarWidth + ')').join(', ') || 'none'),
     css('.box > .wrap'), css('.view'), css('.np'), css('[data-v=speakers].pill'),
     ...kids('.box > .wrap'), ...kids('.main'), ...kids('.view'),
   ].join('\n');
-}, 1500);
+}, 2500);
