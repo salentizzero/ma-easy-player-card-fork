@@ -22,7 +22,7 @@ tools/harness/run.sh 390 844 '{"library_view":"list"}' albums albums           #
 
 ## Regression test
 
-`regress.py` renders a fixed list of 41 cases and compares them with `baseline.json`: Now Playing without and with a fixed height in every `cover_style` (also `cover_fit` and a shut drawer), each speaker's volume panel open, the Speakers page and the Albums page as tiles and as a list, each in the phone (390 × 844), medium (1000 × 900, two columns) and wide (1400 × 900) layout, plus a few single options. It takes about 35 seconds.
+`regress.py` renders a fixed list of 43 cases and compares them with `baseline.json`: Now Playing without and with a fixed height in every `cover_style` (also `cover_fit` and a shut drawer), each speaker's volume panel open, the Speakers page and the Albums page as tiles and as a list, each in the phone (390 × 844), medium (1000 × 900, two columns) and wide (1400 × 900) layout, plus a few single options (among them `color_theme: cover` with and without a cover picture). It takes about 35 seconds.
 
 ```sh
 python3 -I tools/harness/regress.py            # compare with baseline.json
@@ -32,7 +32,7 @@ python3 -I tools/harness/regress.py --update   # write baseline.json from this r
 ```
 
 - Always reported: JavaScript errors, and parts that stick out of the card.
-- Compared with the baseline: the card's classes, which parts scroll, and the position of the main parts (cover, title, controls, volume row, drawer grip, …), with 2 px tolerance. A finding names the part and its old and new box (top, bottom, left, right, in px from the card's top left corner).
+- Compared with the baseline: the card's classes, its accent color (`--g`), which parts scroll, and the position of the main parts (cover, title, controls, volume row, drawer grip, …), with 2 px tolerance. A finding names the part and its old and new box (top, bottom, left, right, in px from the card's top left corner).
 - A finding is not always a bug: after an intended layout change, check the screenshots (`--shots`), then `--update` and commit `baseline.json` with the change.
 - Before a merge from the original: run it on the old state (all ok), merge, run it again; every finding is something the merge moved.
 - The baseline depends on Chrome's version and fonts. After a Chrome update a run on an unchanged card can find small shifts: check them once, then `--update`.

@@ -7,7 +7,7 @@ wide layout, plus library, speakers and group pages) in headless Chrome and comp
   python3 -I tools/harness/regress.py drawer     only the cases whose name contains "drawer"
 
 Always reported, baseline or not: JavaScript errors, and parts that stick out of the card.
-Compared with the baseline: the card's classes, parts that scroll, and the boxes of the main parts (2 px tolerance).
+Compared with the baseline: the card's classes and accent color (--g), parts that scroll, and the boxes of the main parts (2 px tolerance).
 Typical use before a merge from the original: --update on the old state, merge, then compare.
 """
 import concurrent.futures as cf, html, json, os, re, subprocess, sys, tempfile
@@ -38,6 +38,8 @@ def cases():
         out.append((f'{lay}/albums', w, h, {key: 'screen'}, 'albums'))
         out.append((f'{lay}/albums-list', w, h, {key: 'screen', 'library_view': 'list'}, 'albums'))
     out.append(('phone/no-playing-on', 390, 844, {'fixed_height_mobile': 'screen', 'show_playing_on': False}, ''))
+    out.append(('phone/cover-color', 390, 844, {'fixed_height_mobile': 'screen', 'harness_pic': True, 'color_theme': 'cover'}, ''))
+    out.append(('phone/cover-color-nopic', 390, 844, {'fixed_height_mobile': 'screen', 'color_theme': 'cover'}, ''))
     out.append(('phone/card-background', 390, 844, {'fixed_height_mobile': 'screen', 'card_background': [40, 60, 90]}, ''))
     return out
 
@@ -67,7 +69,7 @@ def compare(name, now, old):
     bad += now['errors']
     if now['out']: bad.append('sticks out of the card: ' + ', '.join(now['out']))
     if old is None: return bad + ['new case (not in baseline.json)']
-    for k in ('host', 'np', 'scrollers'):
+    for k in ('host', 'np', 'scrollers', 'g'):
         if now[k] != old.get(k): bad.append(f'{k}: {old.get(k)!r} -> {now[k]!r}')
     if abs(now['h'] - old.get('h', 0)) > TOL: bad.append(f'card height {old.get("h")} -> {now["h"]}')
     for s in sorted(set(now['boxes']) | set(old.get('boxes', {}))):
