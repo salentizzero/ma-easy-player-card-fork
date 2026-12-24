@@ -72,7 +72,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
     - [x] `overlap`: Info-Teil schiebt sich mit Milchglas über das Cover, mindestens 45 % bleiben sichtbar; nur wenn Cover und Info untereinander stehen (v2.14.0-3). Mittig und Senderlogo im sichtbaren Teil des Covers (v2.14.0-4).
     - [x] `background`: Cover scharf als ganzer Hintergrund, Titel und Steuerung unten auf einem Verlauf; gilt mit fester Höhe immer, in jedem Layout (Klasse `bgc`, `--bgh`, v2.14.0-7). Knöpfe mit dunklem Milchglas, inaktive nur mit gedämpftem Symbol (v2.14.0-8).
     - [x] Pro Layout einstellbar: `cover_style_mobile` / `_medium` / `_wide` (`_coverStyle()`, v2.14.0-7).
-    - [ ] `drawer`: Steuerung als Schublade, nach unten wischen zeigt das ganze Cover (Gesten: Cover-Wischen für nächsten Titel beachten).
+    - [x] `drawer`: wie `background`, Steuerung in einer Milchglas-Schublade mit Griff; Griff oder Titel nach unten ziehen oder Griff antippen klappt sie bis auf Titel und Play/Pause zu (Klassen `drw` / `dshut`, `_drwSet()`, `_drwStart()`, localStorage `maep.drawer`; Cover-Wischen bleibt waagrecht, v2.14.0-9).
     - [ ] `sticky`: Cover bleibt oben stehen, der Rest gleitet beim Scrollen darüber.
 17. [x] Mit fester Höhe öffnet die Liste der Einzellautstärken (`.gvols`) als Panel nach oben über Now Playing statt nach unten (`_gvFit()`, Klasse `gvpop`, v2.14.0-4).
 18. [x] Senderlogo als Quadrat mit runden Ecken; Panel der Einzellautstärken im 2-spaltigen Layout bündig; `getGridOptions()` mit fester Höhe `rows: 'auto'` (v2.14.0-5).
