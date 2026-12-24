@@ -62,6 +62,12 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 13. [x] Listenansicht auch für Podcasts, nicht nur für Hörbücher (v2.14.0-2, `_htmlPodcasts()`).
 14. [ ] Doppelte Scrollleiste in der Mac-App von Home Assistant (Chrome, Safari, iPhone sind in Ordnung): dünne Leiste neben dem A–Z-Schieberegler, verschwindet beim ersten Scrollen. Ursache offen.
 15. [x] iPhone: Long-Press auf ein Cover öffnet nur noch das Menü der Karte, nicht zusätzlich „Bild sichern“ von iOS (`-webkit-touch-callout:none`, v2.14.0-2).
+16. [ ] `cover_style`: was das Cover macht, wenn Now Playing mit fester Höhe nicht Platz hat. Eine Variante nach der anderen, alle im Editor-Dropdown „Cover bei wenig Platz“:
+    - [x] `shrink` (Standard): Cover wird kleiner (`_artFit()`).
+    - [x] `overlap`: Info-Teil schiebt sich mit Milchglas über das Cover, mindestens 45 % bleiben sichtbar; nur wenn Cover und Info untereinander stehen (v2.14.0-3).
+    - [ ] `background`: Cover scharf als ganzer Hintergrund, Titel und Steuerung unten auf einem Verlauf; auch für den Desktop.
+    - [ ] `drawer`: Steuerung als Schublade, nach unten wischen zeigt das ganze Cover (Gesten: Cover-Wischen für nächsten Titel beachten).
+    - [ ] `sticky`: Cover bleibt oben stehen, der Rest gleitet beim Scrollen darüber.
 
 ## Release und Update
 - Ablauf: `CCM_VERSION` hochzählen (`2.14.0-N`) und committen, pushen, dann das Tag `v2.14.0-N` mit git setzen und pushen. Das Release selbst veröffentlichst du im Browser auf GitHub (Tag wählen, Ziel `main`); die `gh`-CLI ist nicht installiert.
