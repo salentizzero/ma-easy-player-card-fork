@@ -1609,10 +1609,23 @@ class MAEasyPlayerCard extends HTMLElement {
     if (this._view === 'now' && this.classList.contains(w > 700 ? 'fixh' : 'fixhm')) {
       const view = this.shadowRoot.querySelector('.view'), vr = this.shadowRoot.querySelector('.volrow');
       if (!view || !vr) return;
+      const np = art.parentNode, info = np.querySelector('.info');
       if (art.style.maxWidth) { art.style.maxWidth = ''; art.style.marginInline = ''; }
+      if (info && info.style.marginTop) info.style.marginTop = '';
       const nb = this.shadowRoot.querySelector('.np .npbtns'), nbB = nb && nb.offsetParent ? nb.getBoundingClientRect().bottom : 0;
       const over = Math.max(art.getBoundingClientRect().bottom, vr.getBoundingClientRect().bottom, nbB) + view.scrollTop + 16 - view.getBoundingClientRect().bottom;
-      if (over > 0) { art.style.maxWidth = Math.max(120, Math.floor(art.getBoundingClientRect().height - over)) + 'px'; art.style.marginInline = 'auto'; }
+      /* cover_style: overlap — slide the song info and controls up over the cover instead of shrinking it. At least 45%
+         of the cover stays in view; past that the cover also gets smaller. Only where the info sits below the cover. */
+      const ovl = this._config.cover_style === 'overlap' && info && getComputedStyle(info).display !== 'contents'
+        && art.getBoundingClientRect().bottom <= info.getBoundingClientRect().top + 1;
+      np.classList.toggle('ovm', !!ovl); np.classList.toggle('ovl', !!ovl && over > 0);
+      if (over <= 0) return;
+      const ah = art.getBoundingClientRect().height;
+      let size = ah, lap = 0;
+      if (ovl) { size = Math.min(ah, Math.max(120, (ah - over) / 0.45)); lap = Math.max(0, Math.min(Math.floor(size * 0.55), Math.floor(over - (ah - size)))); }
+      else size = Math.max(120, Math.floor(ah - over));
+      if (size < ah) { art.style.maxWidth = Math.floor(size) + 'px'; art.style.marginInline = 'auto'; }
+      if (lap) info.style.marginTop = 'calc(' + -lap + 'px - var(--ovp))';
       return;
     }
     if (w < 520 || w > 700 || this._view !== 'now') { if (art.style.maxWidth) art.style.maxWidth = ''; return; }
@@ -4640,6 +4653,12 @@ img.broken{display:none}
 :host(.fixhm) .bigplay{width:62px;height:62px}:host(.fixhm) .bigplay svg{width:28px;height:28px}
 :host(.fixhm) .npbtns .qbtn{height:42px}
 }
+/* cover_style: overlap — the info panel slides over the cover. Its padding is cancelled by its margin, so nothing
+   moves until it overlaps; then it gets a frosted background. */
+.np.ovm{--ovp:12px}
+.np.ovm .info{z-index:1;padding:var(--ovp);margin:0 calc(-1 * var(--ovp)) calc(-1 * var(--ovp));border-radius:24px}
+.np.ovl .info{background:rgba(10,12,22,.62);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 -18px 40px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.np.ovl .info{background:rgba(10,12,22,.88)}}
 
 `;
 
@@ -4669,6 +4688,7 @@ const MAEP_ED_LABELS = {
   min_height: 'Minimum card height',
   fixed_height: 'Fixed card height (pixels or “screen”)',
   fixed_height_mobile: 'Fixed card height on narrow cards (pixels or “screen”)',
+  cover_style: 'Cover when space is short',
   background_blur: 'Background art blur',
   min_art_width: 'Find sharper art below this width',
   display_only: 'Display only (TV / wall screen, no buttons)',
@@ -4745,6 +4765,7 @@ const MAEP_ED_HELP = {
   min_height: 'Default is 640. Lower it for small screens.',
   fixed_height: 'Keeps the card at one height; every page scrolls inside it. Enter a number (pixels, e.g. 700) or screen to fit the visible screen below the Home Assistant top bar. Empty: the card grows with its content.',
   fixed_height_mobile: 'Used when the card is 700 px wide or narrower (phone layout). Empty: same as above.',
+  cover_style: 'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout).',
   show_discover: 'Turn off any menu button you don’t use. Now Playing always shows.',
   stop_all_script: 'Optional. Leave empty and Stop all music stops every playing speaker.',
   mix_provider: 'Tried first for the mix. Plex works best. Songs it doesn’t have use the service they’re playing from (Tidal, Spotify, …).',
@@ -4824,6 +4845,7 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'min_height', selector: num(200, 2000, 10, 'px') },
         { name: 'fixed_height', selector: { text: {} } },
         { name: 'fixed_height_mobile', selector: { text: {} } },
+        { name: 'cover_style', selector: { select: { mode: 'dropdown', options: [['', 'Make it smaller'], ['overlap', 'Slide the controls over it']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'background_blur', selector: { number: { min: 0, max: 150, step: 5, mode: 'slider', unit_of_measurement: 'px' } } },
         { name: 'min_art_width', selector: { number: { min: 0, max: 1000, step: 50, mode: 'box', unit_of_measurement: 'px' } } },
         { name: 'show_playing_on', selector: { boolean: {} } },
@@ -5174,6 +5196,8 @@ const MAEP_STRINGS = {
     'Search results per type': 'Suchergebnisse pro Art', 'How many songs, artists, albums, … Search shows of each kind. The default is 12.': 'Wie viele Songs, Künstler, Alben, … die Suche jeweils zeigt. Standard ist 12.',
     'Green': 'Grün', 'Pink': 'Pink-Rot', 'Color': 'Farbe', 'The accent color of buttons, bars and highlights.': 'Die Akzentfarbe von Tasten, Balken und Hervorhebungen.', 'Blue': 'Blau', 'Purple': 'Lila', 'Orange': 'Orange', 'Teal': 'Türkis',
     'Home Assistant (accent color)': 'Home Assistant (Akzentfarbe)', 'Home Assistant (primary color)': 'Home Assistant (Primärfarbe)',
+    'Cover when space is short': 'Cover bei wenig Platz', 'Make it smaller': 'Verkleinern', 'Slide the controls over it': 'Steuerung darüberschieben',
+    'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout).': 'Mit fester Kartenhöhe, wenn „Läuft gerade“ nicht ganz Platz hat: das Cover verkleinern oder Titel und Steuerung darüberschieben (Handy-Layout).',
     'Show the station logo on the song cover (radio)': 'Senderlogo auf dem Song-Cover zeigen (Radio)',
     'While a radio station plays a song with its own cover, the station logo shows as a small badge on it.': 'Spielt ein Radiosender einen Song mit eigenem Cover, erscheint das Senderlogo als kleines Abzeichen darauf.',
     'Artist': 'Künstler', 'Play {0}': '{0} abspielen', 'Tapping an artist': 'Tippen auf einen Künstler', 'Show their albums': 'Alben zeigen', 'Play the artist': 'Künstler abspielen',
