@@ -1326,8 +1326,14 @@ class MAEasyPlayerCard extends HTMLElement {
     const g = np.querySelector('.dgrip');
     if (g) { const l = shut ? T_('Show the controls') : T_('Show the whole cover'); g.setAttribute('aria-expanded', String(!shut)); g.setAttribute('aria-label', l); g.title = l; }
     const t1 = info.getBoundingClientRect().top;
-    if (info.animate && t0 !== t1 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches))
-      info.animate([{ transform: `translateY(${t0 - t1}px)` }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    const art = np.classList.contains('fitc') && np.querySelector(':scope > .art'), a0 = art && art.getBoundingClientRect();
+    if (art) this._artFit();  /* cover_fit: the square grows or shrinks with the drawer */
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, ease = { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' };
+    if (info.animate && t0 !== t1 && !calm) info.animate([{ transform: `translateY(${t0 - t1}px)` }, { transform: 'none' }], ease);
+    if (art && art.animate && !calm) {
+      const a1 = art.getBoundingClientRect();
+      if (a1.width && a0.width !== a1.width) art.animate([{ transformOrigin: 'top left', transform: `translate(${a0.left - a1.left}px, ${a0.top - a1.top}px) scale(${a0.width / a1.width})` }, { transformOrigin: 'top left', transform: 'none' }], ease);
+    }
     this._gvFit();
   }
   /* Drag the drawer's grip or the song title down to fold it, up to open it (vertical only, so the cover swipe and
@@ -1690,10 +1696,21 @@ class MAEasyPlayerCard extends HTMLElement {
       /* cover_style: background — nothing to fit; the gradient starts a little above the song title (--bgh). */
       const cs = this._coverStyle(), bgc = !!this._bgcOk && (cs === 'background' || cs === 'drawer');
       np.classList.toggle('bgc', bgc); np.classList.toggle('drw', bgc && cs === 'drawer'); np.classList.toggle('dshut', bgc && cs === 'drawer' && !!this._drwShut);
+      const fit = bgc && !!this._config.cover_fit;
+      np.classList.toggle('fitc', fit);
       if (bgc) {
         np.classList.remove('ovm');
-        const t = np.querySelector('.titles');
-        if (t) np.style.setProperty('--bgh', Math.round(np.getBoundingClientRect().bottom - t.getBoundingClientRect().top) + 'px');
+        const t = np.querySelector('.titles'), nr = np.getBoundingClientRect();
+        if (t) { this._bgh = Math.round(nr.bottom - t.getBoundingClientRect().top); np.style.setProperty('--bgh', this._bgh + 'px'); }
+        /* cover_fit: the square fills the room above the song (the drawer's top edge), with Now Playing's top
+           padding above it (at least 20px) and 20px below. */
+        if (fit && t) {
+          const cs2 = getComputedStyle(np), top = Math.max(20, parseFloat(cs2.paddingTop) || 0), side = Math.max(16, parseFloat(cs2.paddingLeft) || 0);
+          const ref = np.classList.contains('drw') && info ? info : t;
+          this._fitT = Math.round(top);
+          this._fitW = Math.floor(Math.max(100, Math.min(nr.width - 2 * side, ref.getBoundingClientRect().top - nr.top - top - 20)));
+          np.style.setProperty('--fitt', this._fitT + 'px'); np.style.setProperty('--fitw', this._fitW + 'px');
+        }
         return;
       }
       const nb = this.shadowRoot.querySelector('.np .npbtns'), nbB = nb && nb.offsetParent ? nb.getBoundingClientRect().bottom : 0;
@@ -2040,7 +2057,11 @@ class MAEasyPlayerCard extends HTMLElement {
     if (this._drwShut == null) this._drwShut = !!lsGet('maep.drawer', false);
     const c0 = this._config, drwAny = this._bgcOk && ['cover_style', 'cover_style_mobile', 'cover_style_medium', 'cover_style_wide'].some((k) => c0[k] === 'drawer');
     const grip = drwAny ? `<button class="dgrip" data-a="drawer" aria-expanded="${!this._drwShut}" aria-label="${this._drwShut ? T_('Show the controls') : T_('Show the whole cover')}" title="${this._drwShut ? T_('Show the controls') : T_('Show the whole cover')}"><i></i></button>` : '';
-    return `<section class="np${rec && rec.length ? ' hasrec' : ''}${bgcNow ? ' bgc' : ''}${bgcNow && csNow === 'drawer' ? ' drw' + (this._drwShut ? ' dshut' : '') : ''}">
+    /* cover_fit: the whole cover as a square at the top, over the blurred copy (.wash). The last measured sizes go
+       straight into the markup, so a re-render doesn't jump. */
+    const fitNow = bgcNow && !!this._config.cover_fit;
+    const npVars = bgcNow ? [this._bgh ? '--bgh:' + this._bgh + 'px' : '', fitNow && this._fitW ? '--fitw:' + this._fitW + 'px;--fitt:' + this._fitT + 'px' : ''].filter(Boolean).join(';') : '';
+    return `<section class="np${rec && rec.length ? ' hasrec' : ''}${bgcNow ? ' bgc' : ''}${fitNow ? ' fitc' : ''}${bgcNow && csNow === 'drawer' ? ' drw' + (this._drwShut ? ' dshut' : '') : ''}"${npVars ? ` style="${npVars}"` : ''}>
       <div class="wash"></div>
       ${panel}
       <div class="info">${grip}
@@ -4827,6 +4848,12 @@ img.broken{display:none}
 :host(.mid) .np.bgc{grid-template-columns:minmax(0,1fr)}
 :host(.mid) .np.bgc .titles,:host(.mid) .np.bgc .prog-wrap{grid-column:1}
 @container maep (max-width:700px){.np.bgc > .npbtns{position:relative;inset:auto;z-index:1}}
+/* cover_fit — the whole cover as a square at the top (--fitt / --fitw from _artFit), over its blurred copy. */
+.np.bgc.fitc > .wash{display:block}
+.np.bgc.fitc > .wash.artbg{filter:blur(var(--maep-blur,24px)) saturate(1.3) brightness(.6)}
+.np.bgc.fitc > .art{z-index:1;inset:auto;top:var(--fitt,20px);left:calc(50% - var(--fitw,200px) / 2);width:var(--fitw,200px);height:var(--fitw,200px);border-radius:24px;box-shadow:0 30px 60px -20px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.3)}
+.np.bgc.fitc > .art.badged{overflow:visible}
+.np.bgc.fitc .stbadge{left:-10px;top:auto;bottom:-10px;width:22%}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.np.ovl .info,:host .gvols.gvpop{background:rgba(10,12,22,.92)}}
 /* fixed_height: each speaker's volume as a panel that opens upward over Now Playing (placed by _gvFit). */
 :host .np .gvols.gvpop{position:absolute;z-index:6;visibility:hidden;box-sizing:border-box;margin:0;grid-column:auto;grid-row:auto;padding:12px 14px;gap:10px;border-radius:20px;overflow-y:auto;
@@ -4847,7 +4874,7 @@ const MAEP_ED_DEFAULTS = {
   fullscreen_idle: 15, fullscreen_return: 120, background_blur: 70, min_art_width: 400,
   instant_mix: true, equalizer: true, sleep_timer: true, queue_settings: true, mix_size: 50, mix_provider: 'plex',
   discover_rows: 12, search_limit: 12, genre_limit: 24, genre_min_tracks: 15, genre_shuffle_size: 100,
-  show_group_members: false, show_speaker_tips: true,
+  show_group_members: false, show_speaker_tips: true, cover_fit: false,
 };
 const MAEP_ED_LABELS = {
   entity: 'Default speaker',
@@ -4864,6 +4891,7 @@ const MAEP_ED_LABELS = {
   fixed_height: 'Fixed card height (pixels or “screen”)',
   fixed_height_mobile: 'Fixed card height on narrow cards (pixels or “screen”)',
   cover_style: 'Cover when space is short',
+  cover_fit: 'Cover as the background: show the whole cover',
   cover_style_mobile: '… on narrow cards (phone layout)',
   cover_style_medium: '… in the two-column layout',
   cover_style_wide: '… on wide cards',
@@ -4928,6 +4956,7 @@ const MAEP_ED_LABELS = {
   search_limit: 'Search results per type',
 };
 const MAEP_ED_HELP = {
+  cover_fit: 'With the cover as the background or a drawer: the whole cover sits as a square at the top, over a blurred copy of itself that fills the rest.',
   cover_style_mobile: 'Instead of the setting above, for a card 700 px wide or narrower.',
   cover_style_medium: 'Instead of the setting above, where the cover sits beside the song with the buttons below (cards about 700–1100 px wide).',
   cover_style_wide: 'Instead of the setting above, for wider cards, e.g. in a panel view.',
@@ -5031,6 +5060,7 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'fixed_height_mobile', selector: { text: {} } },
         { name: 'cover_style', selector: { select: { mode: 'dropdown', options: [['', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background'], ['drawer', 'Controls in a drawer over the cover']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         ...['cover_style_mobile', 'cover_style_medium', 'cover_style_wide'].map((name) => ({ name, selector: { select: { mode: 'dropdown', options: [['', 'Same as above'], ['shrink', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background'], ['drawer', 'Controls in a drawer over the cover']].map(([value, l]) => ({ value, label: T_(l) })) } } })),
+        { name: 'cover_fit', selector: { boolean: {} } },
         { name: 'background_blur', selector: { number: { min: 0, max: 150, step: 5, mode: 'slider', unit_of_measurement: 'px' } } },
         { name: 'min_art_width', selector: { number: { min: 0, max: 1000, step: 50, mode: 'box', unit_of_measurement: 'px' } } },
         { name: 'show_playing_on', selector: { boolean: {} } },
@@ -5385,7 +5415,8 @@ const MAEP_STRINGS = {
     'Home Assistant (accent color)': 'Home Assistant (Akzentfarbe)', 'Home Assistant (primary color)': 'Home Assistant (Primärfarbe)',
     'Cover when space is short': 'Cover bei wenig Platz', 'Make it smaller': 'Verkleinern', 'Slide the controls over it': 'Steuerung darüberschieben',
     'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout). In a drawer: the same, and the drawer folds down to the title and play / pause (drag or tap its grip).': 'Mit fester Kartenhöhe, wenn „Läuft gerade“ nicht ganz Platz hat: das Cover verkleinern oder Titel und Steuerung darüberschieben (Handy-Layout). Als Hintergrund füllt das Cover immer ganz „Läuft gerade“, Titel und Steuerung liegen darauf (jedes Layout). Als Schublade: ebenso, und die Schublade klappt bis auf Titel und Play/Pause zu (Griff ziehen oder antippen).', 'Cover as the background': 'Cover als Hintergrund', 'Controls in a drawer over the cover': 'Steuerung als Schublade über dem Cover',
-    'Show the controls': 'Steuerung zeigen', 'Show the whole cover': 'Ganzes Cover zeigen',
+    'Show the controls': 'Steuerung zeigen', 'Cover as the background: show the whole cover': 'Cover als Hintergrund: ganzes Cover zeigen',
+    'With the cover as the background or a drawer: the whole cover sits as a square at the top, over a blurred copy of itself that fills the rest.': 'Mit dem Cover als Hintergrund oder der Schublade: Das ganze Cover steht als Quadrat oben, über einer unscharfen Kopie, die den Rest füllt.', 'Show the whole cover': 'Ganzes Cover zeigen',
     '… on narrow cards (phone layout)': '… auf schmalen Karten (Handy-Layout)', '… in the two-column layout': '… im zweispaltigen Layout', '… on wide cards': '… auf breiten Karten',
     'Same as above': 'Wie oben',
     'Instead of the setting above, for a card 700 px wide or narrower.': 'Statt der Einstellung oben, für eine Karte bis 700 px Breite.',
