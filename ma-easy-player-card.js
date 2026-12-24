@@ -681,23 +681,62 @@ class MAEasyPlayerCard extends HTMLElement {
     if (!name) { this._setTint(null); return; }
     const raw = this.isConnected ? getComputedStyle(this).getPropertyValue(name).trim() : '';
     if (!raw || name + raw === this._tintKey) return;
-    /* Let the browser turn any CSS color (hex, rgb(), name) into numbers. */
-    const cx = MAEasyPlayerCard._cx || (MAEasyPlayerCard._cx = document.createElement('canvas').getContext('2d'));
-    cx.fillStyle = '#000'; cx.fillStyle = raw;
-    const f = cx.fillStyle, h = /^#([0-9a-f]{6})$/i.exec(f);
-    this._setTint(h ? [0, 2, 4].map((i) => parseInt(h[1].substr(i, 2), 16)) : (f.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number), name + raw);
+    this._setTint(this._cssRgb(raw), name + raw);
   }
-  /* Set the card's accent color and its lighter and darker shades from one color [r, g, b]; null = the theme's own. */
-  _setTint(c, key) {
-    const P = ['--g', '--gx', '--gl', '--gl2', '--gd', '--gink', '--grgb', '--c', '--crgb'];
-    if (!c) { if (this._tintKey) { P.forEach((p) => this.style.removeProperty(p)); this._tintKey = null; } return; }
+  /* Any CSS color (hex, rgb(), name) as [r, g, b], by letting the browser read it. */
+  _cssRgb(raw) {
+    const cx = MAEasyPlayerCard._cx || (MAEasyPlayerCard._cx = document.createElement('canvas').getContext('2d'));
+    cx.fillStyle = '#000'; cx.fillStyle = String(raw || '').trim() || '#000';
+    const f = cx.fillStyle, h = /^#([0-9a-f]{6})$/i.exec(f);
+    return h ? [0, 2, 4].map((i) => parseInt(h[1].substr(i, 2), 16)) : (f.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+  }
+  /* Set the card's accent color and its lighter and darker shades from one color [r, g, b]; null = the theme's own.
+     fade (color_theme: cover): blend from the color shown now to the new one over 0.7 s, frame by frame, instead of
+     jumping. Done in JavaScript: a CSS transition of these variables would need CSS.registerProperty, which applies
+     to the whole page, not just the card. */
+  _setTint(c, key, fade) {
+    const P = ['--g', '--gx', '--gl', '--gl2', '--gd', '--gink', '--grgb', '--c', '--crgb'], off = () => P.forEach((p) => this.style.removeProperty(p));
+    if (!c) {
+      if (!this._tintKey) return;
+      const from = fade && this._tintNow();
+      this._tintStop(false); off(); this._tintKey = null; this._tintRGB = null;
+      /* Back to the theme's own colors: blend to its accent, then hand the shades back to the theme. */
+      if (from) { const to = this._cssRgb(getComputedStyle(this).getPropertyValue('--g')); this._tintFade(from, to, off); }
+      return;
+    }
     if (key && key === this._tintKey) return;
+    const from = fade && this._tintNow();
+    this._tintStop(false);
+    this._tintKey = key || 'x'; this._tintRGB = c;
+    if (from && from.join() !== c.join()) this._tintFade(from, c); else this._tintVars(c);
+  }
+  /* The accent color on screen now (also partway through a blend). */
+  _tintNow() { return this.isConnected ? this._cssRgb(getComputedStyle(this).getPropertyValue('--g')) : null; }
+  _tintFade(from, to, done) {
+    const end = () => { this._tintVars(to); if (done) done(); };
+    if (!window.requestAnimationFrame || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { end(); return; }
+    const t0 = performance.now(), D = 700;
+    this._tintEnd = end;
+    const step = (now) => {
+      const t = Math.max(0, Math.min(1, (now - t0) / D)), e = t * (2 - t);  /* a frame's time can lie just before t0 */
+      if (t >= 1) { this._tintAnim = null; this._tintEnd = null; end(); return; }
+      this._tintVars(from.map((v, i) => Math.round(v + (to[i] - v) * e)));
+      this._tintAnim = requestAnimationFrame(step);
+    };
+    this._tintAnim = requestAnimationFrame(step);
+  }
+  /* Stop a blend; finish = jump to where it was going. */
+  _tintStop(finish) {
+    if (this._tintAnim) cancelAnimationFrame(this._tintAnim);
+    const end = this._tintEnd; this._tintAnim = null; this._tintEnd = null;
+    if (finish && end) end();
+  }
+  _tintVars(c) {
     const mix = (to, t) => c.map((v) => Math.round(v + (to - v) * t)), rgb = (a) => `rgb(${a.join(',')})`;
     const light = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 > 0.5;
     const v = { '--g': rgb(c), '--gx': rgb(mix(0, 0.55)), '--gl': rgb(mix(255, 0.8)), '--gl2': rgb(mix(255, 0.45)), '--gd': rgb(mix(0, 0.3)),
       '--gink': light ? rgb(mix(0, 0.88)) : '#FFFFFF', '--grgb': c.join(','), '--c': rgb(mix(255, 0.45)), '--crgb': mix(255, 0.45).join(',') };
     Object.keys(v).forEach((k) => this.style.setProperty(k, v[k]));
-    this._tintKey = key || 'x';
   }
   /* color_theme: cover — the accent color follows the song's cover; card_background: cover — a dark shade of it
      behind the card. A song without a cover takes the hue of its generated background; grey or unreadable art, or
@@ -709,7 +748,7 @@ class MAEasyPlayerCard extends HTMLElement {
   }
   _coverApply(c, key) {
     const cf = this._config || {};
-    if (String(cf.color_theme || '').toLowerCase() === 'cover') this._setTint(c, key);
+    if (String(cf.color_theme || '').toLowerCase() === 'cover') this._setTint(c, key, true);
     if (!Array.isArray(cf.card_background) && String(cf.card_background || '').trim().toLowerCase() === 'cover') {
       if (c) { const [h, sat] = rgbHsl(c); this.style.setProperty('--maep-coverbg', 'rgb(' + hslRgb(h, Math.min(sat, 0.45), 0.15).join(',') + ')'); }
       else this.style.removeProperty('--maep-coverbg');
