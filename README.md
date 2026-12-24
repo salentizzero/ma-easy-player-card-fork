@@ -10,6 +10,7 @@ A simple, touch-friendly [Music Assistant](https://www.music-assistant.io/) play
 > - **`fixed_height` and `fixed_height_mobile`:** keep the card at one height (pixels, or `screen` for the visible screen below the top bar), and every page scrolls inside it. On Now Playing the cover shrinks until everything fits; in the phone layout the controls are a little smaller. Set them under **Layout and buttons**.
 > - Library pages load 50 items at a time instead of 120 (also the size of each part the A–Z lists load). `library_layout: list` from earlier fork versions still works; it is now called `library_view`.
 > - **`cover_style: overlap`:** with a fixed height, the song and controls slide over the cover instead of making it smaller.
+> - **Each speaker's volume opens upward** with a fixed height: the list for a group opens as a panel over Now Playing, above the volume row, instead of making the page longer.
 > - **Podcasts as a list too:** the tiles / list button on the Podcasts page also works for podcasts, not only for audiobooks.
 > - Versions are tagged `v2.14.0-N`.
 >
