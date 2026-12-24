@@ -6,6 +6,8 @@ A simple, touch-friendly [Music Assistant](https://www.music-assistant.io/) play
 >
 > - **Group volume follows Music Assistant.** A group's volume is the level of its loudest speaker, the same value Music Assistant shows. − / + and the volume bar scale every speaker toward 0 or 100 and keep their balance, as Music Assistant does. This also fixes + lowering the group volume or doing nothing.
 > - **`show_group_members`** (off by default): also list the speakers of a Music Assistant sync group on their own, next to the group. Switch in the visual editor under **Speakers**.
+> - **Colors from Home Assistant:** `color_theme: ha` uses the accent color of your Home Assistant profile or theme, `ha_primary` its primary color. They follow a theme change by themselves.
+> - **`fixed_height` and `fixed_height_mobile`:** keep the card at one height (pixels, or `screen` for the visible screen below the top bar), and every page scrolls inside it. On Now Playing the cover shrinks until everything fits; in the phone layout the controls are a little smaller. Set them under **Layout and buttons**.
 > - Versions are tagged `v2.13.0-N`.
 >
 > The rest of this README is the original documentation, with the install link and options updated for this fork.
@@ -280,7 +282,7 @@ On Home Assistant older than 2026.11, use **HACS** instead: add the same link as
 ### Manual
 
 1. Download `ma-easy-player-card.js` and copy it to `/config/www/`.
-2. Go to **Settings → Dashboards → Resources** and add `/local/ma-easy-player-card.js?v=2.13.0` as a **JavaScript module**.
+2. Go to **Settings → Dashboards → Resources** and add `/local/ma-easy-player-card.js?v=1` as a **JavaScript module**. After each update raise the number (`?v=2`, …), so browsers load the new file.
    If you use **This device as a speaker**, also copy `ma-easy-player-sendspin.js` into the same folder (no resource needed for it).
 3. Refresh your browser (Ctrl+Shift+R).
 
@@ -395,7 +397,7 @@ include:
 | `discover_exclude` | list | `[]` | Discover: suggestion rows to hide, by name or id. |
 | `ma_url` | string | this host, port 8095 | Discover: address of your Music Assistant server, used for artwork. |
 | `compact` | boolean | `false` | Smaller buttons on one row, for small tablets. |
-| `min_height` | number | `640` | Minimum card height in pixels; lower it for small screens. |
+| `min_height` | number | `640` | Minimum card height in pixels; lower it for small screens. Only used in the wide layout, and not with `fixed_height`. |
 | `fixed_height` | number or `screen` | none | Keeps the card at one height, and every page scrolls inside it. A number is pixels; `screen` fits the visible screen below the Home Assistant top bar. Without it, the card grows with its content. |
 | `fixed_height_mobile` | number or `screen` | `fixed_height` | The same for a card 700 px wide or narrower (the phone layout), e.g. `fixed_height: 800` with `fixed_height_mobile: screen`. |
 | `fullscreen` | boolean | `false` | Adds an expand button on Now Playing that hides the menus and top buttons (controls and volume stay). |
@@ -459,7 +461,7 @@ Other things to know:
 - **Library, search and Discover artwork over HTTPS.** Artwork comes straight from your Music Assistant server (usually `http://…:8095`, or whatever you set in `ma_url`). If you open your dashboard over HTTPS (for example through Nabu Casa), the browser may block those images and you'll see coloured tiles instead. Now Playing artwork always works because it goes through Home Assistant.
 - **Mute on speakers that don't report it:** some players (for example Music Assistant sync groups) never tell Home Assistant whether they're muted. The card remembers what it set, but each screen remembers separately, so a speaker muted from one screen won't show as muted on another.
 - **One-tap groups saved from the card live in that browser only.** Put groups you want everywhere in `presets`.
-- **Sync groups:** speakers that belong to a Music Assistant sync group are hidden individually and shown as the group. The card reads a group's speakers through Music Assistant Queue Actions (`mass_queue`). Without it, the card remembers a group's speakers in each browser, so after you change a group's speakers in Music Assistant, close and reopen the app (or clear that site's data) if the group shows an extra speaker.
+- **Sync groups:** speakers that belong to a Music Assistant sync group are hidden individually and shown as the group (unless `show_group_members` is on). The card reads a group's speakers through Music Assistant Queue Actions (`mass_queue`). Without it, the card remembers a group's speakers in each browser, so after you change a group's speakers in Music Assistant, close and reopen the app (or clear that site's data) if the group shows an extra speaker.
 - Grouping only works between speakers Music Assistant itself can sync.
 - **Lyrics** depend on LRCLIB having the song. Live versions, remasters and less-known tracks sometimes have only plain lyrics, or none. Timing follows the position your speaker reports, so it can drift a little on some speakers and groups (see `lyrics_offset`).
 - **Sound (equalizer):** Music Assistant restarts the music for a second when sound settings change, so the card saves about a second after you stop moving a slider. When speakers play as a group, Music Assistant uses each speaker's sound settings only in Universal groups or when the speakers play over AirPlay, Squeezelite or Sendspin. Groups over other protocols (for example Chromecast or Sonos) play without them.
