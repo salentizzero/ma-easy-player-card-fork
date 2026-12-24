@@ -85,7 +85,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 24. [ ] Farbthema `cover`: Akzentfarbe aus dem laufenden Cover (Pixel lesen wie `artProbe`; Cover von fremden Seiten sind nicht lesbar, dann normale Farbe).
 25. [ ] Release automatisch: GitHub Action erstellt beim Push eines Tags das Release und prüft, dass `CCM_VERSION` zum Tag passt.
 26. [ ] Regressionstest im Testaufbau: ein Befehl rendert alle `cover_style` in allen drei Layouts und meldet Scrollleisten oder Überläufe (vor allem vor einem Merge vom Original).
-27. [ ] „Als Nächstes“ umsortieren (Songs verschieben), falls MA bzw. `mass_queue` das anbietet und die Karte es noch nicht kann.
+27. ~~„Als Nächstes“ umsortieren~~ (gibt es schon aus dem Original: Song am Griff `.qgrip` ziehen oder Pfeiltasten, `_qDragStart()`, MA-Befehl `player_queues/move_item`).
 
 ## Release und Update
 - Ablauf: `CCM_VERSION` hochzählen (`2.14.0-N`) und committen, pushen, dann das Tag `v2.14.0-N` mit git setzen und pushen. Das Release selbst veröffentlichst du im Browser auf GitHub (Tag wählen, Ziel `main`); die `gh`-CLI ist nicht installiert.
