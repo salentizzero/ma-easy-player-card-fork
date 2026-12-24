@@ -15,7 +15,8 @@ Die Karte folgt der Logik von Music Assistant: Wo Karte und MA verschieden rechn
 Updates vom Original werden nicht laufend übernommen. Grössere Versionen des Originals (zuletzt 2.14.0) können nach Prüfung per `git merge upstream/main` übernommen werden: Konflikte von Hand lösen, danach mit dem Regressionstest (`tools/harness/regress.py`) und dem Testaufbau prüfen, besonders `fixed_height`. Die Quelle `upstream` holt keine Tags (`remote.upstream.tagOpt --no-tags`), damit die Versions-Tags des Originals nicht im Fork landen.
 
 ## Regeln
-- `CCM_VERSION` (Zeile 7) ist die Versionsnummer der Karte und muss zum Release-Tag passen: Tag = `v` + `CCM_VERSION` (Tag `v2.13.0-7` → `'2.13.0-7'`). Der Wert steckt in der jsDelivr-Adresse der Sendspin-Datei (rund Zeile 411), die auf diesen Fork zeigt; ohne passendes Tag findet sie die Datei dort nicht.
+- `CCM_VERSION` (Zeile 7) ist die Versionsnummer der Karte und muss zum Release-Tag passen: Tag = `v` + `CCM_VERSION` (Tag `v2.14.0.13` → `'2.14.0.13'`). Der Wert steckt in der jsDelivr-Adresse der Sendspin-Datei (rund Zeile 411), die auf diesen Fork zeigt; ohne passendes Tag findet sie die Datei dort nicht.
+- Versionsschema ab v2.14.0.13: Version des Originals + Punkt + unser Zähler (`2.14.0.13`, `2.14.0.14`, …), kein Bindestrich mehr. HACS vergleicht mit AwesomeVersion; `2.14.0-12` gilt dort als Vorabversion und ist nicht grösser als `2.14.0-9`, darum kam das Update bis v2.14.0-12 nicht an. Der Zähler bleibt zweistellig (Textsortierung stimmt bis 99): nach einem Merge einer neuen Version des Originals mit `.10` beginnen (z. B. `2.15.0.10`). Alte `-N`-Tags nicht löschen, ältere Versionen laden darüber ihre Sendspin-Datei.
 - Vor jedem Commit: `node --check ma-easy-player-card.js`.
 - Ein Commit pro Änderung.
 - Neue Config-Optionen in snake_case. Soll eine Option im visuellen Editor erscheinen, braucht sie einen Eintrag in `MAEP_ED_DEFAULTS` (rund Zeile 4649), in der Beschriftung `MAEP_ED_LABELS` (rund Zeile 4658), bei Bedarf einen Hilfetext in `MAEP_ED_HELP` (rund Zeile 4729) und einen Eintrag im Schema `_schema()` (rund Zeile 4802). Ein Boolean mit Wert `true` bleibt beim Speichern im Editor auch ohne diese Einträge erhalten.
@@ -89,7 +90,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 27. ~~„Als Nächstes“ umsortieren~~ (gibt es schon aus dem Original: Song am Griff `.qgrip` ziehen oder Pfeiltasten, `_qDragStart()`, MA-Befehl `player_queues/move_item`).
 
 ## Release und Update
-- Ablauf: `CCM_VERSION` hochzählen (`2.14.0-N`) und committen, pushen, dann das Tag `v2.14.0-N` mit git setzen und pushen. Das Release selbst veröffentlichst du im Browser auf GitHub (Tag wählen, Ziel `main`); die `gh`-CLI ist nicht installiert.
+- Ablauf: Regressionstest laufen lassen, `CCM_VERSION` hochzählen (`2.14.0.N`) und committen, pushen, dann das Tag `v2.14.0.N` mit git setzen und pushen. Das Release selbst veröffentlichst du im Browser auf GitHub (Tag wählen, Ziel `main`); die `gh`-CLI ist nicht installiert.
 - Reine Änderungen an Doku oder `tools/` brauchen kein Release.
 - In HACS als benutzerdefiniertes Repository, Kategorie Dashboard. HACS lädt nur `ma-easy-player-card.js` (`hacs.json`).
 - Kein „Sync fork“ auf GitHub: Er würde Änderungen vom Original ungeprüft über unsere legen. Übernahmen aus dem Original nur lokal per Merge (siehe Ziel) oder gezielt von Hand.
