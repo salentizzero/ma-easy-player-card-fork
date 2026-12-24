@@ -32,6 +32,13 @@ const hass = {
   }, callApi: async () => ({}), hassUrl: (p) => p || '', auth: { data: { hassUrl: '' } },
   connection: { subscribeMessage: async () => () => {}, subscribeEvents: async () => () => {}, sendMessagePromise: async () => ({}) },
 };
+/* "harness_pic": true — the song has a cover picture (a square test pattern with a frame and a circle in the middle),
+   so cropping and position of the cover show in the screenshot. */
+if ((window.CFG || {}).harness_pic) hass.states[ent].attributes.entity_picture = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b6cb0"/><stop offset="1" stop-color="#d53f8c"/></linearGradient></defs>'
+  + '<rect width="600" height="600" fill="url(#g)"/><rect x="12" y="12" width="576" height="576" fill="none" stroke="#fff" stroke-width="8"/>'
+  + '<circle cx="300" cy="300" r="150" fill="#f6e05e"/><text x="300" y="80" font-size="48" font-family="sans-serif" fill="#fff" text-anchor="middle">TOP</text>'
+  + '<text x="300" y="560" font-size="48" font-family="sans-serif" fill="#fff" text-anchor="middle">BOTTOM</text></svg>');
 const card = document.createElement('ma-easy-player-card');
 card.setConfig(Object.assign({ type: 'custom:ma-easy-player-card', entity: ent }, window.CFG || {}));
 document.getElementById('wrap').appendChild(card);
