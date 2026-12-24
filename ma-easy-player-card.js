@@ -1598,10 +1598,15 @@ class MAEasyPlayerCard extends HTMLElement {
     /* fixed_height: each speaker's volume opens upward over Now Playing, as a panel above the main volume row, instead
        of making the page longer. */
     if (gv.classList.contains('gvpop')) {
-      const vr = R.querySelector('.np .volrow'), op = gv.offsetParent; if (!vr || !op) return;
+      /* In the two-column layout .np is a grid: grid-column/grid-row auto (CSS) make the panel measure from the edge
+         of .np, like offsetParent, not from the grid area inside its padding. */
+      const vr = R.querySelector('.np .volrow'), op = gv.offsetParent, view = gv.closest('.view'); if (!vr || !op) return;
       const o = op.getBoundingClientRect(), v = vr.getBoundingClientRect(), np = R.querySelector('.np').getBoundingClientRect();
       gv.style.left = Math.round(v.left - o.left) + 'px'; gv.style.width = Math.round(v.width) + 'px';
-      const room = Math.floor(v.top - np.top - 16), h = Math.min(gv.scrollHeight, room);
+      /* Room up to the top of Now Playing, or of the visible part when the page is scrolled. The height needed counts
+         the border too (scrollHeight leaves it out), plus 1px for rounding: otherwise a short scroll bar shows. */
+      const top = Math.max(np.top, view ? view.getBoundingClientRect().top : np.top);
+      const room = Math.floor(v.top - top - 16), h = Math.min(gv.scrollHeight + gv.offsetHeight - gv.clientHeight + 1, room);
       gv.style.maxHeight = h + 'px'; gv.style.top = Math.round(v.top - o.top - h - 8) + 'px';
       gv.style.visibility = 'visible';
       return;
@@ -4676,7 +4681,7 @@ img.broken{display:none}
 .np.ovl .info{background:rgba(10,12,22,.62);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 -18px 40px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.np.ovl .info,:host .gvols.gvpop{background:rgba(10,12,22,.92)}}
 /* fixed_height: each speaker's volume as a panel that opens upward over Now Playing (placed by _gvFit). */
-:host .np .gvols.gvpop{position:absolute;z-index:6;visibility:hidden;box-sizing:border-box;margin:0;padding:12px 14px;gap:10px;border-radius:20px;overflow-y:auto;
+:host .np .gvols.gvpop{position:absolute;z-index:6;visibility:hidden;box-sizing:border-box;margin:0;grid-column:auto;grid-row:auto;padding:12px 14px;gap:10px;border-radius:20px;overflow-y:auto;
   background:rgba(10,12,22,.72);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px -10px rgba(0,0,0,.7)}
 
 `;
