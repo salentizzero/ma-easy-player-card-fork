@@ -65,7 +65,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 11. ~~Sprungleiste A–Z auf den Bibliotheksseiten~~ (gestrichen; kam dann mit 2.14.0 aus dem Original: `list_nav`).
 12. [x] Original 2.14.0 per Merge übernommen (v2.14.0-1), `fixed_height` mit den neuen A–Z-Listen geprüft.
 13. [x] Listenansicht auch für Podcasts, nicht nur für Hörbücher (v2.14.0-2, `_htmlPodcasts()`).
-14. [ ] Doppelte Scrollleiste in der Mac-App von Home Assistant (Chrome, Safari, iPhone sind in Ordnung): dünne Leiste neben dem A–Z-Schieberegler, verschwindet beim ersten Scrollen. Ursache offen.
+14. ~~Doppelte Scrollleiste in der Mac-App von Home Assistant~~ (nach den Änderungen bis v2.14.0-11 nicht mehr aufgetreten).
 15. [x] iPhone: Long-Press auf ein Cover öffnet nur noch das Menü der Karte, nicht zusätzlich „Bild sichern“ von iOS (`-webkit-touch-callout:none`, v2.14.0-2).
 16. [ ] `cover_style`: was das Cover macht, wenn Now Playing mit fester Höhe nicht Platz hat. Eine Variante nach der anderen, alle im Editor-Dropdown „Cover bei wenig Platz“:
     - [x] `shrink` (Standard): Cover wird kleiner (`_artFit()`).
@@ -82,6 +82,10 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 21. [x] `card_background` / `card_background_opacity`: Farbe hinter der ganzen Karte (`--maep-cardbg`, Klasse `cardbg`, `color-mix`) (v2.14.0-6).
 22. [ ] Einstellungen im visuellen Editor aufräumen: Es sind viele Optionen geworden; logischer gruppieren, einfacher und übersichtlicher machen (z. B. Gruppen nach Thema, Seltenes weiter nach hinten, Optionen pro Layout zusammen).
 23. [x] Hauptmenü und Lautsprecherauswahl im schmalen Layout kompakter (v2.14.0-11; `.kbtn`, Klasse `kpick` auf `.main`, `.railstop`): brauchen oben viel Höhe. Entschieden: A + D. A: Lautsprecher über „Läuft auf … ▾“ auf Now Playing wählen, die eigene Lautsprecher-Zeile entfällt dort (auf den Bibliotheksseiten klein oben oder im Menü). D: Zeilen flacher (Menü-Knöpfe 44 statt 56 px, Lautsprecher-Knopf 40 px), „Alle Musik stoppen“ als rundes Symbol in der Menüzeile.
+24. [ ] Farbthema `cover`: Akzentfarbe aus dem laufenden Cover (Pixel lesen wie `artProbe`; Cover von fremden Seiten sind nicht lesbar, dann normale Farbe).
+25. [ ] Release automatisch: GitHub Action erstellt beim Push eines Tags das Release und prüft, dass `CCM_VERSION` zum Tag passt.
+26. [ ] Regressionstest im Testaufbau: ein Befehl rendert alle `cover_style` in allen drei Layouts und meldet Scrollleisten oder Überläufe (vor allem vor einem Merge vom Original).
+27. [ ] „Als Nächstes“ umsortieren (Songs verschieben), falls MA bzw. `mass_queue` das anbietet und die Karte es noch nicht kann.
 
 ## Release und Update
 - Ablauf: `CCM_VERSION` hochzählen (`2.14.0-N`) und committen, pushen, dann das Tag `v2.14.0-N` mit git setzen und pushen. Das Release selbst veröffentlichst du im Browser auf GitHub (Tag wählen, Ziel `main`); die `gh`-CLI ist nicht installiert.
