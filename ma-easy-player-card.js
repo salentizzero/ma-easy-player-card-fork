@@ -596,7 +596,9 @@ class MAEasyPlayerCard extends HTMLElement {
   }
 
   getCardSize() { return 14; }
-  getGridOptions() { return { columns: 'full', rows: 10, min_rows: 8 }; }
+  /* The fork: with fixed_height the card sets its own height, so a sections dashboard sizes the cell to the card
+     (rows: auto) instead of 10 rows; otherwise a taller card runs into the next section. */
+  getGridOptions() { return { columns: 'full', rows: this.classList.contains('fixhm') ? 'auto' : 10, min_rows: 8 }; }  /* fixhm: set whenever either value is */
 
   /* color_theme: ha / ha_primary — take the accent or primary color from the Home Assistant profile or theme
      (--accent-color / --primary-color) and derive the card's lighter and darker shades from it. */
