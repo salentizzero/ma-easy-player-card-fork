@@ -41,6 +41,8 @@ setTimeout(() => {
     'card ' + card.className + ' h' + Math.round(card.getBoundingClientRect().height),
     q('.box > .wrap'), q('.main'), q('.view'), q('.np'), q('.np > .art'), q('[data-v=speakers].pill'), q('.titles'), q('.ctrls'), q('.volrow'), q('.npbtns'), q('.mini'),
     v ? 'view scrollHeight ' + v.scrollHeight + ' clientHeight ' + v.clientHeight : 'view: none',
+    'scrollers: ' + ([...R.querySelectorAll('*')].filter((e) => { const k = getComputedStyle(e); return /auto|scroll/.test(k.overflowY) && e.scrollHeight > e.clientHeight + 1; })
+      .map((e) => e.tagName.toLowerCase() + '.' + String(e.className).replace(/ /g, '.') + ' (' + e.clientHeight + '/' + e.scrollHeight + ', bar ' + getComputedStyle(e).scrollbarWidth + ')').join(', ') || 'none'),
     css('.box > .wrap'), css('.view'), css('.np'), css('[data-v=speakers].pill'),
     ...kids('.box > .wrap'), ...kids('.main'), ...kids('.view'),
   ].join('\n');
