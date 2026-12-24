@@ -663,6 +663,7 @@ class MAEasyPlayerCard extends HTMLElement {
     /* show_discover / show_playlists / show_artists / show_albums / show_radio / show_search: false hides that menu button. */
     if (!this._menuOn(this._view)) this._view = 'now';
     if (this._built) this._renderAll();
+    this._wakeSync();
   }
 
   getCardSize() { return 14; }
@@ -763,6 +764,33 @@ class MAEasyPlayerCard extends HTMLElement {
     if (!this._lzWin) { this._lzWin = () => this._lzScroll(); window.addEventListener('scroll', this._lzWin, { capture: true, passive: true }); }
     if (!this._tick) this._tick = setInterval(() => { this._maWatch(); this._tickProgress(); this._checkIdle(); this._radioStaleTick(); if (this._opt && Date.now() - this._opt.at >= 8000) { this._opt = null; this._sig = null; this._onHass(); } if (this._sleepLeft() !== this._sleepShown) { this._sleepShown = this._sleepLeft(); this._onHass(); } }, 1000);
     if (!this._lyrTick) this._lyrTick = setInterval(() => this._tickLyrics(), 250);
+    if (!this._wakeVis) { this._wakeVis = () => this._wakeSync(); document.addEventListener('visibilitychange', this._wakeVis); }
+    this._wakeSync();
+  }
+
+  /* keep_awake (the fork): keep the screen on — playing (or true) while the card's speaker plays, always while the
+     card is open. Screen Wake Lock API: only on a secure page (https or localhost), elsewhere nothing happens. The
+     browser drops the lock when the page is hidden; it's asked for again once the page shows. */
+  _wakeMode() {
+    const v = (this._config || {}).keep_awake, t = String(v == null ? '' : v).toLowerCase();
+    return v === true ? 'playing' : t === 'playing' || t === 'always' ? t : '';
+  }
+  _wakeSync() {
+    const mode = this._wakeMode(), wl = navigator.wakeLock;
+    const want = !!mode && !!wl && this.isConnected && document.visibilityState === 'visible'
+      && (mode === 'always' || (!!this._hass && this._isPlaying(this._st(this._player))));
+    if (!want) { if (this._wake) { const l = this._wake; this._wake = null; l.release().catch(() => {}); } return; }
+    /* After a refusal (e.g. the app doesn't allow it) wait a minute before asking again. */
+    if (this._wake || this._wakeAsk || Date.now() - (this._wakeNo || 0) < 60000) return;
+    this._wakeAsk = true;
+    wl.request('screen').then((l) => {
+      this._wakeAsk = false; this._wake = l;
+      l.addEventListener('release', () => { if (this._wake === l) this._wake = null; });
+      this._wakeSync();  /* the music may have stopped meanwhile */
+    }).catch((e) => {
+      this._wakeAsk = false; this._wakeNo = Date.now();
+      if (!this._wakeSaid) { this._wakeSaid = true; console.info('MA Easy Player: keep_awake: the browser did not keep the screen on (' + ((e && e.message) || e) + ')'); }
+    });
   }
 
   /* ---------------- full screen ---------------- */
@@ -809,6 +837,8 @@ class MAEasyPlayerCard extends HTMLElement {
     if (Date.now() - (this._lastTouch || 0) >= wait * 1000) this._setFs(true);
   }
   disconnectedCallback() {
+    if (this._wakeVis) { document.removeEventListener('visibilitychange', this._wakeVis); this._wakeVis = null; }
+    if (this._wake) { const l = this._wake; this._wake = null; l.release().catch(() => {}); }
     if (this._pvRo) { this._pvRo.disconnect(); this._pvRo = null; this._pvHost = null; }
     clearInterval(this._tick); this._tick = null;
     if (this._lzWin) { window.removeEventListener('scroll', this._lzWin, { capture: true }); this._lzWin = null; }
@@ -2620,6 +2650,7 @@ class MAEasyPlayerCard extends HTMLElement {
     if (!this._built) return;
     if (this._config.this_device) { this._tdSession(); if (this._tdPick || (maepTD().status === 'connected' && !this._tdEnt())) this._onTd(); }
     this._autoFollow();
+    this._wakeSync();
     const s = this._st(this._player);
     const a = s ? s.attributes : {};
     const sig = (s ? [s.state, a.media_title, a.media_artist, artSrc(a), a.volume_level, a.shuffle, a.repeat, (a.group_members || []).join(',')].join('|') : 'none') + '#' + this._volLevel(this._volEnt(this._player)) + '#' + this._muted() + '#' + this._extraVols().map((x) => x.entity + ':' + x.vol).join(',') + '#' + this._groupRows().map((x) => x.entity + ':' + x.vol + ':' + x.muted).join(',') + '#' + this._gvKey + '#' + this._lyrOn() + '#' + this._eqLit() + '#' + this._sleepLeft();
@@ -5067,6 +5098,7 @@ const MAEP_ED_LABELS = {
   playlist_tap: 'Tapping a playlist',
   playlist_tiles: 'Playlist tiles',
   return_to_now: 'Back to Now Playing after (seconds)',
+  keep_awake: 'Keep the screen on',
   radio_stale: 'Radio: show the station after (seconds)',
   cover_swipe: 'Swipe the cover to skip',
   recent_count: 'Recently heard (entries)',
@@ -5132,6 +5164,7 @@ const MAEP_ED_HELP = {
   cover_swipe: 'On Now Playing, swipe the cover left for the next track and right for the previous one.',
   recent_count: 'While nothing plays, Now Playing shows what was played last (this speaker first). Number of entries, 0 = off.',
   return_to_now: 'With no touch for this long, any other page goes back to Now Playing. 0 = off. Handy on wall tablets.',
+  keep_awake: 'Stops the screen from turning off: while music plays, or always while the card is open. Only when the dashboard is opened through a secure (https) address; the Home Assistant app or a browser may not allow it.',
   language: 'Leave empty to follow the language set in your Home Assistant profile.',
 };
 
@@ -5212,6 +5245,7 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'recent_count', selector: { number: { min: 0, max: 12, mode: 'box' } } },
         { name: 'radio_stale', selector: { number: { min: 0, max: 1800, step: 30, mode: 'box', unit_of_measurement: 's' } } },
         { name: 'return_to_now', selector: { number: { min: 0, max: 1800, step: 10, mode: 'box', unit_of_measurement: 's' } } },
+        { name: 'keep_awake', selector: { select: { mode: 'dropdown', options: [['', 'Off'], ['playing', 'While music plays'], ['always', 'Always']].map(([value, l]) => ({ value, label: T_(l) })) } } },
       ] },
       { type: 'expandable', name: 'maep_menu', flatten: true, title: T_('Menu buttons'), icon: 'mdi:menu', schema: [
         ...MENU_OPTIONAL.map((id) => ({ name: 'show_' + id, selector: { boolean: {} } })),
@@ -5421,7 +5455,7 @@ const MAEP_STRINGS = {
     'Couldn’t load playlists': 'Playlists konnten nicht geladen werden', 'Couldn’t load artists': 'Künstler konnten nicht geladen werden',
     'Couldn’t load albums': 'Alben konnten nicht geladen werden', 'Couldn’t load radio stations': 'Radiosender konnten nicht geladen werden',
     // discover
-    'Shuffle {0}': '{0} zufällig abspielen', 'Albums by {0}': 'Alben von {0}', '{0} albums': '{0}-Alben', 'Play album': 'Album abspielen', '{0} songs · {1}': '{0} Titel · {1}', 'No songs found.': 'Keine Titel gefunden.', 'Tapping an album': 'Tippen auf ein Album', 'Show its songs': 'Titel zeigen', 'Play the album': 'Album abspielen', 'Show its songs first, or start playing the album right away.': 'Erst die Titel zeigen oder das Album gleich abspielen.', 'Recently heard': 'Zuletzt gehört', 'Play playlist': 'Playlist abspielen', 'tap to open, ▶ plays right away': 'antippen zum Öffnen, ▶ spielt sofort', 'Tapping a playlist': 'Tippen auf eine Playlist', 'Playlist tiles': 'Playlist-Kacheln', 'Wide': 'Breit', 'Square': 'Quadratisch', 'Square shows the whole cover, like albums. Wide cuts off its top and bottom.': 'Quadratisch zeigt das ganze Cover, wie bei Alben. Breit schneidet oben und unten etwas ab.', 'Play the playlist': 'Playlist abspielen', 'Show its songs first, or start playing the playlist right away. The play button on a tile always plays right away.': 'Erst die Titel zeigen oder die Playlist gleich abspielen. Der Play-Knopf auf einer Kachel spielt immer sofort.', 'Recently heard (entries)': 'Zuletzt gehört (Anzahl)', 'Episode': 'Folge', 'Audiobook': 'Hörbuch', 'While nothing plays, Now Playing shows what was played last (this speaker first). Number of entries, 0 = off.': 'Wenn nichts läuft, zeigt „Läuft gerade“, was zuletzt gehört wurde (dieser Lautsprecher zuerst). Anzahl der Einträge, 0 = aus.', 'Swipe the cover to skip': 'Cover wischen zum Springen', 'On Now Playing, swipe the cover left for the next track and right for the previous one.': 'Bei „Läuft gerade“ das Cover nach links wischen für den nächsten Titel, nach rechts für den vorherigen.', 'Radio: show the station after (seconds)': 'Radio: Sender zeigen nach (Sekunden)', 'Some stations keep the last song title through ads and news. After this long with the same song, the station shows again. 0 = off, default 420.': 'Manche Sender behalten den letzten Songtitel während Werbung und Nachrichten. Nach dieser Zeit mit demselben Song wird wieder der Sender gezeigt. 0 = aus, Standard 420.', 'Back to Now Playing after (seconds)': 'Zurück zu „Läuft gerade“ nach (Sekunden)', 'With no touch for this long, any other page goes back to Now Playing. 0 = off. Handy on wall tablets.': 'Ohne Berührung springt jede andere Seite nach dieser Zeit zurück zu „Läuft gerade“. 0 = aus. Praktisch für Wand-Tablets.', '{0} albums · tap to play': '{0}-Alben · antippen zum Abspielen', 'No albums found.': 'Keine Alben gefunden.',
+    'Shuffle {0}': '{0} zufällig abspielen', 'Albums by {0}': 'Alben von {0}', '{0} albums': '{0}-Alben', 'Play album': 'Album abspielen', '{0} songs · {1}': '{0} Titel · {1}', 'No songs found.': 'Keine Titel gefunden.', 'Tapping an album': 'Tippen auf ein Album', 'Show its songs': 'Titel zeigen', 'Play the album': 'Album abspielen', 'Show its songs first, or start playing the album right away.': 'Erst die Titel zeigen oder das Album gleich abspielen.', 'Recently heard': 'Zuletzt gehört', 'Play playlist': 'Playlist abspielen', 'tap to open, ▶ plays right away': 'antippen zum Öffnen, ▶ spielt sofort', 'Tapping a playlist': 'Tippen auf eine Playlist', 'Playlist tiles': 'Playlist-Kacheln', 'Wide': 'Breit', 'Square': 'Quadratisch', 'Square shows the whole cover, like albums. Wide cuts off its top and bottom.': 'Quadratisch zeigt das ganze Cover, wie bei Alben. Breit schneidet oben und unten etwas ab.', 'Play the playlist': 'Playlist abspielen', 'Show its songs first, or start playing the playlist right away. The play button on a tile always plays right away.': 'Erst die Titel zeigen oder die Playlist gleich abspielen. Der Play-Knopf auf einer Kachel spielt immer sofort.', 'Recently heard (entries)': 'Zuletzt gehört (Anzahl)', 'Episode': 'Folge', 'Audiobook': 'Hörbuch', 'While nothing plays, Now Playing shows what was played last (this speaker first). Number of entries, 0 = off.': 'Wenn nichts läuft, zeigt „Läuft gerade“, was zuletzt gehört wurde (dieser Lautsprecher zuerst). Anzahl der Einträge, 0 = aus.', 'Swipe the cover to skip': 'Cover wischen zum Springen', 'On Now Playing, swipe the cover left for the next track and right for the previous one.': 'Bei „Läuft gerade“ das Cover nach links wischen für den nächsten Titel, nach rechts für den vorherigen.', 'Radio: show the station after (seconds)': 'Radio: Sender zeigen nach (Sekunden)', 'Some stations keep the last song title through ads and news. After this long with the same song, the station shows again. 0 = off, default 420.': 'Manche Sender behalten den letzten Songtitel während Werbung und Nachrichten. Nach dieser Zeit mit demselben Song wird wieder der Sender gezeigt. 0 = aus, Standard 420.', 'Back to Now Playing after (seconds)': 'Zurück zu „Läuft gerade“ nach (Sekunden)', 'Keep the screen on': 'Bildschirm anlassen', 'While music plays': 'Solange Musik läuft', 'Always': 'Immer', 'Stops the screen from turning off: while music plays, or always while the card is open. Only when the dashboard is opened through a secure (https) address; the Home Assistant app or a browser may not allow it.': 'Verhindert, dass der Bildschirm ausgeht: solange Musik läuft, oder immer, solange die Karte offen ist. Nur wenn das Dashboard über eine sichere (https-)Adresse geöffnet ist; die Home-Assistant-App oder ein Browser lassen es eventuell nicht zu.', 'With no touch for this long, any other page goes back to Now Playing. 0 = off. Handy on wall tablets.': 'Ohne Berührung springt jede andere Seite nach dieser Zeit zurück zu „Läuft gerade“. 0 = aus. Praktisch für Wand-Tablets.', '{0} albums · tap to play': '{0}-Alben · antippen zum Abspielen', 'No albums found.': 'Keine Alben gefunden.',
     'Loading genres…': 'Lade Genres …', 'Browse by genre · tap to see albums, or the shuffle icon to play': 'Nach Genre stöbern · antippen für Alben, Zufallssymbol zum Abspielen',
     'Loading suggestions…': 'Lade Vorschläge …', 'Discover needs the Music Assistant Queue Actions integration': 'Entdecken braucht die Integration Music Assistant Queue Actions',
     'Couldn’t load suggestions': 'Vorschläge konnten nicht geladen werden', 'Genre': 'Genre', 'Choose a speaker first': 'Wähle zuerst einen Lautsprecher',

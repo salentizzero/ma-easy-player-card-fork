@@ -36,6 +36,7 @@
    "home_path",
    "include",
    "instant_mix",
+   "keep_awake",
    "language",
    "library_view",
    "list_nav",
