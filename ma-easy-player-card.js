@@ -4537,6 +4537,8 @@ img.broken{display:none}
 .asrows .tile .tplay,.asrows .tile .img.round .tplay{position:absolute;right:12px;top:50%;bottom:auto;left:auto;transform:translateY(-50%);width:44px;height:44px;opacity:1}
 .asrows .tile .tprog{left:86px;right:66px;bottom:5px;height:3px}
 .asrows .tile[data-a="podopen"]{padding-right:14px}
+/* iPhone: a long-press on a cover opens the card's menu only, not also iOS's own "Save image" box. */
+.tile,.tmain{-webkit-touch-callout:none}
 /* Long lists: only the rows in view are drawn; the slider / # A–Z bar sits on the right edge. */
 .lzbox{position:relative;flex:none;overflow-anchor:none}
 .lzg{position:absolute;left:0;right:0;top:0}
