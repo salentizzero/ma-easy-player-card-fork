@@ -38,6 +38,7 @@ const I = {
   speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="3"/><circle cx="12" cy="14" r="3"/><circle cx="12" cy="7.5" r="1"/></svg>',
   chevDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   chevRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  restart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4.5 8.8"/><path d="M4.5 4.3v4.5H9"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
   pause: '<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="#F87171"/></svg>',
@@ -58,6 +59,12 @@ const I = {
   eq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 4v2.7M6 11.3V20M12 4v8.2M12 16.8V20M18 4v1.7M18 10.3V20"/><circle cx="6" cy="9" r="2.3"/><circle cx="12" cy="14.5" r="2.3"/><circle cx="18" cy="8" r="2.3"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
   playnext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 11h10M4 16h6"/><path d="M15 14l5 3-5 3z" fill="currentColor"/></svg>',
+  rows: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="5" height="5" rx="1.2"/><rect x="3.5" y="14.5" width="5" height="5" rx="1.2"/><path d="M12.5 7h8M12.5 17h8"/></svg>',
+  tiles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>',
+  listadd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h12M3.5 11.5h12M3.5 16.5h7M17.5 13.5v7M14 17h7"/></svg>',
+  grip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8.5h14M5 15.5h14"/></svg>',
+  bin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>',
+  offline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M8.6 15.4a5 5 0 0 1 6.8 0M5.2 12a10 10 0 0 1 4.6-2.6M14.4 9.5a10 10 0 0 1 4.4 2.5M2 8.6A15 15 0 0 1 6 6M10.5 4.6A15 15 0 0 1 22 8.6M12 19h.01"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>',
@@ -248,6 +255,41 @@ const fzScore = (qw, phrase, words, joined) => {
 
 /* Podcasts with no picture in Music Assistant: Apple's podcast directory cover, matched by name. */
 const MAEP_POD = new Map();
+/* Covers fetched through Home Assistant (see _coverVia): item uri and picture id -> a promise of a small local copy, or ''
+   when there is none. The copies are also kept in the browser (IndexedDB), so each device fetches a cover only once. */
+const MAEP_COVER = new Map();
+let maepCoverBusy = 0; const maepCoverWait = [];
+const COVER_DAYS = 7, COVER_MAX = 500;
+const coverId = (url) => (/\/imageproxy\/([^/?]+)/.exec(url || '') || [])[1] || '';
+/* Addresses whose pictures this browser can't load itself: http pictures on an https page, and servers that failed lately. */
+const coverHost = (url) => { try { return new URL(url).origin; } catch (e) { return ''; } };
+const maepCoverOk = new Set();
+const coverBlocked = (url) => (location.protocol === 'https:' && /^http:/i.test(url)) || Date.now() - (lsGet('maep.viaha', {})[coverHost(url)] || 0) < COVER_DAYS * 864e5;
+const coverMark = (url, bad) => {
+  const h = coverHost(url), m = lsGet('maep.viaha', {});
+  if (!bad) { maepCoverOk.add(h); if (m[h]) { delete m[h]; lsSet('maep.viaha', m); } }
+  else if (h && !maepCoverOk.has(h)) { m[h] = Date.now(); lsSet('maep.viaha', m); }
+};
+let maepCoverDb;
+const coverDb = () => maepCoverDb || (maepCoverDb = new Promise((res, rej) => {
+  const q = indexedDB.open('maep-covers', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('covers', { keyPath: 'uri' }).createIndex('at', 'at');
+  q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+}));
+const coverReq = (q) => new Promise((res, rej) => { q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+const coverSaved = async (uri, id) => {
+  try {
+    const c = await coverReq((await coverDb()).transaction('covers').objectStore('covers').get(uri));
+    return c && c.id === id ? { url: c.url, old: Date.now() - c.at > COVER_DAYS * 864e5 } : null;
+  } catch (e) { return null; }
+};
+const coverSave = async (uri, id, url) => {
+  try {
+    const st = (await coverDb()).transaction('covers', 'readwrite').objectStore('covers');
+    st.put({ uri, id, url, at: Date.now() });
+    if ((await coverReq(st.count())) > COVER_MAX) { const k = await coverReq(st.index('at').getKey(IDBKeyRange.lowerBound(0))); if (k) st.delete(k); }
+  } catch (e) { /* storage full or switched off: it's fetched again next time */ }
+};
 const podItunes = async (name) => {
   const r = await fetch('https://itunes.apple.com/search?media=podcast&entity=podcast&limit=10&term=' + encodeURIComponent(name));
   if (!r.ok) return null;
@@ -280,6 +322,18 @@ const MENU_OPTIONAL = ['discover', 'playlists', 'artists', 'albums', 'radio', 'p
 const LIB_TYPE = { playlists: 'playlist', artists: 'artist', albums: 'album', radio: 'radio' };
 const LIB_TITLE = { playlists: 'Playlists', artists: 'Artists', albums: 'Albums', radio: 'Radio stations' };
 const PAGE = 50;
+/* Long A–Z lists: a slider or a # A–Z bar (list_nav), from this many items on. */
+const NAV_MIN = 40;
+/* Up next: width of the Remove button behind a swiped song. */
+const QBIN_W = 116;
+const NAV_LETTERS = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+/* Where a name files in Music Assistant's A–Z order: symbols are skipped and a leading article moves to the end
+   ("(What's the Story)" → W, "The Beatles" → B, "DJ Khaled" → K). 0 = numbers, 1–26 = A–Z, null = can't tell (e.g. "÷"). */
+const navRank = (name) => {
+  const n = String(name || '').normalize('NFD').toLowerCase().replace(/^[^\p{L}\p{N}]+/u, '').replace(/^(the|de|les|dj|las|los|le|la|el|a|an)\s+(?=\S)/, '').replace(/^[^\p{L}\p{N}]+/u, '');
+  const c = n.charCodeAt(0);
+  return c >= 97 && c <= 122 ? c - 96 : c >= 48 && c <= 57 ? 0 : null;
+};
 const MAEP_INFO = {
   fades: ['Smart fades', 'Songs blend into each other instead of stopping between tracks. Where Music Assistant has analysed the songs, it matches the beats. Set per speaker.'],
   auto: ['Autoplay', 'When Up next runs out, Music Assistant keeps adding songs so the music doesn’t stop. Choose how it picks them (similar songs, your library or a playlist) in Music Assistant’s settings.'],
@@ -573,7 +627,7 @@ class MAEasyPlayerCard extends HTMLElement {
     /* color_theme: ha / ha_primary — follow a change of the profile or theme colors, once HA has applied them. */
     if (hass.themes !== this._thSeen || hass.selectedTheme !== this._selSeen) { this._thSeen = hass.themes; this._selSeen = hass.selectedTheme; requestAnimationFrame(() => this._haColor()); }
     if (maepSetLang(hass, this._config) && this._built) { this._sig = null; this._topSig = null; this._renderAll(); }
-    if (!this._built) { this._build(); this._init(); }
+    if (!this._built) { this._build(); this._ready = this._init(); }
     this._onHass();
     if (this._preview && !this._pvHost) this._pvFit();
   }
@@ -598,7 +652,9 @@ class MAEasyPlayerCard extends HTMLElement {
     if (this._preview) this._pvFit();
     this._haColor();
     this._lastTouch = Date.now();
-    if (!this._tick) this._tick = setInterval(() => { this._tickProgress(); this._checkIdle(); this._radioStaleTick(); if (this._opt && Date.now() - this._opt.at >= 8000) { this._opt = null; this._sig = null; this._onHass(); } if (this._sleepLeft() !== this._sleepShown) { this._sleepShown = this._sleepLeft(); this._onHass(); } }, 1000);
+    /* On phones the page scrolls, not the card: follow that too (long lists). */
+    if (!this._lzWin) { this._lzWin = () => this._lzScroll(); window.addEventListener('scroll', this._lzWin, { capture: true, passive: true }); }
+    if (!this._tick) this._tick = setInterval(() => { this._maWatch(); this._tickProgress(); this._checkIdle(); this._radioStaleTick(); if (this._opt && Date.now() - this._opt.at >= 8000) { this._opt = null; this._sig = null; this._onHass(); } if (this._sleepLeft() !== this._sleepShown) { this._sleepShown = this._sleepLeft(); this._onHass(); } }, 1000);
     if (!this._lyrTick) this._lyrTick = setInterval(() => this._tickLyrics(), 250);
   }
 
@@ -648,13 +704,15 @@ class MAEasyPlayerCard extends HTMLElement {
   disconnectedCallback() {
     if (this._pvRo) { this._pvRo.disconnect(); this._pvRo = null; this._pvHost = null; }
     clearInterval(this._tick); this._tick = null;
+    if (this._lzWin) { window.removeEventListener('scroll', this._lzWin, { capture: true }); this._lzWin = null; }
+    if (this._lzOff) { this._lzOff(); this._lzOff = null; }
     clearInterval(this._lyrTick); this._lyrTick = null;
   }
 
   /* ---------------- setup ---------------- */
   _build() {
     this._built = true;
-    this._lib = {}; this._libSort = {}; this._libMore = {};
+    this._lib = {}; this._libSort = {}; this._libMore = {}; this._lz = {};
     this._queue = []; this._queueOpen = false;
     this._lyricsOn = lsGet('maep.lyrics', false); this._lyrCache = {}; this._lyrIdx = -2;
     /* Pause made here (per speaker), the play/pause button's answer until Home Assistant agrees, Stop made here. */
@@ -678,8 +736,12 @@ class MAEasyPlayerCard extends HTMLElement {
           <div class="mini"></div>
         </div>
       </div></div>
+      <div class="lnav" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-label="${T_('Jump through the list')}" hidden></div><div class="lnbub" aria-hidden="true"></div>
       <div class="toast" role="status"></div>`;
     this._$ = (s) => root.querySelector(s);
+    this._$('.lnav').addEventListener('pointerdown', (e) => this._lnDown(e));
+    this._$('.lnav').addEventListener('keydown', (e) => this._lnKey(e));
+    this._$('.view').addEventListener('scroll', () => this._lzScroll(), { passive: true });
     if (this._config.this_device) maepTD().on(() => this._onTd());
     root.addEventListener('click', (e) => this._onClick(e));
     root.addEventListener('input', (e) => this._onInput(e));
@@ -697,14 +759,27 @@ class MAEasyPlayerCard extends HTMLElement {
     root.addEventListener('pointerdown', (e) => this._volDragStart(e));
     root.addEventListener('pointerdown', (e) => this._seekDragStart(e));
     root.addEventListener('pointerdown', (e) => this._swipeStart(e));
+    root.addEventListener('pointerdown', (e) => this._qDragStart(e));
+    root.addEventListener('pointerdown', (e) => this._qSwipeStart(e));
+    root.addEventListener('keydown', (e) => {
+      /* The grip in Up next also works from a keyboard. */
+      const g = (e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.closest && e.target.closest('.qgrip');
+      if (!g) return;
+      e.preventDefault();
+      const id = g.dataset.id, i = this._queue.findIndex((x) => x.queue_item_id === id);
+      this._qMove(id, e.key === 'ArrowUp' ? i - 1 : i + 1);
+      const n = [...this.shadowRoot.querySelectorAll('.qgrip')].find((x) => x.dataset.id === id); if (n) n.focus();
+    });
     root.addEventListener('pointerdown', () => { this._lastTouch = Date.now(); }, true);
     root.addEventListener('keydown', () => { this._lastTouch = Date.now(); }, true);
     root.addEventListener('pointerup', () => clearTimeout(this._pressT));
     root.addEventListener('pointerleave', () => clearTimeout(this._pressT));
-    if (window.ResizeObserver) { this._ro = new ResizeObserver(() => this._alignEnds()); this._ro.observe(this); }
+    if (window.ResizeObserver) { this._ro = new ResizeObserver(() => { this._alignEnds(); this._lzSync(); }); this._ro.observe(this); }
+    root.addEventListener('load', (e) => { const u = e.target && e.target.currentSrc; if (u && coverId(u)) coverMark(u, false); }, true);
     root.addEventListener('error', (e) => {
       const im = e.target; if (!im || im.tagName !== 'IMG') return;
       im.classList.add('broken');
+      if (!(im.dataset && im.dataset.pod) && this._coverVia(im)) return;
       /* A podcast picture that won't load (YouTube's show thumbnails often don't): use Apple's cover for the show. */
       const n = im.dataset && im.dataset.pod;
       if (n && !im.dataset.tried) {
@@ -717,10 +792,72 @@ class MAEasyPlayerCard extends HTMLElement {
     }, true);
   }
 
+  /* Music Assistant's own picture address (http://<server>:8095/imageproxy/…, used for playlist collages and local
+     files) is blocked on a dashboard opened over https. Music Assistant Queue Actions can hand over the same picture
+     through Home Assistant. It comes in full size, so a small copy is kept. True when a copy is on its way. */
+  _coverVia(im) {
+    const src = im.dataset.cover || im.currentSrc || im.src || '', el = im.closest('[data-uri]'), uri = im.dataset.uri || (el && el.dataset.uri);
+    if (!uri || im.dataset.via || !coverId(src)) return false;
+    im.dataset.via = '1';
+    const go = () => this._cover(uri, src).then((u) => {
+      if (!u && im.dataset.cover && !(location.protocol === 'https:' && /^http:/i.test(src))) u = src; /* worth a try after all */
+      if (u && im.isConnected) { im.classList.remove('broken'); im.src = u; }
+    });
+    if (!im.dataset.cover) { coverMark(src, true); go(); return true; }
+    /* Never asked for from the server itself: fetched when its place comes near the visible part. */
+    if (!this._coverIo) {
+      this._coverIo = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { this._coverIo.unobserve(e.target); if (e.target._cover) e.target._cover(); } }), { rootMargin: '500px' });
+    }
+    im.parentNode._cover = go; this._coverIo.observe(im.parentNode);
+    return true;
+  }
+  _cover(uri, src) {
+    const id = coverId(src), key = uri + ' ' + id;
+    if (MAEP_COVER.has(key)) return MAEP_COVER.get(key);
+    const p = coverSaved(uri, id).then((c) => {
+      if (!c) return this._coverLoad(uri, id);
+      /* A picture can change under the same address: after a week the copy still shows, and a new one is fetched for next time. */
+      if (c.old) this._coverLoad(uri, id);
+      return c.url;
+    });
+    MAEP_COVER.set(key, p);
+    p.then((u) => { if (u) p.url = u; else setTimeout(() => MAEP_COVER.delete(key), 300000); }); /* no luck: try again in five minutes at the earliest */
+    if (MAEP_COVER.size > 500) MAEP_COVER.delete(MAEP_COVER.keys().next().value);
+    return p;
+  }
+  /* Three at a time; the picture comes in full size, so it's made smaller first. */
+  async _coverLoad(uri, id) {
+    if (!this._mqEntry) await this._ready; /* a page can be drawn before the integrations are known */
+    if (!this._mqEntry) return '';
+    if (maepCoverBusy >= 3) await new Promise((go) => maepCoverWait.push(go)); else maepCoverBusy++;
+    try {
+      const r = await this._hass.callWS({ type: 'mass_queue/get_image', config_entry_id: this._mqEntry, media_uri: uri, force_download: true });
+      if (!r || !r.status || !r.image) return '';
+      const im = new Image(); im.src = r.image; await im.decode();
+      const k = Math.min(1, 480 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+      const url = c.toDataURL('image/webp', 0.85);
+      coverSave(uri, id, url);
+      return url;
+    } catch (e) { return ''; } /* an older Queue Actions, or no picture: the colored tile stays */
+    finally { const go = maepCoverWait.shift(); if (go) go(); else maepCoverBusy--; }
+  }
+  /* The picture's src: the local copy once there is one, or nothing yet when the browser can't load the address
+     itself (the error handler above then fetches it), so the page never waits for a blocked server. */
+  _src(url, uri) {
+    const id = coverId(url), c = id && MAEP_COVER.get(uri + ' ' + id);
+    if (c && c.url) return `src="${esc(c.url)}"`;
+    return id && uri && this._mqEntry !== null && coverBlocked(url) ? `src="data:," data-cover="${esc(url)}"` : `src="${esc(url)}"`;
+  }
+  _imgUrl(el) { const im = el.querySelector('img'); return im && (im.src === 'data:,' ? im.dataset.cover : im.src); }
+
   async _init() {
     try {
       const ma = await this._hass.callWS({ type: 'config_entries/get', domain: 'music_assistant' });
       this._maEntry = this._config.config_entry_id || (ma.find((e) => e.state === 'loaded') || ma[0] || {}).entry_id;
+      const me = ma.find((e) => e.entry_id === this._maEntry);
+      this._maDown = !!me && me.state !== 'loaded' && !me.disabled_by;
     } catch (e) { /* ignore */ }
     try {
       const mq = await this._hass.callWS({ type: 'config_entries/get', domain: 'mass_queue' });
@@ -743,6 +880,52 @@ class MAEasyPlayerCard extends HTMLElement {
       this._player = first ? first.entity_id : null;
     }
     this._renderAll();
+  }
+
+  /* ---------------- Music Assistant unreachable ---------------- */
+  /* All of Music Assistant's speakers unavailable at once: most likely the server is down or restarting. */
+  _maAllGone() {
+    const H = this._hass, ids = Object.keys(H.entities || {}).filter((e) => H.entities[e].platform === 'music_assistant' && e.startsWith('media_player.'));
+    return ids.length > 0 && ids.every((e) => !H.states[e] || H.states[e].state === 'unavailable');
+  }
+  /* Runs every second, but only asks Home Assistant when something looks wrong (after 5 s, so a quick reload
+     doesn't flash the notice) and every 10 s while Music Assistant is down. */
+  _maWatch() {
+    if (!this._hass || !this._built || this._maBusy) return;
+    const now = Date.now();
+    if (!this._maDown) {
+      if (!this._maAllGone()) { this._goneAt = 0; return; }
+      if (!this._goneAt) this._goneAt = now;
+      if (now - this._goneAt < 5000) return;
+    }
+    if (now - (this._maAskAt || 0) >= 10000) this._maCheck();
+  }
+  async _maCheck() {
+    if (this._maBusy) return;
+    this._maBusy = true; this._maAskAt = Date.now();
+    let down = this._maDown;
+    try {
+      const l = await this._hass.callWS({ type: 'config_entries/get', domain: 'music_assistant' });
+      const me = l.find((e) => e.entry_id === this._maEntry) || l.find((e) => e.state === 'loaded') || l[0];
+      down = !!me && me.state !== 'loaded' && !me.disabled_by;
+    } catch (e) { down = this._maAllGone(); }
+    if (down !== !!this._maDown) {
+      this._maDown = down; this._goneAt = 0;
+      if (down) this._setFs(false);
+      else {
+        /* It's back: players, library and queue may have changed meanwhile. */
+        await this._refreshReg(); await this._loadPlayers();
+        this._lib = {}; this._lz = {}; this._lzFail = false; this._fz = null;
+        if (this._disc) this._disc = null;
+        if (!this._player || !this._st(this._player)) { const f = this._speakers()[0]; this._player = f ? f.entity_id : this._player; }
+      }
+      this._sig = null; this._spSig = null; this._renderAll();
+      if (!down) this._loadQueue();
+    }
+    this._maBusy = false;
+  }
+  _htmlDown() {
+    return `<section class="np down"><div class="empty">${I.offline}<h3>${T_('Music Assistant can’t be reached')}</h3><p>${T_('The card keeps checking and comes back by itself as soon as Music Assistant is running again.')}</p><button class="pill green" data-a="macheck">${T_('Check now')}</button></div></section>`;
   }
 
   async _refreshReg() {
@@ -1158,6 +1341,111 @@ class MAEasyPlayerCard extends HTMLElement {
     };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   }
+  /* Up next: drag a song by its grip to another place. The other songs make room, the list scrolls along at its
+     edges, and Music Assistant gets one move on release. */
+  _qDragStart(e) {
+    const g = e.target.closest && e.target.closest('.qgrip');
+    if (!g || this._qBusy || (e.button != null && e.button !== 0)) return;
+    const row = g.closest('.qrow'), list = row.parentNode, rows = [...list.querySelectorAll('.qrow')], from = rows.indexOf(row), id = g.dataset.id;
+    if (rows.length < 2) return;
+    const step = rows[1].offsetTop - rows[0].offsetTop, top0 = list.scrollTop, y0 = e.clientY;
+    const z = row.getBoundingClientRect().width / (row.offsetWidth || 1) || 1; /* page zoom */
+    let moved = false, y = y0, to = from, raf = 0;
+    const place = () => {
+      const dy = Math.max(-from * step, Math.min((rows.length - 1 - from) * step, (y - y0) / z + list.scrollTop - top0));
+      to = from + Math.round(dy / step);
+      row.style.transform = `translateY(${dy}px)`;
+      rows.forEach((r, i) => { if (r !== row) r.style.transform = i > from && i <= to ? `translateY(${-step}px)` : i < from && i >= to ? `translateY(${step}px)` : ''; });
+    };
+    const edge = () => {
+      const b = list.getBoundingClientRect(), pull = y < b.top + 44 ? y - b.top - 44 : y > b.bottom - 44 ? y - b.bottom + 44 : 0;
+      if (pull) { list.scrollTop += Math.max(-14, Math.min(14, pull / 4)); place(); }
+      raf = requestAnimationFrame(edge);
+    };
+    const move = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      y = ev.clientY;
+      if (!moved) {
+        if (Math.abs(y - y0) < 4) return;
+        moved = true; this._qBusy = true; list.classList.add('sorting'); row.classList.add('held'); raf = requestAnimationFrame(edge);
+      }
+      place();
+    };
+    const end = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+      cancelAnimationFrame(raf);
+      if (!moved) return;
+      this._qBusy = false; this._swipeEnd = Date.now();
+      if (ev.type === 'pointerup' && to !== from) this._qMove(id, to); else this._renderTray();
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  }
+  /* Up next: swipe a song to the left. It uncovers a Remove button to tap, so a stray swipe doesn't cost a song;
+     swipe_remove: instant removes it right away instead. */
+  _qAsk() { return this._config.swipe_remove !== 'instant'; }
+  _qSwipeStart(e) {
+    const it = e.target.closest && e.target.closest('.qitem');
+    if (!it || this._qBusy || e.target.closest('.qgrip') || (e.button != null && e.button !== 0)) return;
+    const row = it.parentNode, x0 = e.clientX, y0 = e.clientY, w = it.getBoundingClientRect().width || 1, z = w / (it.offsetWidth || w);
+    const ask = this._qAsk(), wide = QBIN_W * z, open = row.classList.contains('open');
+    let on = false, dx = 0;
+    const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
+    const move = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      dx = ev.clientX - x0; const dy = ev.clientY - y0;
+      if (!on) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (dx > 0 !== open || Math.abs(dx) < Math.abs(dy) * 1.2) { stop(); return; }
+        on = true; this._qBusy = true; if (!open) row.classList.add('swiping');
+        /* Only one song shows its button at a time. */
+        row.parentNode.querySelectorAll('.qrow.open').forEach((o) => { if (o !== row) { o.classList.remove('open'); } });
+      }
+      if (open) return; /* swiping back to the right puts it back on release */
+      let x = Math.min(0, dx);
+      if (ask && x < -wide) x = -wide + (x + wide) * 0.25; /* a little give past the button */
+      it.style.transform = `translateX(${x / z}px)`;
+      row.classList.toggle('go', ask ? x < -wide * 0.5 : dx < -w * 0.35);
+    };
+    const end = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      stop();
+      if (!on) return;
+      this._swipeEnd = Date.now();
+      const go = ev.type === 'pointerup' && (open ? dx < wide * 0.3 : ask ? dx < -wide * 0.5 : dx < -w * 0.35);
+      it.style.transition = 'transform .2s ease'; it.style.transform = go && !ask ? 'translateX(-105%)' : '';
+      /* The song's name stays in view beside the button, so it's clear what goes. */
+      if (ask) row.classList.toggle('open', go);
+      if (ask) this._qOpen = go ? it.dataset.id : null;
+      setTimeout(() => { this._qBusy = false; if (go && !ask) this._qRemove(it.dataset.id); else this._renderTray(); }, 210);
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  }
+  _qRemove(id) {
+    this._qOpen = null;
+    const col = this._collecting(), P = this._player;
+    if (col && this._queue[0].queue_item_id === id) {
+      const l = this._queue.slice(1); this._queue = l; this._renderTray();
+      this._do(this._colDo(P, (qid) => this._colSet(P, qid, l.map((x) => x.media_content_id))));
+      return;
+    }
+    this._queue = this._queue.filter((x) => x.queue_item_id !== id); this._renderTray();
+    this._do(this._svc('mass_queue', 'remove_queue_item', { entity: this._queueEnt || this._player, queue_item_id: id }).catch((err) => { this._loadQueue(); throw err; }));
+  }
+  /* Move a song in Up next to another place (0 = plays next). Music Assistant won't put anything before the song it
+     has already lined up, so the list is read again afterwards and shows where the song really went. */
+  _qMove(id, to) {
+    const from = this._queue.findIndex((x) => x.queue_item_id === id);
+    if (from < 0 || to < 0 || to >= this._queue.length || to === from) { this._renderTray(); return; }
+    const q = this._queue.slice(); q.splice(to, 0, q.splice(from, 1)[0]);
+    const col = this._collecting(), P = this._player;
+    this._queue = q; this._renderTray();
+    if (col && (to === 0 || from === 0)) { this._do(this._colDo(P, (qid) => this._colSet(P, qid, q.map((x) => x.media_content_id)))); return; }
+    const s = this._st(this._queueEnt || this._player), qid = col ? this._colQid(P) : (s && s.attributes.active_queue) || this._qQid;
+    this._do(this._ma('player_queues/move_item', { queue_id: qid, queue_item_id: id, pos_shift: to === 0 ? 0 : to - from }).finally(() => {
+      clearTimeout(this._qMoveT); this._qMoveT = setTimeout(() => this._loadQueue(true), 900);
+    }));
+  }
   /* Some players (e.g. Music Assistant sync groups) never report is_volume_muted, so remember what we set for those. */
   _muted(p = this._player) {
     /* mute_states: { player: input_boolean } shows mute from a helper (e.g. a soundbar muted by IR). */
@@ -1257,6 +1545,8 @@ class MAEasyPlayerCard extends HTMLElement {
    * 701–1100 px wide and tall enough for it. Short, wide screens (e.g. a 960 × 600 tablet) keep the cover
    * beside the controls. Decided once per card size, so the layout change can't flip it back and forth. */
   _midFit() {
+    /* A TV / wall view (display_only) always keeps the cover beside the song: no buttons to make room for. */
+    if (this._config && this._config.display_only) { this.classList.remove('mid'); return; }
     const r = this.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
     /* The card's own height changes with the layout, so measuring it again after the switch can flip the
        layout back, again and again (flicker at some browser zoom levels). Decide once per card width and
@@ -1274,6 +1564,28 @@ class MAEasyPlayerCard extends HTMLElement {
     /* While the window is being resized, wait until it settles instead of switching on every step. */
     clearTimeout(this._midT);
     if (first) apply(); else this._midT = setTimeout(apply, 250);
+  }
+  /* A title that doesn't fit on two lines becomes one line that slowly scrolls: still for 2 seconds, then it glides
+     by and starts over. Titles that fit never move. */
+  _titleFit() {
+    const el = this.shadowRoot.querySelector('.titles .title'); if (!el || this._view !== 'now') return;
+    const w = el.clientWidth, key = el.dataset.full || el.textContent; if (!w) return;
+    const fs = getComputedStyle(el).fontSize, sig = [w, fs, key].join('|');
+    if (el._fit === sig) return;
+    if (el.dataset.full) { el.textContent = el.dataset.full; delete el.dataset.full; el.classList.remove('mq'); }
+    el._fit = sig;
+    if (document.fonts && document.fonts.status === 'loading' && !el._fw) { el._fw = true; document.fonts.ready.then(() => { el._fit = ''; this._titleFit(); }); }
+    const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(fs) * 1.05;
+    el.classList.add('free'); const lines = Math.round(el.scrollHeight / lh); el.classList.remove('free');
+    if (lines <= 2 || !el.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    el.dataset.full = key; el.classList.add('mq'); el.setAttribute('aria-label', key);
+    el.innerHTML = `<span class="mqrun" aria-hidden="true"><span>${esc(key)}</span><span>${esc(key)}</span></span>`;
+    const run = el.firstElementChild, dist = run.children[1].offsetLeft - run.children[0].offsetLeft; if (dist <= 0) return;
+    const ms = 2000 + (dist / 40) * 1000;
+    const an = run.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(0)', offset: 2000 / ms }, { transform: `translateX(${-dist}px)` }], { duration: ms, iterations: Infinity });
+    /* The page is redrawn when the volume or anything else changes: carry on from the same place. */
+    if (!this._mqAt || this._mqAt.key !== key) this._mqAt = { key, at: performance.now() };
+    an.currentTime = performance.now() - this._mqAt.at;
   }
   /* On a short screen the open speaker list can push the song title up under the Lyrics / Up next buttons:
    * shorten the list (it scrolls) until the title clears them. */
@@ -1314,7 +1626,7 @@ class MAEasyPlayerCard extends HTMLElement {
   }
   /* End the progress and volume bars just left of the "Stop all music" button. */
   _alignEnds() {
-    this._midFit();
+    this._midFit(); this._titleFit();
     const sa = this.shadowRoot.querySelector('[data-a="stopall"]'), inf = this.shadowRoot.querySelector('.info');
     if (!sa || !inf) return;
     const ir = inf.getBoundingClientRect(), d = Math.round(ir.right - sa.getBoundingClientRect().left + 12);
@@ -1326,15 +1638,22 @@ class MAEasyPlayerCard extends HTMLElement {
 
   _renderView() {
     const v = this._view, el = this._$('.view');
+    if (this._maDown) { el.classList.remove('scroll'); this._$('.main').classList.remove('isnow'); el.innerHTML = this._htmlDown(); this._lzMount(v); return; }
     el.classList.toggle('scroll', v !== 'now'); this._$('.main').classList.toggle('isnow', v === 'now');
-    if (v === 'now') { el.innerHTML = this._htmlNow(); requestAnimationFrame(() => { this._gvFit(); this._artFit(); }); }
+    /* Phones: the menu stays in view on every page but Now Playing. */
+    this._$('.wrap').classList.toggle('pin', v !== 'now'); this.style.setProperty('--maep-hdr', Math.round(this._hdrBottom()) + 'px');
+    if (v === 'now') { el.innerHTML = this._htmlNow(); this._applyWash(); this._titleFit(); requestAnimationFrame(() => { this._titleFit(); this._gvFit(); this._artFit(); }); }
     else if (v === 'speakers') el.innerHTML = this._htmlSpeakers();
     else if (v === 'discover') { el.innerHTML = this._htmlDiscover(); this._loadDiscover(); }
     else if (v === 'podcasts') el.innerHTML = this._htmlPodcasts();
     else if (v === 'artist') el.innerHTML = this._htmlArtist();
     else if (v === 'album') el.innerHTML = this._htmlAlbum();
     else if (v === 'search') { el.innerHTML = this._htmlSearch(); const inp = el.querySelector('input'); if (inp && this._focusSearch) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
-    else { el.innerHTML = this._htmlLibrary(v); if (!this._lib[v]) this._loadLib(v); }
+    else {
+      el.innerHTML = this._htmlLibrary(v);
+      if (!this._lib[v] || (this._navOn(v) && !this._lz[v] && this._libMore[v] && !this._lzFail)) this._loadLib(v);
+    }
+    this._lzMount(v);
     if (v === 'now') { this._applyWash(); this._renderTray(); this._tickProgress(); this._lyrIdx = -2; requestAnimationFrame(() => { this._alignEnds(); this._tickLyrics(true); }); }
   }
 
@@ -1430,7 +1749,7 @@ class MAEasyPlayerCard extends HTMLElement {
   _renderMini() {
     const el = this._$('.mini');
     const s = this._st(this._player);
-    const m = s && this._view !== 'now' ? this._nowMeta(s) : null;
+    const m = s && this._view !== 'now' && !this._maDown ? this._nowMeta(s) : null;
     if (!m || m.grace) { el.innerHTML = ''; el.style.display = 'none'; return; }
     el.style.display = '';
     const pl = this._isPlaying(s);
@@ -1592,10 +1911,12 @@ class MAEasyPlayerCard extends HTMLElement {
     const vol = Math.round((gRows.length ? this._groupLevel(gRows) : this._volLevel(this._volEnt(this._player), s)) * 100);
     const pic = active ? m.pic : null;
     const uri = active ? m.uri || a.media_content_id : '';
-    if (uri && (this._favShow() || kind === 'episode' || live)) this._itemPeek(uri);
+    if (uri && (this._favShow() || this._plShow() || kind === 'episode' || live)) this._itemPeek(uri);
     const it = (uri && this._item[uri]) || {};
     const heart = active && uri && !kind && this._favShow() && typeof it.fav === 'boolean'
       ? `<button class="favbtn ${it.fav ? 'on' : ''}" data-a="fav" aria-pressed="${it.fav}" aria-label="${it.fav ? T_('Remove from favorites') : T_('Add to favorites')}" title="${it.fav ? T_('Favorite') : T_('Add to favorites')}">${it.fav ? I.heartOn : I.heart}</button>` : '';
+    const plus = active && uri && !kind && !live && this._plShow() && it.type === 'track'
+      ? `<button class="favbtn plbtn" data-a="pladd" aria-label="${T_('Add to a playlist')}" title="${T_('Add to a playlist')}">${I.listadd}</button>` : '';
     /* Radio: the station's logo as a small badge on the song's cover (not when the cover already is the logo). */
     const shown = String(a.entity_picture || '') + ' ' + String(pic || '');
     const stImg = live && pic && it.img && m.artist && !(location.protocol === 'https:' && /^http:/i.test(it.img))
@@ -1613,8 +1934,9 @@ class MAEasyPlayerCard extends HTMLElement {
       <div class="info">
         <div class="titles">
           ${this._config.show_playing_on === false ? '' : `<span class="kicker">${esc(kicker)}</span>`}
-          <div class="ttl"><h2 class="title">${esc(active ? m.title : T_('Pick some music'))}</h2>${heart}</div>
+          <div class="ttl"><h2 class="title">${esc(active ? m.title : T_('Pick some music'))}</h2>${heart || plus ? `<span class="ttlbtns">${heart}${plus}</span>` : ''}</div>
           <span class="artist">${esc(active ? [m.artist, m.album].filter((x, i, l) => x && l.findIndex((y) => String(y || '').toLowerCase() === String(x).toLowerCase()) === i).join(' · ') : T_('Start a playlist, artist, album or station from the menu.'))}</span>
+          ${active ? '' : '<div class="nowcol"></div>'}
         </div>
         ${rec && rec.length ? this._htmlRecent(rec) : ''}
         ${live ? `<div class="prog-wrap live" aria-label="Live"><div class="liveline"><span class="livetag"><i></i>LIVE</span></div></div>` : active ? `<div class="prog-wrap"><div class="prog" data-a="seek"><div class="progfill"></div></div><div class="times"><span class="t-pos">0:00</span><span class="t-dur">${fmt(m.dur)}</span></div></div>` : ''}
@@ -1682,29 +2004,34 @@ class MAEasyPlayerCard extends HTMLElement {
   _htmlRecent(list) {
     const lbl = { album: 'Album', playlist: 'Playlist', artist: 'Artist', radio: 'Radio', podcast: 'Podcast', podcast_episode: 'Episode', audiobook: 'Audiobook' };
     return `<div class="recent"><span class="kicker">${T_('Recently heard')}</span><div class="recgrid">${list.map((x) => `<button class="rec" data-a="recplay" data-uri="${esc(x.uri)}" data-t="${esc(x.t)}" data-n="${esc(x.name)}">
-      <span class="recimg${x.t === 'artist' ? ' round' : ''}" style="background:${gradFor(x.name)}">${x.img ? `<img loading="lazy" src="${esc(x.img)}" alt="" onerror="this.remove()">` : x.t === 'radio' ? I.radio : x.t === 'podcast' || x.t === 'podcast_episode' ? I.podcast : x.t === 'audiobook' ? I.book : I.note}</span>
+      <span class="recimg${x.t === 'artist' ? ' round' : ''}" style="background:${gradFor(x.name)}">${x.img ? `<img loading="lazy" ${this._src(x.img, x.uri)} alt="">` : x.t === 'radio' ? I.radio : x.t === 'podcast' || x.t === 'podcast_episode' ? I.podcast : x.t === 'audiobook' ? I.book : I.note}</span>
       <span class="rectxt"><b>${esc(x.name)}</b><small>${T_(lbl[x.t] || 'Album')}</small></span></button>`).join('')}</div></div>`;
   }
 
   _renderTray() {
-    const t = this.shadowRoot.querySelector('.tray'); if (!t) return;
+    const t = this.shadowRoot.querySelector('.tray'); if (!t || this._qBusy) return; /* a song is under the finger: redrawn on release */
+    const ol = t.querySelector('.qlist'), otop = ol ? ol.scrollTop : 0;
     t.classList.toggle('open', this._queueOpen);
     const q = this._queue;
     t.innerHTML = `<div class="trayhead"><h3>${T_('Up next')} · ${q.length ? T_('{0} songs', q.length) : T_('empty')}</h3>
         <div class="row">${this._config.save_playlist && q.length ? `<button class="pill green sm savebtn" data-a="saveq" aria-label="${T_('Save as a playlist')}">${I.save}<span>${T_('Save')}</span></button>` : ''}<button class="pill red sm" data-a="clearq">${T_('Clear')}</button><button class="circ" data-a="queue" aria-label="${T_('Close queue')}">${I.chevRight}</button></div></div>
+      ${this._collecting() && !this._config.display_only ? `<button class="pill green colplay" data-a="playpause">${I.play}<span>${T_('Play')}</span></button>` : ''}
       ${this._qsShow() ? `<div class="qsets">${[['crossfade', T_('Smart fades'), 'fades'], ['autoplay', T_('Autoplay'), 'auto']].map(([k, l, i]) => `<span class="qset"><button type="button" class="eqtgl sm ${this._qState[k] ? 'on' : ''}" data-a="qset" data-k="${k}" role="switch" aria-checked="${!!this._qState[k]}"><span>${l}</span><i></i></button><button type="button" class="infob" data-a="info" data-i="${i}" aria-label="${T_('About {0}', l)}">${I.info}</button></span>`).join('')}</div>` : ''}
       <div class="qlist">${!this._mqEntry ? '<p class="muted">' + T_('Install “Music Assistant Queue Actions” (mass_queue) to see the queue.') + '</p>' :
-        q.length ? q.map((it, i) => `<div class="qitem">
+        q.length ? q.map((it) => `<div class="qrow ${this._qOpen === it.queue_item_id ? 'open' : ''}">${this._qAsk() ? `<button class="qbin ask" data-a="qdel" data-id="${esc(it.queue_item_id)}" ${this._qOpen === it.queue_item_id ? '' : 'tabindex="-1" aria-hidden="true"'}>${I.bin}<span>${T_('Remove')}</span></button>` : `<span class="qbin" aria-hidden="true">${I.bin}<span>${T_('Remove')}</span></span>`}<div class="qitem" data-id="${esc(it.queue_item_id)}">
           <button class="qmain" data-a="qplay" data-id="${esc(it.queue_item_id)}">
-            <span class="qart" style="background:${gradFor(it.media_title)}">${it.media_image ? `<img src="${esc(it.media_image)}" alt="">` : ''}</span>
+            <span class="qart" style="background:${gradFor(it.media_title)}">${it.media_image ? `<img src="${esc(it.media_image)}" alt="" draggable="false">` : ''}</span>
             <span class="qtxt"><b>${esc(it.media_title)}</b><small>${esc(it.media_artist || '')}</small></span>
           </button>
-          <span class="qmove">${i > 0 ? `<button class="circ ghost sm" data-a="qup" data-id="${esc(it.queue_item_id)}" aria-label="${T_('Move up')}">${I.up}</button>` : '<i></i>'}${i < q.length - 1 ? `<button class="circ ghost sm" data-a="qdown" data-id="${esc(it.queue_item_id)}" aria-label="${T_('Move down')}">${I.down}</button>` : '<i></i>'}</span>
-          <button class="circ ghost" data-a="qdel" data-id="${esc(it.queue_item_id)}" aria-label="${T_('Remove from queue')}">${I.x}</button></div>`).join('')
+          <button class="circ ghost" data-a="qdel" data-id="${esc(it.queue_item_id)}" aria-label="${T_('Remove from queue')}">${I.x}</button>
+          ${q.length > 1 ? `<button class="qgrip" data-id="${esc(it.queue_item_id)}" aria-label="${esc(T_('Move {0}: drag, or use the arrow keys', it.media_title))}" title="${T_('Drag to move')}">${I.grip}</button>` : ''}</div></div>`).join('')
           : this._queueErr ? `<p class="muted">${esc(T_('Couldn’t load the queue: {0}', this._queueErr))}</p>`
           : '<p class="muted">' + T_('Queue is empty. Pick a playlist, artist or station to start something new.') + '</p>'}</div>`;
+    if (otop) t.querySelector('.qlist').scrollTop = otop;
     const qb = this.shadowRoot.querySelector('[data-a="queue"].qbtn span');
     if (qb) qb.textContent = T_('Up next') + (q.length ? ' · ' + q.length : '');
+    const cb = this.shadowRoot.querySelector('.nowcol');
+    if (cb) cb.innerHTML = this._collecting() ? `<span>${q.length === 1 ? T_('1 song collected') : T_('{0} songs collected', q.length)}</span>${this._config.display_only ? '' : `<button class="pill green sm" data-a="playpause">${I.play}<span>${T_('Play')}</span></button>`}` : '';
   }
 
   _htmlLibrary(v) {
@@ -1714,31 +2041,26 @@ class MAEasyPlayerCard extends HTMLElement {
     const head = `<div class="libhead"><span class="sec">${fav ? T_('Favorite ' + LIB_TITLE[v].toLowerCase()) : T_(LIB_TITLE[v])} · ${T_(this._libOpens(v) ? 'tap to open, ▶ plays right away' : 'tap to play')}</span>
       <div class="row">${this._config.favorites !== false ? `<button class="pill sm ${fav ? 'sel' : ''}" data-a="libfav" aria-pressed="${fav}">${fav ? I.heartOn : I.heart}<span>${T_('Favorites')}</span></button>` : ''}<button class="pill sm ${sort === 'sort_name' ? 'sel' : ''}" data-a="sort" data-s="sort_name">A–Z</button>
       <button class="pill sm ${sort === 'last_played_desc' ? 'sel' : ''}" data-a="sort" data-s="last_played_desc">${T_('Recently played')}</button>
-      <button class="pill sm ${sort === 'play_count_desc' ? 'sel' : ''}" data-a="sort" data-s="play_count_desc">${T_('Most played')}</button></div></div>`;
+      <button class="pill sm ${sort === 'play_count_desc' ? 'sel' : ''}" data-a="sort" data-s="play_count_desc">${T_('Most played')}</button>${this._rowsBtn()}</div></div>`;
     if (!items) return head + '<div class="loading">' + T_('Loading…') + '</div>';
     if (!items.length) return head + `<p class="muted">${fav ? T_('No favorites here yet. Tap the heart on Now Playing to add one.') : T_('Nothing here yet.')}</p>`;
-    const list = this._config.library_layout === 'list';
-    const cls = list ? 'tracks lib' : v === 'playlists' ? 'grid pl' : 'grid';
-    return head + `<div class="${cls}">${items.map((it, i) => list ? this._lrow(it, v) : this._tile(it, v, i)).join('')}</div>` +
+    const rows = this._rowsOn(), cls = rows ? 'grid asrows' : v === 'playlists' ? this._plGrid() : 'grid';
+    if (this._navOn(v) && this._lz[v]) return head + `<div class="lzbox"><div class="${cls} lzg"></div></div>`;
+    return head + `<div class="${cls}">${items.map((it, i) => this._tile(it, v, i)).join('')}</div>` +
       (this._libMore[v] ? '<div class="morewrap"><button class="pill" data-a="more">' + T_('Load more') + '</button></div>' : '');
   }
 
-  /* library_layout: list — one row per item with a small cover. Where a tap opens the item's page, a ▶ button
-     at the end plays it right away, like the play button on a tile. */
-  _lrow(it, v) {
-    const round = it.media_type === 'artist';
-    const sub = it.media_type === 'album' && it.artists && it.artists[0] ? it.artists[0].name : '';
-    return `<div class="trow"><button class="tmain" data-a="playitem" data-uri="${esc(it.uri)}" data-t="${esc(it.media_type)}" data-n="${esc(it.name)}">
-      <span class="qart ${round ? 'round' : ''}" style="background:${gradFor(it.name)}">${it.image && it.image !== 'null' ? `<img loading="lazy" src="${esc(it.image)}" alt="">` : it.media_type === 'radio' ? `<span class="ticon">${I.radio}</span>` : ''}</span>
-      <span class="qtxt"><b>${esc(it.name)}</b>${sub ? `<small class="tsub">${esc(sub)}</small>` : ''}</span>
-      ${this._libOpens(v) ? `<span class="circ lplay" data-a="tileplay" role="button" aria-label="${esc(T_('Play {0}', it.name))}">${I.play}</span>` : ''}</button></div>`;
-  }
-
+  /* Tiles or a list for Artists, Albums, Playlists, Radio and Audiobooks: one choice, remembered on this screen.
+     library_view sets what a screen starts with. */
+  _rowsOn() { return lsGet('maep.rows', (this._config.library_view || this._config.library_layout) === 'list'); }  /* library_layout: the fork's name for it up to v2.13.0-9 */
+  _rowsBtn() { const on = this._rowsOn(), l = T_(on ? 'Show as tiles' : 'Show as a list'); return `<button class="pill sm rowsbtn" data-a="rows" aria-label="${l}" title="${l}">${on ? I.tiles : I.rows}</button>`; }
+  /* playlist_tiles: wide (default) or square, like albums, which shows the whole cover. */
+  _plGrid() { return this._config.playlist_tiles === 'square' ? 'grid' : 'grid pl'; }
   _tile(it, v, i) {
     const round = it.media_type === 'artist';
     const sub = it.media_type === 'album' && it.artists && it.artists[0] ? it.artists[0].name : '';
     return `<button class="tile" data-a="playitem" data-uri="${esc(it.uri)}" data-t="${esc(it.media_type)}" data-n="${esc(it.name)}">
-      <span class="img ${round ? 'round' : ''}" style="background:${gradFor(it.name)}">${it.image && it.image !== 'null' ? `<img loading="lazy" src="${esc(it.image)}" alt="">` : it.media_type === 'radio' ? `<span class="ticon">${I.radio}</span>` : ''}<span class="tplay" data-a="tileplay" role="button" aria-label="${esc(T_('Play {0}', it.name))}">${I.play}</span></span>
+      <span class="img ${round ? 'round' : ''}" style="background:${gradFor(it.name)}">${it.image && it.image !== 'null' ? `<img loading="lazy" ${this._src(it.image, it.uri)} alt="">` : it.media_type === 'radio' ? `<span class="ticon">${I.radio}</span>` : ''}<span class="tplay" data-a="tileplay" role="button" aria-label="${esc(T_('Play {0}', it.name))}">${I.play}</span></span>
       <span class="tname">${esc(it.name)}</span>${sub ? `<span class="tsub">${esc(sub)}</span>` : ''}</button>`;
   }
 
@@ -1775,7 +2097,7 @@ class MAEasyPlayerCard extends HTMLElement {
     const sub = (it.artists && it.artists[0] && it.artists[0].name) || '';
     const img = this._imgOf(it);
     return `<button class="tile dt" data-a="playitem" data-uri="${esc(it.uri)}" data-t="${esc(it.media_type)}" data-n="${esc(it.name)}">
-      <span class="img ${round ? 'round' : ''}" style="background:${gradFor(it.name)}">${img ? `<img loading="lazy" src="${esc(img)}" alt="">` : it.media_type === 'radio' ? `<span class="ticon">${I.radio}</span>` : ''}<span class="tplay" data-a="tileplay" role="button" aria-label="${esc(T_('Play {0}', it.name))}">${I.play}</span></span>
+      <span class="img ${round ? 'round' : ''}" style="background:${gradFor(it.name)}">${img ? `<img loading="lazy" ${this._src(img, it.uri)} alt="">` : it.media_type === 'radio' ? `<span class="ticon">${I.radio}</span>` : ''}<span class="tplay" data-a="tileplay" role="button" aria-label="${esc(T_('Play {0}', it.name))}">${I.play}</span></span>
       <span class="tname">${esc(it.name)}</span>${sub && it.media_type !== 'artist' ? `<span class="tsub">${esc(sub)}</span>` : ''}</button>`;
   }
   _htmlDiscover() {
@@ -1837,7 +2159,7 @@ class MAEasyPlayerCard extends HTMLElement {
     if (this._view !== 'artist') this._artistFrom = this._view;
     if (this._search.q.trim() && this._view === 'search') this._remember(this._search.q);
     const A = this._artist = { uri, name, img, albums: null };
-    this._view = 'artist'; this._renderAll(); this._$('.view').scrollTop = 0;
+    this._view = 'artist'; this._renderAll(); this._pageTop();
     const m = /^([^:]+):\/\/artist\/(.+)$/.exec(uri || '');
     let list = [];
     if (m) {
@@ -1854,7 +2176,7 @@ class MAEasyPlayerCard extends HTMLElement {
     const albums = A.albums;
     return `<div class="libhead"><button class="pill sm" data-a="aback">${I.back}<span>${esc(back)}</span></button>
         <button class="pill green" data-a="aplay" data-uri="${esc(A.uri)}" data-n="${esc(A.name)}">${I.play}<span>${esc(T_('Play {0}', A.name))}</span></button></div>
-      <div class="ahead">${A.img ? `<img src="${esc(A.img)}" alt="">` : ''}<h3>${esc(A.name || '')}</h3></div>
+      <div class="ahead">${A.img ? `<img ${this._src(A.img, A.uri)} data-uri="${esc(A.uri)}" alt="">` : ''}<h3>${esc(A.name || '')}</h3></div>
       <span class="sec">${esc(albums && albums.length ? (this._albumTapOn() ? T_('Albums by {0}', A.name) : T_('{0} albums · tap to play', A.name)) : T_('Albums'))}</span>
       ${!albums ? '<div class="loading">' + T_('Loading…') + '</div>' : albums.length ? `<div class="grid">${albums.map((it) => this._dtile(it)).join('')}</div>` : '<p class="muted">' + T_('No albums found.') + '</p>'}`;
   }
@@ -1879,7 +2201,7 @@ class MAEasyPlayerCard extends HTMLElement {
     const m = /^([^:]+):\/\/(album|playlist)\/(.+)$/.exec(uri || '');
     const kind = m ? m[2] : 'album';
     const A = this._album = { uri, name, img, sub, kind, tracks: null };
-    this._view = 'album'; this._renderAll(); this._$('.view').scrollTop = 0;
+    this._view = 'album'; this._renderAll(); this._pageTop();
     let list = [];
     if (m) {
       try {
@@ -1901,7 +2223,7 @@ class MAEasyPlayerCard extends HTMLElement {
     const total = tr ? tr.reduce((n, t) => n + (+t.duration || 0), 0) : 0;
     return `<div class="libhead"><button class="pill sm" data-a="alback">${I.back}<span>${esc(this._backLabel(this._albumFrom))}</span></button>
         <button class="pill green" data-a="alplay" data-uri="${esc(A.uri)}" data-t="${pl ? 'playlist' : 'album'}" data-n="${esc(A.name)}">${I.play}<span>${esc(T_(pl ? 'Play playlist' : 'Play album'))}</span></button></div>
-      <div class="ahead alb">${A.img ? `<img src="${esc(A.img)}" alt="">` : ''}<div><h3>${esc(A.name || '')}</h3>${A.sub ? `<div class="muted">${esc(A.sub)}</div>` : ''}${tr && tr.length ? `<div class="muted sm">${esc(T_('{0} songs · {1}', tr.length, fmt(total)))}</div>` : ''}</div></div>
+      <div class="ahead alb">${A.img ? `<img ${this._src(A.img, A.uri)} data-uri="${esc(A.uri)}" alt="">` : ''}<div><h3>${esc(A.name || '')}</h3>${A.sub ? `<div class="muted">${esc(A.sub)}</div>` : ''}${tr && tr.length ? `<div class="muted sm">${esc(T_('{0} songs · {1}', tr.length, fmt(total)))}</div>` : ''}</div></div>
       ${!tr ? '<div class="loading">' + T_('Loading…') + '</div>' : !tr.length ? '<p class="muted">' + T_('No songs found.') + '</p>'
         : `<div class="tracks alist">${tr.map((t, i) => `<div class="trow">
           <button class="tmain" data-a="altrack" data-i="${i}" data-n="${esc(t.name)}">
@@ -1979,42 +2301,52 @@ class MAEasyPlayerCard extends HTMLElement {
             <span class="qtxt"><b>${esc(t.name)}</b><small>${esc((t.artists || []).map((x) => x.name).join(', '))}${t.album ? ' · ' + esc(t.album.name) : ''}</small></span></button>
           <button class="circ ghost" data-a="enqueue" data-q="next" data-uri="${esc(t.uri)}" data-n="${esc(t.name)}" aria-label="${T_('Play next')}" title="${T_('Play next')}">${I.playnext}</button>
           <button class="circ ghost" data-a="enqueue" data-uri="${esc(t.uri)}" data-n="${esc(t.name)}" aria-label="${T_('Add to queue')}" title="${T_('Add to queue')}">${I.plus}</button></div>`).join('')}</div>`;
-      return `<h3 class="sec">${title}</h3><div class="grid ${kind === 'playlist' ? 'pl' : ''}">${arr.map((it) => this._tile(it, kind)).join('')}</div>`;
+      return `<h3 class="sec">${title}</h3><div class="${kind === 'playlist' ? this._plGrid() : 'grid'}">${arr.map((it) => this._tile(it, kind)).join('')}</div>`;
     };
     const out = sec(T_('In your library · did you mean'), r.near, 'mixed') + sec(T_('Songs'), r.tracks, 'track') + sec(T_('Artists'), r.artists, 'artist') + sec(T_('Albums'), r.albums, 'album') + sec(T_('Playlists'), r.playlists, 'playlist') + sec(T_('Radio'), r.radio, 'radio') + sec(T_('Podcasts'), r.podcasts, 'podcast');
     return out || `<p class="muted">${esc(T_('Nothing matches “{0}”.', this._search.q.trim()))}</p>`;
   }
 
+  _livePic(s) { return this._artFor(artSrc(s.attributes), s.attributes.media_title, s.attributes.media_artist); }
   _htmlSpeakers() {
     const sp = this._speakers();
     const leader = this._player;
     const added = leader ? this._addedMembers(leader) : [];
     const presets = (this._config.presets || []).concat(lsGet('maep.presets', []));
     const summary = leader ? [this._name(leader)].concat(added.map((m) => this._name(m))) : [];
-    const leaderPlaying = leader && this._st(leader) && this._st(leader).state === 'playing';
+    const leaderPlaying = !!leader && this._isPlaying(this._st(leader));
     return `<section class="groupbox">
-        <div class="ghead"><div><span class="kicker">${T_('Playing on')}</span><div class="gsum">${summary.length ? (summary.length > 1 ? T_('{0} speakers', summary.length) + ' · ' : '') + esc(summary.join(', ')) : T_('No speaker selected')}</div></div>
+        <div class="ghead"><div><span class="kicker">${T_(leaderPlaying ? 'Playing on' : 'Selected')}</span><div class="gsum">${summary.length ? (summary.length > 1 ? T_('{0} speakers', summary.length) + ' · ' : '') + esc(summary.join(', ')) : T_('No speaker selected')}</div></div>
           <div class="row">${added.length ? `<button class="pill sm" data-a="savepreset">${T_('Save as one-tap group')}</button><button class="pill sm" data-a="ungroup">${T_('Ungroup all')}</button>` : ''}</div></div>
-        ${presets.length ? `<div class="row wrap"><span class="muted sm">${T_('One-tap groups:')}</span>${presets.map((p, i) => `<button class="pill cyan" data-a="preset" data-i="${i}">${esc(p.name)}</button>`).join('')}</div>` : '<div class="muted sm">' + T_('Tip: group some speakers, then “Save as one-tap group” to make a button for it. Long-press a saved group to delete it.') + '</div>'}
+        ${presets.length ? `<div class="row wrap"><span class="muted sm">${T_('One-tap groups:')}</span>${presets.map((p, i) => `<button class="pill cyan" data-a="preset" data-i="${i}">${esc(p.name)}</button>`).join('')}</div>${presets.length > (this._config.presets || []).length ? `<div class="muted sm">${T_('Long-press a saved group to delete it.')}</div>` : ''}` : '<div class="muted sm">' + T_('Tip: group some speakers, then “Save as one-tap group” to make a button for it. Long-press a saved group to delete it.') + '</div>'}
       </section>
       ${this._htmlThisDevice()}
-      <span class="sec">${esc(T_('Select a speaker to control it · Add to group it with {0}', leader ? this._name(leader) : T_('the current speaker')))}</span>
+      <span class="sec">${esc(T_('Tap a speaker to control it · Add to group it with {0}', leader ? this._name(leader) : T_('the current speaker')))}</span>
       <div class="spk">${sp.map((s) => {
         const e = s.entity_id, isLeader = e === leader, inGroup = added.includes(e), otherLeader = !isLeader && !inGroup ? this._leaderOf(e) : null;
         const solo = (this._config.no_group || []).includes(e) || (this._config.no_group || []).includes(leader);
         const can = leader && !isLeader && !solo && this._canGroup(leader, e);
         const pw = this._powerOf(e);
-        const st = s.state === 'playing' ? T_('Playing') + (s.attributes.media_title ? ' · ' + s.attributes.media_title : '') : s.state === 'paused' ? T_('Paused') : s.state === 'unavailable' ? T_('Asleep · wakes when you play') : pw === false ? T_('Off') : T_('Idle');
-        const status = isLeader ? T_('Controlling') + ' · ' + st : inGroup ? T_('In this group') : otherLeader ? T_('Grouped with {0}', this._name(otherLeader)) : st;
+        const playing = this._isPlaying(s), title = s.attributes.media_title;
+        const st = playing ? title || T_('Playing') : s.state === 'paused' || this._isPausedHere(e) ? T_('Paused') + (title ? ' · ' + title : '') : s.state === 'unavailable' ? T_('Asleep · wakes when you play') : pw === false ? T_('Off') : T_('Idle');
+        const status = isLeader ? st : inGroup ? T_('In this group') : otherLeader ? T_('Grouped with {0}', this._name(otherLeader)) : st;
         let btn;
-        if (isLeader) btn = `<span class="tag">${T_('Main')}</span>`;
+        if (isLeader) btn = `<span class="tag sel">${T_('Selected')}</span>`;
         else if (inGroup) btn = `<button class="pill sm red" data-a="unjoin" data-e="${e}">${T_('Remove')}</button>`;
         else if (can) btn = `<button class="pill sm green" data-a="join" data-e="${e}">${T_('Add')}</button>`;
         else btn = solo ? '' : `<span class="tag dash">${T_('Can’t group')}</span>`;
         const move = leaderPlaying && !isLeader && !inGroup && s.state !== 'playing' ? `<button class="pill sm cyan" data-a="move" data-e="${e}">${T_('Move music here')}</button>` : '';
+        /* Music here: its cover, play/pause and volume, without selecting the speaker first. Grouped speakers share
+           the group's playback, so they only get their own volume. */
+        const live = s.state === 'playing' || s.state === 'paused' || this._isPausedHere(e);
+        const pic = live && this._livePic(s), ve = this._volEnt(e), v = Math.round(this._volLevel(ve) * 100), nm = this._name(e);
+        const ctl = live ? `<div class="sctl volrow">${inGroup || otherLeader ? '' : `<button class="splay" data-a="spplay" data-e="${e}" aria-label="${esc(T_(playing ? 'Pause {0}' : 'Play {0}', nm))}">${playing ? I.pause : I.play}</button>`}
+            <button class="circ" data-a="vol" data-d="-1" data-ve="${esc(ve)}" aria-label="${esc(T_('{0} volume down', nm))}">−</button>
+            <div class="volcol"><div class="vol" data-a="volset" data-ve="${esc(ve)}" aria-label="${esc(T_('{0} volume', nm))}"><div class="volfill" style="width:${v}%"></div></div></div>
+            <button class="circ" data-a="vol" data-d="1" data-ve="${esc(ve)}" aria-label="${esc(T_('{0} volume up', nm))}">+</button></div>` : '';
         return `<div class="scard ${isLeader || inGroup ? 'on' : ''}">
-          <button class="spick" data-a="pick" data-e="${e}"><span class="orb">${I.speaker}</span><span class="stxt"><b>${esc(this._name(e))}</b><small>${esc(status)}</small></span></button>
-          <div class="sbtns">${pw === null ? '' : `<button class="pwr ${pw ? 'on' : ''}" data-a="power" data-e="${e}" aria-pressed="${pw}" aria-label="${esc(T_(pw ? 'Turn {0} off' : 'Turn {0} on', this._name(e)))}" title="${pw ? T_('On · tap to switch off') : T_('Off · tap to switch on')}">${I.power}</button>`}${move}${isLeader ? '' : `<button class="pill sm cyan" data-a="pick" data-e="${e}">${T_('Select')}</button>`}${btn}</div></div>`;
+          <button class="spick" data-a="pick" data-e="${e}"><span class="orb${pic ? ' pic' : ''}">${I.speaker}${pic ? `<img src="${esc(pic)}" alt="">` : ''}</span><span class="stxt"><b>${esc(this._name(e))}</b><small>${esc(status)}</small></span></button>
+          <div class="sbtns">${pw === null ? '' : `<button class="pwr ${pw ? 'on' : ''}" data-a="power" data-e="${e}" aria-pressed="${pw}" aria-label="${esc(T_(pw ? 'Turn {0} off' : 'Turn {0} on', this._name(e)))}" title="${pw ? T_('On · tap to switch off') : T_('Off · tap to switch on')}">${I.power}</button>`}${move}${btn}</div>${ctl}</div>`;
       }).join('')}</div>`;
   }
 
@@ -2051,7 +2383,7 @@ class MAEasyPlayerCard extends HTMLElement {
     const s = this._st(this._player);
     const a = s ? s.attributes : {};
     const sig = (s ? [s.state, a.media_title, a.media_artist, artSrc(a), a.volume_level, a.shuffle, a.repeat, (a.group_members || []).join(',')].join('|') : 'none') + '#' + this._volLevel(this._volEnt(this._player)) + '#' + this._muted() + '#' + this._extraVols().map((x) => x.entity + ':' + x.vol).join(',') + '#' + this._groupRows().map((x) => x.entity + ':' + x.vol + ':' + x.muted).join(',') + '#' + this._gvKey + '#' + this._lyrOn() + '#' + this._eqLit() + '#' + this._sleepLeft();
-    const spSig = this._view === 'speakers' ? this._speakers().map((x) => x.entity_id + x.state + (x.attributes.group_members || []).join(',') + (x.attributes.media_title || '')).join('|') : '';
+    const spSig = this._view === 'speakers' ? this._speakers().map((x) => x.entity_id + x.state + (x.attributes.group_members || []).join(',') + (x.attributes.media_title || '') + (artSrc(x.attributes) || '') + this._isPlaying(x) + this._volLevel(this._volEnt(x.entity_id))).join('|') : '';
     if (sig !== this._sig) {
       const titleChanged = !this._sig || this._sig.split('|')[1] !== String(a.media_title);
       this._sig = sig;
@@ -2061,7 +2393,7 @@ class MAEasyPlayerCard extends HTMLElement {
     }
     if (this._view === 'now') { this._eqPeek(); this._sleepPeek(); }
     if (this._topSig !== this._topKey()) this._renderTop();
-    if (spSig !== this._spSig) {
+    if (spSig !== this._spSig && !this._volDrag) {
       this._spSig = spSig;
       if (this._view === 'speakers') this._renderView();
     }
@@ -2103,6 +2435,7 @@ class MAEasyPlayerCard extends HTMLElement {
     if (!this._maEntry) return;
     const sort = this._libSort[v] || 'sort_name';
     const offset = more ? (this._lib[v] || []).length : 0;
+    if (!more) this._lz[v] = null;
     try {
       const q = { config_entry_id: this._maEntry, media_type: LIB_TYPE[v], limit: PAGE, offset, order_by: sort };
       if (this._libFav[v]) q.favorite = true;
@@ -2110,17 +2443,366 @@ class MAEasyPlayerCard extends HTMLElement {
       const items = (r && r.items) || [];
       this._lib[v] = more ? (this._lib[v] || []).concat(items) : items;
       this._libMore[v] = items.length === PAGE;
+      if (!more && this._navOn(v) && items.length >= NAV_MIN) this._lzStart(v, items);
     } catch (e) { this._lib[v] = []; this._toast(T_('Couldn’t load ' + LIB_TITLE[v].toLowerCase()), true); }
     if (this._view === v) {
       const el = this._$('.view'), top = el.scrollTop;
       el.innerHTML = this._htmlLibrary(v);
       if (more) el.scrollTop = top;
+      this._lzMount(v);
     }
+  }
+
+  /* ---------------- long lists: slider / # A–Z bar ----------------
+   * An A–Z list knows how long it is, but only the part on screen is loaded and drawn (in sections of PAGE), so
+   * you can jump anywhere without loading the whole library. this._lz[v] = { items (with gaps), total, asked, … } */
+  _navMode() { const m = this._config && this._config.list_nav; return m === 'off' || m === false ? 'off' : m === 'letters' ? 'letters' : 'slider'; }
+  _navOn(v) {
+    if (v === 'podcasts') { const P = this._pod; return this._navMode() !== 'off' && P.tab === 'books' && !!this._bookCount && !P.show && !P.book && (P.books || []).length >= NAV_MIN; }
+    return !!LIB_TYPE[v] && this._navMode() !== 'off' && (this._libSort[v] || 'sort_name') === 'sort_name';
+  }
+  async _lzGet(v, offset, limit) {
+    const q = { config_entry_id: this._maEntry, media_type: LIB_TYPE[v], limit, offset, order_by: 'sort_name' };
+    if (this._libFav[v]) q.favorite = true;
+    const r = await this._svc('music_assistant', 'get_library', q, null, true);
+    return (r && r.items) || [];
+  }
+  /* Audiobooks come all at once: same list, nothing left to load. */
+  _lzBooks(books) {
+    const Z = this._lz.podcasts;
+    if (!Z || Z.src !== books) this._lz.podcasts = { v: 'podcasts', src: books, items: books.slice(), total: books.length, asked: new Set(Array.from({ length: Math.ceil(books.length / PAGE) }, (_, i) => i)), els: new Map(), fail: {}, known: true, at: Z ? Z.at : 0 };
+  }
+  _lzStart(v, items) {
+    const Z = this._lz[v] = { v, items: items.slice(), total: items.length, asked: new Set([0]), els: new Map(), fail: {}, known: items.length < PAGE };
+    if (Z.known) return;
+    this._lzEnd(v, items.length).then((n) => {
+      if (this._lz[v] !== Z) return;
+      Z.total = Math.max(n, items.length); Z.known = true;
+      if (this._view === v) this._lzSync();
+    }).catch(() => {
+      /* Couldn't tell how long the list is: back to the Load more button. */
+      if (this._lz[v] !== Z) return;
+      this._lz[v] = null; this._lzFail = true;
+      if (this._view === v) this._renderView();
+    });
+  }
+  /* How long the list really is. Music Assistant's own count is the first guess (it can include items the list
+     doesn't return); without mass_queue, or if it's off, a few one-item lookups find the end. */
+  async _lzEnd(v, have) {
+    const there = async (i) => (await this._lzGet(v, i, 1)).length > 0;
+    let lo = have, hi = 0; /* items below lo exist; hi doesn't (0 = not known) */
+    if (this._mqEntry) {
+      const n = await this._ma('music/' + { playlists: 'playlists', artists: 'artists', albums: 'albums', radio: 'radios' }[v] + '/count', this._libFav[v] ? { favorite_only: true } : {}).catch(() => null);
+      if (n > have) {
+        const [last, past] = await Promise.all([there(n - 1), there(n)]);
+        if (last && !past) return +n;
+        if (last) lo = +n + 1; else hi = +n - 1;
+      }
+    }
+    if (!hi) { let step = Math.max(PAGE, lo); while (await there(lo + step - 1)) { lo += step; step *= 2; if (lo > 1e6) throw new Error('no end'); } hi = lo + step - 1; }
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (await there(mid)) lo = mid + 1; else hi = mid; }
+    return lo;
+  }
+  async _lzLoad(Z, page) {
+    if (Z.asked.has(page) || (Z.fail[page] || 0) > 2) return;
+    Z.asked.add(page);
+    try {
+      const got = await this._lzGet(Z.v, page * PAGE, PAGE);
+      got.forEach((it, i) => { Z.items[page * PAGE + i] = it; });
+      /* The list got shorter since it was opened. */
+      if (Z.known && got.length < PAGE && page * PAGE + got.length < Z.total) Z.total = Math.max(1, page * PAGE + got.length);
+    } catch (e) { Z.asked.delete(page); Z.fail[page] = (Z.fail[page] || 0) + 1; }
+    if (this._lz[Z.v] === Z && this._view === Z.v) { this._lzSync(); this._lnLabel(); }
+  }
+  /* What scrolls the list: the card's own page, or on phones the dashboard around it. */
+  _lzScroller() {
+    for (let n = this._$('.view'); n; n = n.assignedSlot || n.parentElement || (n.getRootNode() && n.getRootNode().host)) {
+      if (n === document.documentElement || n === document.body) break;
+      const o = getComputedStyle(n).overflowY;
+      if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+  _lzView() { const Z = this._lz && this._lz[this._view]; return Z && this._navOn(this._view) && this._$('.lzbox') ? Z : null; }
+  _lzMount(v) {
+    const Z = this._lzView(), nav = this._$('.lnav'), view = this._$('.view'), mode = this._navMode();
+    if (this._lzOff) { this._lzOff(); this._lzOff = null; }
+    const on = !!Z && Z.v === v;
+    view.classList.toggle('lnl', on && mode === 'letters'); view.classList.toggle('lns', on && mode === 'slider');
+    if (!on) { nav.hidden = true; this._$('.lnbub').classList.remove('show'); if (v !== 'artist' && v !== 'album') this._lzLast = null; return; }
+    Z.els = new Map(); Z.rh = 0;
+    if (nav.dataset.m !== mode) {
+      nav.dataset.m = mode; nav.className = 'lnav ' + mode;
+      nav.innerHTML = mode === 'letters' ? NAV_LETTERS.map((c) => `<i>${c}</i>`).join('') : '<b class="lnh"></b>';
+    }
+    /* Coming back from an artist or album page (or redrawing the same list): stay where you were. */
+    const keep = this._lzLast === v ? Z.at || 0 : 0;
+    this._lzLast = v;
+    this._lzScr = view; this._lzKey = '';
+    this._lzSync();
+    if (keep) this._lzGo(keep); else Z.at = 0;
+    this._lnShow();
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (this._lz[v] === Z) { Z.rh = 0; this._lzSync(); } });
+  }
+  /* On a dashboard that lets the card grow with its contents, the list would be as tall as the whole library and the
+     menu would scroll away. Give it one screen instead, so it scrolls inside the card (not on phones). */
+  _lzFit(z) {
+    const view = this._$('.view'), r = view.getBoundingClientRect(), m = this._$('.mini').getBoundingClientRect().height;
+    const y = Math.max(0, r.top - document.documentElement.getBoundingClientRect().top), room = (window.innerHeight - y - (m ? m + 14 * z : 0)) / z - 48;
+    view.style.setProperty('--lzmin', Math.round(room >= 360 ? room : Math.max(360, (window.innerHeight * 0.7) / z)) + 'px');
+  }
+  /* What scrolls can only be told once the list has its full height; look again when a size changes. */
+  _lzWatch() {
+    const s = this._lzScroller(); if (s === this._lzScr) return;
+    if (this._lzOff) { this._lzOff(); this._lzOff = null; }
+    this._lzScr = s;
+    if (s !== this._$('.view') && s !== document.scrollingElement) { const f = () => this._lzScroll(); s.addEventListener('scroll', f, { passive: true }); this._lzOff = () => s.removeEventListener('scroll', f); }
+  }
+  /* The bottom of the dashboard's own header (0 when it's hidden, e.g. in kiosk mode). */
+  _hdrBottom() {
+    try {
+      const h = document.querySelector('home-assistant').shadowRoot.querySelector('home-assistant-main').shadowRoot.querySelector('ha-panel-lovelace').shadowRoot.querySelector('hui-root').shadowRoot.querySelector('.header');
+      return getComputedStyle(h).display === 'none' ? 0 : Math.max(0, h.getBoundingClientRect().bottom);
+    } catch (e) { return 56; }
+  }
+  /* Sizes in the card's own pixels (z = page zoom or the editor's shrunken preview). */
+  _lzGeo(Z) {
+    const box = this._$('.lzbox'), g = this._$('.lzg'), view = this._$('.view'), br = box.getBoundingClientRect(), w = box.offsetWidth;
+    if (!w || !br.width) return null;
+    const z = br.width / w;
+    if (!Z.rh || Z.w !== w) {
+      const keep = Z.rh ? Z.at || 0 : null;
+      const t = document.createElement('template');
+      t.innerHTML = this._lzTile(Z, null); const probe = t.content.firstElementChild;
+      g.style.gridAutoRows = 'auto'; g.prepend(probe);
+      const cs = getComputedStyle(g); Z.gap = parseFloat(cs.rowGap) || 0; Z.cols = Math.max(1, cs.gridTemplateColumns.split(' ').length);
+      Z.els.forEach((x) => { x.el.style.display = 'none'; });
+      Z.rh = Math.ceil(probe.offsetHeight) + Z.gap;
+      Z.els.forEach((x) => { x.el.style.display = ''; });
+      probe.remove(); g.style.gridAutoRows = (Z.rh - Z.gap) + 'px';
+      const was = Z.w; Z.w = w;
+      if (was && was !== w && keep) this._lzKeep = keep;
+    }
+    const rows = Math.ceil(Z.total / Z.cols), height = Math.max(0, rows * Z.rh - Z.gap);
+    if (Z.h !== height || box.style.height !== height + 'px') { Z.h = height; box.style.height = height + 'px'; }
+    const key = [w, height, window.innerHeight, z, Math.round(this._$('.mini').offsetHeight)].join();
+    if (this._lzKey !== key) { this._lzKey = key; this._lzFit(z); this._lzWatch(); }
+    const win = this._lzScr !== view && this._lzScr === document.scrollingElement;
+    let top = 0, bot = window.innerHeight;
+    if (!win) { const r = this._lzScr.getBoundingClientRect(); top = Math.max(0, r.top); bot = Math.min(bot, r.bottom); }
+    else top = this._hdrBottom() + 8;
+    /* On phones the menu stays at the top of the screen: the list starts below it. */
+    const rail = this._$('.rail'), rs = getComputedStyle(rail);
+    if (rs.position === 'sticky') top = (win ? 0 : top) + ((parseFloat(rs.top) || 0) + rail.offsetHeight + 8) * z;
+    let vis = bot;
+    if (this._lzScr !== view) { const m = this._$('.mini').getBoundingClientRect(); if (m.height && m.top > top && m.top < bot) vis = m.top - 8; }
+    const y = (top - box.getBoundingClientRect().top) / z;
+    return { box, g, z, y, top, bot, vis, rows, max: Math.max(0, height - (vis - top) / z) };
+  }
+  _lzTile(Z, it) {
+    const two = Z.v === 'albums' || Z.v === 'podcasts';
+    if (it) {
+      const h = Z.v === 'podcasts' ? this._ptile(it, true) : this._tile(it, Z.v);
+      /* Every tile in a list is the same height: albums without an artist keep the empty line. */
+      return two && !h.includes('class="tsub"') ? h.replace(/<\/button>$/, '<span class="tsub">&nbsp;</span></button>') : h;
+    }
+    return `<div class="tile lzph"><span class="img ${Z.v === 'artists' ? 'round' : ''}"></span><span class="tname">&nbsp;</span>${two ? '<span class="tsub">&nbsp;</span>' : ''}</div>`;
+  }
+  /* Draw the rows in view (and a couple around them), keeping the tiles that stay. */
+  _lzSync() {
+    if (!this._built) return;
+    const Z = this._lzView(); if (!Z) return;
+    const G = this._lzGeo(Z); if (!G) return;
+    if (this._lzKeep) { const k = this._lzKeep; this._lzKeep = 0; this._lzGo(k); return; }
+    const last = Math.max(0, G.rows - 1), row = (y) => Math.min(last, Math.max(0, Math.floor(y / Z.rh)));
+    const r0 = Math.max(0, row(G.y) - 2), r1 = Math.min(last, row(G.y + (G.bot - G.top) / G.z) + 2);
+    const a = r0 * Z.cols, b = Math.min(Z.total, (r1 + 1) * Z.cols);
+    Z.at = Math.max(0, G.y / Z.rh) * Z.cols; Z.a = a; Z.b = b;
+    Z.els.forEach((x, i) => { if (i < a || i >= b) { x.el.remove(); Z.els.delete(i); } });
+    let next = G.g.firstElementChild;
+    const t = document.createElement('template');
+    for (let i = a; i < b; i++) {
+      const it = Z.items[i], x = Z.els.get(i);
+      if (x && x.it === it) { next = x.el.nextElementSibling; continue; }
+      t.innerHTML = this._lzTile(Z, it); const el = t.content.firstElementChild;
+      if (x) { x.el.replaceWith(el); next = el.nextElementSibling; } else G.g.insertBefore(el, next);
+      Z.els.set(i, { el, it });
+    }
+    G.g.style.transform = 'translateY(' + r0 * Z.rh + 'px)';
+    /* Load what's missing here, a moment later, so sweeping past a section doesn't fetch it. */
+    if (!Z.t) Z.t = setTimeout(() => { Z.t = 0; if (this._lz[Z.v] === Z && this._view === Z.v) for (let p = Math.floor(Z.a / PAGE); p <= Math.floor(Math.max(Z.a, Z.b - 1) / PAGE); p++) this._lzLoad(Z, p); }, 110);
+    this._lnPlace(Z, G);
+  }
+  _lzScroll() {
+    if (!this._built || this._lzRaf || !this._lzView()) return;
+    this._lzRaf = requestAnimationFrame(() => { this._lzRaf = 0; if (!this._lzView()) return; this._lzSync(); this._lnShow(); });
+  }
+  _lzTo(y) {
+    const Z = this._lzView(), G = Z && this._lzGeo(Z); if (!G) return;
+    /* Browsers differ in how page zoom counts here: check where it landed and correct. */
+    const want = Math.min(G.max, Math.max(0, y)); let at = G.y, k = 1;
+    for (let n = 0; n < 4 && Math.abs(want - at) > 1; n++) {
+      const s0 = this._lzScr.scrollTop; this._lzScr.scrollTop = s0 + (want - at) * k;
+      const now = this._lzGeo(Z).y, ds = this._lzScr.scrollTop - s0;
+      if (Math.abs(ds) < 0.5 || Math.abs(now - at) < 0.5) break;
+      k = ds / (now - at); at = now;
+    }
+    this._lzSync();
+  }
+  /* i: position in the list (a fraction keeps a row partly scrolled). */
+  _lzGo(i) { const Z = this._lzView(); if (Z && Z.rh) this._lzTo((Math.floor(i / Z.cols) + (i % Z.cols) / Z.cols) * Z.rh); }
+  /* On phones, opening a page from far down a list would leave you at the bottom of it: go to its top. */
+  _pageTop() {
+    this._$('.view').scrollTop = 0;
+    const s = this._lzScroller(), r = this.getBoundingClientRect();
+    if (s !== this._$('.view') && r.top < 0) s.scrollTop += r.top - this._hdrBottom() - 8;
+  }
+
+  /* The letter around position i: from what's loaded, or a small lookup. The middle one of a few neighbours counts,
+     so a single item filed under an unexpected name can't mislead it. */
+  async _lnRank(Z, i, fetch) {
+    const a = Math.max(0, Math.min(i - 2, Z.total - 5)), idx = [0, 1, 2, 3, 4].map((k) => a + k).filter((k) => k < Z.total);
+    if (fetch && idx.some((k) => !Z.items[k])) (await this._lzGet(Z.v, a, 5)).forEach((it, k) => { Z.items[a + k] = it; });
+    const r = idx.map((k) => Z.items[k] && navRank(Z.items[k].name)).filter((x) => x != null).sort((x, y) => x - y);
+    return r.length ? r[Math.floor((r.length - 1) / 2)] : null;
+  }
+  /* Where a letter starts: a halving search, about 12 small lookups for 5,000 items (fewer once parts are loaded). */
+  async _lnFind(Z, want) {
+    if (want === 0) return 0;
+    Z.start = Z.start || {};
+    if (Z.start[want] != null) return Z.start[want];
+    const total = Z.total;
+    let lo = 0, hi = total;
+    while (lo < hi) {
+      let mid = (lo + hi) >> 1, r = await this._lnRank(Z, mid, true), m = mid;
+      while (r == null && m + 5 < hi) { m += 5; r = await this._lnRank(Z, m, true); }
+      if (r != null && r < want) lo = m + 1; else hi = mid;
+    }
+    /* The neighbours blur the edge by a couple of places: look at the items right there. */
+    const a = Math.max(0, lo - 6), n = Math.min(12, total - a);
+    if (n > 0 && Array.from({ length: n }, (_, k) => a + k).some((k) => !Z.items[k])) (await this._lzGet(Z.v, a, n)).forEach((it, k) => { Z.items[a + k] = it; });
+    let at = Math.min(lo, total - 1);
+    for (let k = a; k < a + n; k++) {
+      const r = [0, 1, 2].map((d) => Z.items[k + d] && navRank(Z.items[k + d].name)).filter((x) => x != null);
+      if (r.length && navRank((Z.items[k] || {}).name) >= want && navRank((Z.items[k] || {}).name) != null && r.every((x) => x >= want)) { at = k; break; }
+    }
+    if (total === Z.total) Z.start[want] = at;
+    return at;
+  }
+
+  /* ---- the slider / letters themselves ---- */
+  _lnPlace(Z, G) {
+    const nav = this._$('.lnav'), mode = this._navMode(), vr = this._$('.view').getBoundingClientRect();
+    const br = G.box.getBoundingClientRect(), phone = this._lzScr !== this._$('.view');
+    let h = this._lnH;
+    /* Never move or resize it under the finger. */
+    if (!this._lnDrag) {
+      const top = Math.max(G.top, phone ? br.top : vr.top), bot = Math.min(G.vis, phone ? br.bottom : vr.bottom); h = (bot - top) / G.z;
+      const hide = !Z.known || Z.total < NAV_MIN || h < 150 || G.max < 1;
+      nav.hidden = hide; if (hide) return;
+      const w = mode === 'letters' ? 30 : 44;
+      nav.style.top = top / G.z + 'px'; nav.style.height = h + 'px'; nav.style.left = (vr.right / G.z - w) + 'px'; nav.style.width = w + 'px';
+      this._lnH = h;
+    }
+    const f = G.max ? Math.min(1, Math.max(0, G.y / G.max)) : 0;
+    if (mode === 'slider') {
+      if (!this._lnDrag) this._lnF = f;
+      nav.firstElementChild.style.transform = 'translateY(' + this._lnF * (h - 56) + 'px)';
+      nav.setAttribute('aria-valuenow', Math.round(this._lnF * 100));
+    } else {
+      const slot = h / 27; nav.classList.toggle('tight', slot < 12.5); nav.style.fontSize = Math.min(14, Math.max(9, slot * (slot < 12.5 ? 1.2 : 0.78))) + 'px';
+      if (!this._lnDrag) {
+        /* The last item of the top row: right after a jump the row can still start with the letter before. */
+        const hold = this._lnHold && Math.abs(this._lnHold.y - G.y) < 4 ? this._lnHold.c : null, i = Math.min(Z.total - 1, (Math.round(G.y / Z.rh) + 1) * Z.cols - 1);
+        const r = hold != null ? hold : Z.items[Math.max(0, i)] ? navRank(Z.items[Math.max(0, i)].name) : null;
+        if (r != null) this._lnMark(r);
+      }
+    }
+  }
+  _lnMark(r) {
+    const nav = this._$('.lnav'); this._lnCur = r;
+    [...nav.children].forEach((x, i) => x.classList.toggle('on', i === r));
+    nav.setAttribute('aria-valuenow', Math.round((r / 26) * 100)); nav.setAttribute('aria-valuetext', NAV_LETTERS[r]);
+  }
+  /* The slider shows while the list moves and fades a moment after. */
+  _lnShow() {
+    const nav = this._$('.lnav'); nav.classList.add('show'); clearTimeout(this._lnT);
+    if (!this._lnDrag) this._lnT = setTimeout(() => nav.classList.remove('show'), 1800);
+  }
+  _lnBub(txt, y) {
+    const b = this._$('.lnbub'), nav = this._$('.lnav'), h = this._lnH || 0;
+    b.textContent = txt; b.classList.add('show');
+    b.style.left = parseFloat(nav.style.left) - 84 + 'px';
+    b.style.top = parseFloat(nav.style.top) + Math.min(h - 76, Math.max(0, y - 38)) + 'px';
+  }
+  /* The letter box while the slider is held ("…" until that part of the list is in). */
+  _lnLabel() {
+    const Z = this._lzView(); if (!Z || !this._lnDrag || this._navMode() !== 'slider') return;
+    const i = Math.round(this._lnF * (Z.total - 1));
+    this._lnRank(Z, i).then((r) => {
+      if (!this._lnDrag) return;
+      this._lnBub(r == null ? '…' : NAV_LETTERS[r], this._lnF * (this._lnH - 56) + 28);
+      if (r != null) this._$('.lnav').setAttribute('aria-valuetext', NAV_LETTERS[r]);
+      if (r == null && !this._lnAsk) { this._lnAsk = true; this._lnRank(Z, i, true).catch(() => null).then((x) => { this._lnAsk = false; if (x != null || Math.round(this._lnF * (Z.total - 1)) !== i) this._lnLabel(); }); }
+    });
+  }
+  _lnSlide(f) {
+    const Z = this._lzView(), G = Z && this._lzGeo(Z); if (!G) return;
+    this._lnF = Math.min(1, Math.max(0, f)); this._lzTo(this._lnF * G.max); this._lnLabel();
+  }
+  /* A row's letters start wherever the letter does; the row that holds its first item goes to the top. */
+  async _lnJump(c) {
+    const Z = this._lzView(); if (!Z) return;
+    const seq = this._lnSeq = (this._lnSeq || 0) + 1;
+    try {
+      const i = await this._lnFind(Z, c);
+      if (seq !== this._lnSeq || this._lzView() !== Z) return;
+      this._lzGo(Math.floor(i / Z.cols) * Z.cols);
+      const G = this._lzGeo(Z); this._lnHold = { y: G ? G.y : 0, c };
+      this._lnMark(c);
+    } catch (e) { this._toast(T_('Couldn’t jump there, try again'), true); }
+  }
+  _lnDown(e) {
+    if (e.button) return;
+    const nav = this._$('.lnav'), letters = this._navMode() === 'letters', r = nav.getBoundingClientRect();
+    const z = r.height / (nav.offsetHeight || r.height) || 1, y = (ev) => (ev.clientY - r.top) / z, h = this._lnH;
+    let grab = 28;
+    if (!letters) { const hr = nav.firstElementChild.getBoundingClientRect(); if (e.clientY >= hr.top && e.clientY <= hr.bottom) grab = (e.clientY - hr.top) / z; }
+    e.preventDefault();
+    this._lnDrag = true; nav.classList.add('held'); this._lnShow();
+    if (e.pointerType !== 'mouse' && navigator.vibrate) try { navigator.vibrate(12); } catch (x) { /* not allowed */ }
+    let last = null, t = 0;
+    const move = (ev) => {
+      this._lastTouch = Date.now();
+      if (!letters) { this._lnSlide((y(ev) - grab) / (h - 56)); return; }
+      const c = Math.min(26, Math.max(0, Math.floor((y(ev) / h) * 27)));
+      if (c === last) return;
+      last = c; this._lnMark(c); this._lnBub(NAV_LETTERS[c], ((c + 0.5) / 27) * h);
+      clearTimeout(t); t = setTimeout(() => this._lnJump(c), 90);
+    };
+    const mv = (ev) => { if (ev.pointerId === e.pointerId) { ev.preventDefault(); move(ev); } };
+    const up = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      this._lnDrag = false; this._lnEnd = Date.now(); nav.classList.remove('held'); this._$('.lnbub').classList.remove('show');
+      this._lzSync(); this._lnShow();
+    };
+    window.addEventListener('pointermove', mv, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    move(e);
+  }
+  _lnKey(e) {
+    const d = { ArrowUp: -1, ArrowDown: 1, PageUp: -4, PageDown: 4, Home: -99, End: 99 }[e.key];
+    if (!d) return;
+    e.preventDefault(); e.stopPropagation(); this._lastTouch = Date.now(); this._lnShow();
+    if (this._navMode() !== 'letters') { this._lnSlide(this._lnF + d * 0.04); return; }
+    const c = Math.min(26, Math.max(0, (this._lnCur || 0) + d));
+    this._lnMark(c); clearTimeout(this._lnKT); this._lnKT = setTimeout(() => this._lnJump(c), 180);
   }
 
   /* Clear Up next one song at a time, last first. mass_queue's clear_queue_from_here stops at the first song
      Music Assistant won't remove (the one already lined up next) and leaves the rest; this skips that one. */
   async _clearQueue() {
+    if (this._collecting()) { const P = this._player; this._queue = []; this._renderTray(); await this._colDo(P, (qid) => this._colSet(P, qid, [])); return; }
     const ent = this._queueEnt || this._player;
     for (let round = 0; round < 10; round++) {
       const ids = this._queue.map((x) => x.queue_item_id).filter(Boolean).reverse();
@@ -2134,9 +2816,32 @@ class MAEasyPlayerCard extends HTMLElement {
     this._renderTray();
   }
 
-  async _loadQueue() {
-    if (!this._mqEntry || !this._player) { this._queue = []; this._renderTray(); return; }
+  /* Does mass_queue's list still match the queue? The song playing must be in it, followed by the one Music Assistant plays next. */
+  _qStale(list, q) {
+    const id = (x) => (x && x.queue_item_id) || '', cur = id(q.current_item), next = id(q.next_item);
+    if (!cur) return false;
+    const i = list.findIndex((x) => x.queue_item_id === cur);
+    return i < 0 || (!!next && id(list[i + 1]) !== next);
+  }
+  /* A tap on a song in Up next. If the list changed in the meantime, read it again and play the same song from the new one. */
+  async _qPlay(P, id) {
+    const play = (x) => this._svc('mass_queue', 'play_queue_item', { entity: this._queueEnt || P, queue_item_id: x });
+    const it = this._queue.find((x) => x.queue_item_id === id);
+    await this._prep(P);
+    try { return await play(id); } catch (e) {
+      if (P !== this._player || !it) throw e;
+      await this._loadQueue(true);
+      const now = P === this._player && this._queue.find((x) => x.queue_item_id !== id && x.media_content_id && x.media_content_id === it.media_content_id);
+      if (!now) throw e;
+      return play(now.queue_item_id);
+    }
+  }
+  async _loadQueue(fresh) {
+    const P = this._player;
+    if (!this._mqEntry || !this._player) { this._queue = []; this._colP = null; this._renderTray(); return; }
     const s = this._st(this._player);
+    if (this._mayCollect(this._player)) { await this._loadCollected(this._player); return; }
+    this._colP = null;
     if (!s || (!['playing', 'paused'].includes(s.state) && !this._isPausedHere(this._player))) { this._queue = []; this._renderTray(); return; }
     try {
       const get = async (ent) => {
@@ -2158,10 +2863,19 @@ class MAEasyPlayerCard extends HTMLElement {
           .sort((x, y) => (H[y].attributes.mass_player_type === 'group') - (H[x].attributes.mass_player_type === 'group'))[0];
         if (owner && mine) { list = await get(owner); if (list.length) this._queueEnt = owner; if (list.length) console.info('MA Easy Player: showing the queue of', owner, 'for', this._player); }
       }
-      this._loadQState(s.attributes.active_queue);
       const cur = s.attributes.media_content_id;
       const idx = list.findIndex((it) => it.media_content_id === cur);
-      this._queue = idx >= 0 ? list.slice(idx + 1) : list;
+      let up = idx >= 0 ? list.slice(idx + 1) : list;
+      /* mass_queue only reads a queue again when its number of songs changes. After a reorder, a shuffle or the same playlist
+         started again it still answers with the old list, whose songs Music Assistant no longer knows. Compare, and read it directly if so. */
+      let q = null;
+      if (aq) { try { q = await this._ma('player_queues/get', { queue_id: aq }); } catch (e) { /* keep mass_queue's list */ } }
+      if (q) {
+        this._loadQState(aq, q);
+        if (fresh || this._qStale(list, q)) { try { up = await this._rawQueue(aq, q); } catch (e) { console.warn('MA Easy Player: could not read the queue from Music Assistant directly.', e); } }
+      }
+      if (P !== this._player) return;
+      this._queue = up;
       this._queueErr = null;
     } catch (e) {
       /* mass_queue can reject a whole queue over one odd field (seen with Tidal: "expected bool at 'favorite'").
@@ -2180,18 +2894,78 @@ class MAEasyPlayerCard extends HTMLElement {
   }
 
   /* Upcoming songs straight from Music Assistant (player_queues/get + player_queues/items), in the same shape as mass_queue's list. */
-  async _rawQueue(qid) {
-    if (!qid) throw new Error('no active queue for this speaker');
+  /* ---------------- collecting songs while nothing plays ---------------- */
+  /* With nothing playing, "Add to queue" and "Play next" collect songs in Up next without starting them. Music Assistant
+     keeps the list, so it shows on every screen. A queue left over from earlier isn't a collection: the first song replaces it. */
+  _mayCollect(p) {
+    const s = this._st(p);
+    return !!s && !!this._mqEntry && !['playing', 'paused', 'buffering', 'unavailable', 'unknown'].includes(s.state) && !this._isPausedHere(p) && !!this._colQid(p);
+  }
+  _colQid(p) { const s = this._st(p); return (s && s.attributes.active_queue) || (this._entToPid && this._entToPid[p]) || ''; }
+  _collecting() { return !!this._colP && this._colP === this._player && this._queue.length > 0 && this._mayCollect(this._player); }
+  /* The songs collected on a queue. A queue that was stopped partway gives the songs left in it instead (rest). */
+  async _collected(qid) {
     const q = await this._ma('player_queues/get', { queue_id: qid });
+    if (!q || q.state !== 'idle') return { busy: !!q };
+    if (q.ended) return {};
+    const at = q.current_index || 0;
+    const items = (await this._ma('player_queues/items', { queue_id: qid, limit: 500, offset: at })) || [];
+    const own = items.filter((it) => !it.added_by_autoplay);
+    if (!at && !(q.elapsed_time > 0) && !(items[0] && items[0].streamdetails)) return { items: own.map((it) => this._qItem(it)) };
+    /* Stopped partway: worth asking about only when songs follow the one it stopped at. */
+    const rest = own.filter((it) => it.media_item && it.media_item.uri && it.media_item.media_type === 'track');
+    return rest.length > 1 ? { rest: rest.map((it) => it.media_item.uri) } : {};
+  }
+  async _loadCollected(p) {
+    let l = [];
+    try { l = (await this._collected(this._colQid(p))).items || []; } catch (e) { /* nothing to show */ }
+    if (p !== this._player || !this._mayCollect(p)) return;
+    this._queue = l; this._queueErr = null; this._queueEnt = p; this._colP = p;
+    this._renderTray();
+  }
+  /* One change at a time: a quick second tap must see the song the first one added. */
+  _colDo(p, fn) {
+    const run = () => fn(this._colQid(p));
+    this._colChain = (this._colChain || Promise.resolve()).then(run, run);
+    return this._colChain.finally(() => { if (p === this._player) return this._loadQueue(); });
+  }
+  _colAdd(p, uris) { return this._svc('music_assistant', 'play_media', { media_id: uris, media_type: 'track', enqueue: 'add' }, { entity_id: p }); }
+  /* Music Assistant won't move or remove the first song of a stopped queue, so the list is written anew. */
+  async _colSet(p, qid, uris) {
+    await this._ma('player_queues/clear', { queue_id: qid });
+    if (uris.length) await this._colAdd(p, uris);
+  }
+  /* Songs from a song list, or a whole album, playlist, artist or station from the long-press menu. */
+  _collect(p, uri, name, first, type = 'track') {
+    return this._colDo(p, async (qid) => {
+      const add = (how) => this._playUri(uri, type, how, { entity_id: p });
+      const c = await this._collected(qid);
+      if (c.busy) { await add(first ? 'next' : 'add'); return; }
+      let had = (c.items || []).map((it) => it.media_content_id);
+      if (had.length && !first) { await add('add'); return; }
+      if (c.rest) {
+        const a = await this._askChoice(T_('{0} songs are left from last time.', c.rest.length), [['new', T_('Start fresh')], ['keep', first ? T_('Add before them') : T_('Add after them'), 'green']]);
+        if (!a) return false;
+        if (a === 'keep') had = c.rest;
+      }
+      await this._colSet(p, qid, first ? [] : had);
+      try { await add('add'); }
+      finally { if (first && had.length) await this._colAdd(p, had); } /* the songs that were there stay, whatever happens */
+    }).then((x) => { if (x !== false) this._toast(T_('Added {0} to Up next', name)); }).catch((e) => this._problem(e, type));
+  }
+  _qItem(it) {
+    const m = it.media_item || {};
+    const artists = (m.artists || []).map((x) => x && x.name).filter(Boolean).join(', ');
+    return { queue_item_id: it.queue_item_id, media_title: m.name || it.name || '', media_artist: artists,
+      media_image: this._imgOf(it) || this._imgOf(m), media_content_id: m.uri || '' };
+  }
+  async _rawQueue(qid, known) {
+    if (!qid) throw new Error('no active queue for this speaker');
+    const q = known || await this._ma('player_queues/get', { queue_id: qid });
     if (!q) throw new Error('queue ' + qid + ' not found');
     const start = (q.current_index == null ? -1 : q.current_index) + 1;
-    const items = (await this._ma('player_queues/items', { queue_id: qid, limit: 50, offset: start })) || [];
-    return items.map((it) => {
-      const m = it.media_item || {};
-      const artists = (m.artists || []).map((x) => x && x.name).filter(Boolean).join(', ');
-      return { queue_item_id: it.queue_item_id, media_title: m.name || it.name || '', media_artist: artists,
-        media_image: this._imgOf(it) || this._imgOf(m), media_content_id: m.uri || '' };
-    });
+    const items = (await this._ma('player_queues/items', { queue_id: qid, limit: 100, offset: start })) || [];
+    return items.map((it) => this._qItem(it));
   }
 
   async _runSearch() {
@@ -2390,7 +3164,7 @@ class MAEasyPlayerCard extends HTMLElement {
     const odd = (this._isGroupEnt(P) || (mp && mp.type === 'group')) && targets.length === 1 && targets[0] === this._entToPid[P];
     const PRE = [['Flat', 0, 0, 0], ['Bass boost', 6, 0, 1], ['Vocals', -2, 4, 2], ['Bright', 0, 0, 5]].map(([n, ...v]) => [T_(n), ...v]);
     const who = targets.length > 1 ? targets.map((x) => this._eqPidName(x)).join(' + ') : this._name(P);
-    const root = this.shadowRoot, old = root.querySelector('.ask'); if (old) old.remove();
+    const root = this.shadowRoot, old = root.querySelector('.ask'); if (old) old._gone ? old._gone() : old.remove();
     const box = document.createElement('div'); box.className = 'ask eqask';
     const db = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' dB';
     const draw = () => {
@@ -2457,7 +3231,7 @@ class MAEasyPlayerCard extends HTMLElement {
      this one blurs its input and removes itself, so the keyboard closes. Resolves to the trimmed name, or '' if cancelled. */
   _askName(label, def, hint) {
     return new Promise((resolve) => {
-      const root = this.shadowRoot, old = root.querySelector('.ask'); if (old) old.remove();
+      const root = this.shadowRoot, old = root.querySelector('.ask'); if (old) old._gone ? old._gone() : old.remove();
       const box = document.createElement('div'); box.className = 'ask';
       box.innerHTML = `<form class="askcard"><label class="sec" for="maep-ask">${esc(label)}</label>${hint ? `<span class="askhint">${esc(hint)}</span>` : ''}
         <input id="maep-ask" type="text" autocomplete="off" enterkeyhint="done" value="${esc(def || '')}">
@@ -2474,25 +3248,31 @@ class MAEasyPlayerCard extends HTMLElement {
   }
 
   /* In-card multiple-choice box: resolves to the picked value, or '' for Cancel / a tap outside. */
-  _askChoice(label, opts, hint, noCancel) {
+  _askChoice(label, opts, hint, noCancel, pic) {
     return new Promise((resolve) => {
-      const root = this.shadowRoot, old = root.querySelector('.ask'); if (old) old.remove();
+      const root = this.shadowRoot, old = root.querySelector('.ask'); if (old) old._gone ? old._gone() : old.remove();
       const box = document.createElement('div'); box.className = 'ask';
-      box.innerHTML = `<div class="askcard"><span class="askq">${esc(label)}</span>${hint ? `<span class="askhint">${esc(hint)}</span>` : ''}
+      box.innerHTML = `<div class="askcard">${pic ? `<div class="askitem">${pic}<div><span class="askq">${esc(label)}</span>${hint ? `<span class="askhint">${esc(hint)}</span>` : ''}</div></div>` : `<span class="askq">${esc(label)}</span>${hint ? `<span class="askhint">${esc(hint)}</span>` : ''}`}
         <div class="row wrap askbtns">${noCancel || (opts.length === 1 && opts[0][0] === '') ? '' : '<button type="button" class="pill sm" data-x="">' + T_('Cancel') + '</button>'}${opts.map(([v, l, c]) => `<button type="button" class="pill sm ${c || ''}" data-x="${esc(v)}">${esc(l)}</button>`).join('')}</div></div>`;
       let fin = false;
       const done = (v) => { if (fin) return; fin = true; box.remove(); resolve(v); };
-      box.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('[data-x]'); if (b) done(b.dataset.x); else if (e.target === box) done(''); });
+      box._gone = () => done(''); /* another dialog took its place */
+      box.addEventListener('click', (e) => {
+        e.stopPropagation();
+        /* Lifting the finger after a long press must not pick something in the menu it opened, or close it. */
+        if (this._suppressClick) { this._suppressClick = false; return; }
+        const b = e.target.closest('[data-x]'); if (b) done(b.dataset.x); else if (e.target === box) done('');
+      });
       root.appendChild(box);
     });
   }
 
   /* ---------------- Up next settings (Smart fades, Autoplay) ---------------- */
   _qsShow() { return this._config.queue_settings !== false && !!this._mqEntry && !this._config.display_only && !!this._qState; }
-  async _loadQState(qid) {
+  async _loadQState(qid, known) {
     if (!qid || !this._mqEntry || this._config.queue_settings === false) return;
     try {
-      const q = await this._ma('player_queues/get', { queue_id: qid });
+      const q = known || await this._ma('player_queues/get', { queue_id: qid });
       if (!q) return;
       this._qQid = qid;
       const st = { crossfade: !!q.crossfade_enabled, autoplay: !!(q.autoplay_enabled || q.dont_stop_the_music_enabled) };
@@ -2546,6 +3326,47 @@ class MAEasyPlayerCard extends HTMLElement {
     } catch (e) { it.fav = !on; this._sig = null; this._onHass(); this._toast(T_('Couldn’t change the favorite: {0}', (e && e.message) || e), true); }
   }
 
+  /* ---------------- add to a playlist ---------------- */
+  /* add_to_playlist (default true): a plus beside the heart puts the current song into one of your playlists. */
+  _plShow() { return this._config.add_to_playlist !== false && !!this._mqEntry && !this._config.display_only; }
+  async _plAdd() {
+    const s = this._st(this._player), m = s && this._nowMeta(s), uri = m && (m.uri || s.attributes.media_content_id);
+    if (!uri) return;
+    let list;
+    try { list = (await this._ma('music/playlists/library_items', { limit: 500, order_by: 'sort_name' })) || []; }
+    catch (e) { this._toast(T_('Couldn’t load playlists'), true); return; }
+    /* Only playlists Music Assistant can change, and that take songs. */
+    list = list.filter((p) => p.is_editable && !p.is_dynamic && (!p.supported_mediatypes || !p.supported_mediatypes.length || p.supported_mediatypes.includes('track')));
+    const pick = await this._askPlaylist(m.title, list);
+    if (!pick) return;
+    let id = pick, name = (list.find((p) => String(p.item_id) === pick) || {}).name;
+    try {
+      if (pick === 'new') {
+        name = await this._askName(T_('Name this playlist'), ''); if (!name) return;
+        const pl = await this._ma('music/playlists/create_playlist', { name });
+        id = pl && pl.item_id; if (id == null) throw new Error(T_('Music Assistant didn’t return the new playlist'));
+        this._lib.playlists = null;
+      }
+      /* Music Assistant adds it in the background and skips songs the playlist already has. */
+      await this._ma('music/playlists/add_playlist_tracks', { db_playlist_id: String(id), uris: [uri] });
+      this._toast(T_('Adding “{0}” to “{1}”', m.title, name));
+    } catch (e) { this._toast(T_('Couldn’t add the song: {0}', (e && e.message) || e), true); }
+  }
+  /* In-card playlist picker: resolves to the playlist's id, 'new', or '' when closed. */
+  _askPlaylist(title, list) {
+    return new Promise((resolve) => {
+      const root = this.shadowRoot, old = root.querySelector('.ask'); if (old) old._gone ? old._gone() : old.remove();
+      const box = document.createElement('div'); box.className = 'ask';
+      box.innerHTML = `<div class="askcard"><span class="askq">${esc(T_('Add “{0}” to which playlist?', title))}</span>
+        <div class="plpick"><button type="button" class="plrow" data-x="new"><span class="qart plnew">${I.plus}</span><b>${T_('New playlist')}</b></button>${list.map((p) => { const img = this._imgOf(p); return `<button type="button" class="plrow" data-x="${esc(p.item_id)}"><span class="qart" style="background:${gradFor(p.name)}">${img ? `<img loading="lazy" ${this._src(img, p.uri)} data-uri="${esc(p.uri || '')}" alt="">` : ''}</span><b>${esc(p.name)}</b></button>`; }).join('')}</div>
+        <div class="row askbtns"><button type="button" class="pill sm" data-x="">${T_('Cancel')}</button></div></div>`;
+      let fin = false;
+      const done = (v) => { if (fin) return; fin = true; box.remove(); resolve(v); };
+      box.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('[data-x]'); if (b) done(b.dataset.x); else if (e.target === box) done(''); });
+      root.appendChild(box);
+    });
+  }
+
   /* The long-press menu on a tile. */
   async _itemMenu(t) {
     this._menuAt = Date.now();
@@ -2565,15 +3386,20 @@ class MAEasyPlayerCard extends HTMLElement {
     if (type === 'artist' && this._config.artist_tap === 'play') opts.push(['open', T_('Show their albums')]);
     if ((type === 'album' && !this._albumTapOn()) || (type === 'playlist' && this._config.playlist_tap === 'play')) opts.push(['songs', T_('Show the songs')]);
     if (canFav) opts.push(['fav', fav ? T_('Remove from favorites') : T_('Add to favorites')]);
-    const v = await this._askChoice(name, opts);
+    /* Cover and artist beside the name, so a title like "×" can't be taken for a close button. */
+    const im = t.querySelector('img'), src = im && !im.classList.contains('broken') && im.naturalWidth ? im.currentSrc || im.src : '', sub = t.querySelector('.tsub');
+    const kind = { artist: 'Artist', album: 'Album', playlist: 'Playlist', radio: 'Radio', audiobook: 'Audiobook' }[type];
+    const hint = [kind ? T_(kind) : '', sub ? sub.textContent.trim() : ''].filter(Boolean).join(' · ');
+    const v = await this._askChoice(name, opts, hint, false, `<span class="askpic${type === 'artist' ? ' round' : ''}" style="background:${gradFor(name)}">${src ? `<img src="${esc(src)}" alt="">` : ''}</span>`);
     if (!v) return;
-    if (v === 'open') { this._openArtist(uri, name, t.querySelector('img') && t.querySelector('img').src); return; }
-    if (v === 'songs') { const sb = t.querySelector('.tsub'); this._openAlbum(uri, name, t.querySelector('img') && t.querySelector('img').src, sb ? sb.textContent : ''); return; }
+    if (v === 'open') { this._openArtist(uri, name, this._imgUrl(t)); return; }
+    if (v === 'songs') { const sb = t.querySelector('.tsub'); this._openAlbum(uri, name, this._imgUrl(t), sb ? sb.textContent : ''); return; }
     if (v === 'fav') { this._favSet(uri, type, !fav); return; }
     const P = this._player;
     if (!P) { this._toast(T_('Choose a speaker first'), true); this._view = 'speakers'; this._renderAll(); return; }
     if (v === 'shuffle') { try { await this._svc('media_player', 'shuffle_set', { shuffle: true }, { entity_id: P }); } catch (e) { /* play anyway */ } }
     const enq = v === 'next' ? 'next' : v === 'add' ? 'add' : null;
+    if (enq && this._mayCollect(P)) { this._collect(P, uri, name, enq === 'next', type); return; }
     this._playItem(uri, type, name, enq || undefined);
     if (!enq) { this._view = 'now'; this._renderAll(); setTimeout(() => this._loadQueue(), 2500); }
     else setTimeout(() => this._loadQueue(), 1500);
@@ -2661,11 +3487,79 @@ class MAEasyPlayerCard extends HTMLElement {
   async _loadPods(tab, force) {
     const P = this._pod, key = tab === 'books' ? 'books' : 'shows';
     if (!force && P[key] && Date.now() - (P[key + 'At'] || 0) < 600000) return;
-    if (!this._mqEntry) { P[key] = []; this._renderPods(); return; }
-    try { P[key] = ((await this._ma('music/' + (tab === 'books' ? 'audiobooks' : 'podcasts') + '/library_items', { limit: 500, order_by: 'sort_name' })) || []).filter((x) => x && x.uri); }
-    catch (e) { P[key] = []; this._toast(tab === 'books' ? T_('Couldn’t load audiobooks') : T_('Couldn’t load podcasts'), true); }
+    if (!this._mqEntry) { P[key] = []; P[key + 'At'] = Date.now(); this._renderPods(); return; }
+    if (tab === 'books') { await this._loadBooks(); return; }
+    try { P[key] = ((await this._ma('music/podcasts/library_items', { limit: 500, order_by: 'sort_name' })) || []).filter((x) => x && x.uri); }
+    catch (e) { P[key] = []; this._toast(T_('Couldn’t load podcasts'), true); }
     P[key + 'At'] = Date.now();
     this._renderPods();
+  }
+  /* The audiobooks, and which of them were started, last heard first. Reloaded quietly when the page is opened again. */
+  async _loadBooks() {
+    const P = this._pod;
+    if (P.booksBusy) return; P.booksBusy = true;
+    try {
+      const [all, going] = await Promise.all([
+        this._ma('music/audiobooks/library_items', { limit: 500, order_by: 'sort_name' }),
+        this._ma('music/in_progress_items', { limit: 100 }).catch(() => []), /* older Music Assistant: no order, the rest still works */
+      ]);
+      P.books = (all || []).filter((x) => x && x.uri);
+      P.going = (going || []).filter((x) => x && x.media_type === 'audiobook').map((x) => x.uri);
+    } catch (e) { if (!P.books) { P.books = []; this._toast(T_('Couldn’t load audiobooks'), true); } }
+    P.booksAt = Date.now(); P.booksBusy = false;
+    if (this._view === 'podcasts' && P.tab === 'books' && !P.show && !P.book) this._renderPods();
+  }
+  /* Seconds into a started audiobook; 0 if it wasn't started or is finished. */
+  _bookAt(it) {
+    const at = (+it.resume_position_ms || 0) / 1000, dur = +it.duration || 0;
+    return !it.fully_played && at > 10 && (!dur || at < dur - 15) ? at : 0;
+  }
+  _booksGoing() {
+    const P = this._pod, rank = (x) => { const i = (P.going || []).indexOf(x.uri); return i < 0 ? 1e6 : i; };
+    return (P.books || []).filter((x) => this._bookAt(x)).sort((a, b) => rank(a) - rank(b));
+  }
+  /* Authors and narrators come as plain names or as artists, depending on the source. */
+  _people(l) { return (l || []).map((x) => (typeof x === 'string' ? x : x && x.name)).filter(Boolean).join(', '); }
+  /* Audiobook page: cover, narrator and length, to go on listening or start over. */
+  async _openBook(uri, name) {
+    const P = this._pod, B = P.book = (P.books || []).find((x) => x.uri === uri) || { uri, name };
+    P.booksTop = this._lzScroller().scrollTop;
+    this._renderView(); this._pageTop();
+    try {
+      const it = await this._ma('music/item_by_uri', { uri });
+      if (it && it.uri) Object.assign(B, { metadata: it.metadata || B.metadata, authors: it.authors || B.authors, narrators: it.narrators || B.narrators, publisher: it.publisher || B.publisher, duration: it.duration || B.duration, fully_played: it.fully_played, resume_position_ms: it.resume_position_ms });
+    } catch (e) { /* the list already has the main details */ }
+    if (this._view === 'podcasts' && P.book === B) this._renderPods();
+  }
+  _htmlBook(b) {
+    const img = this._imgOf(b), dur = +b.duration || 0, at = this._bookAt(b), who = this._people(b.authors), read = this._people(b.narrators);
+    const d = b.metadata && b.metadata.release_date, year = d ? new Date(d).getFullYear() : 0;
+    const len = [dur ? T_('Length: {0}', lenLabel(dur)) : '', b.fully_played ? T_('Played') : ''].filter(Boolean).join(' · ');
+    const src = [b.publisher, year || ''].filter(Boolean).join(' · ');
+    const btn = (a, icon, label, cls) => `<button class="pill ${cls}" data-a="${a}" data-uri="${esc(b.uri)}" data-n="${esc(b.name)}">${icon}<span>${label}</span></button>`;
+    return `<div class="libhead"><button class="pill sm" data-a="bookback">${I.back}<span>${T_('Audiobooks')}</span></button></div>
+      <section class="pshow book">
+        <span class="pimg" style="background:${gradFor(b.name)}">${I.book}${img ? `<img ${this._src(img, b.uri)} data-uri="${esc(b.uri)}" alt="">` : ''}</span>
+        <div class="ptxt"><h3>${esc(b.name)}</h3>${who ? `<span class="bauth">${esc(who)}</span>` : ''}
+          ${read ? `<span class="muted">${esc(T_('Read by {0}', read))}</span>` : ''}${len ? `<span class="muted">${esc(len)}</span>` : ''}${src ? `<span class="muted sm">${esc(src)}</span>` : ''}
+          ${at && dur ? `<div class="bprog"><span class="eprog"><i style="width:${Math.min(100, Math.round((at / dur) * 100))}%"></i></span><small>${esc(T_('{0} left', lenLabel(dur - at)))}</small></div>` : ''}
+          <div class="row wrap">${btn('bookplay', I.play, at ? T_('Continue listening') : T_('Play audiobook'), 'green')}${at ? btn('bookover', I.restart, T_('Start from the beginning'), '') : ''}</div></div>
+      </section>`;
+  }
+  /* Music Assistant picks up a book where it was left by itself; starting over has to be asked for. */
+  async _bookOver(uri, name) {
+    const P = this._player, b = this._pod.book || {}, at = this._bookAt(b);
+    if (!await this._askChoice(T_('Start from the beginning?'), [['over', T_('Start from the beginning'), 'green']], T_('You’re {0} into this audiobook. Music Assistant won’t remember that spot any more.', lenLabel(at)))) return;
+    this._pod.booksAt = 0;
+    this._view = 'now'; this._renderAll(); setTimeout(() => this._loadQueue(), 2500);
+    try {
+      if (!(this._entToPid && this._entToPid[P])) await this._loadPlayers();
+      const d = { queue_id: this._entToPid[P], media: [uri], option: 'replace' };
+      await this._prep(P);
+      try { await this._ma('player_queues/play_media', Object.assign({ start_position: 0 }, d)); }
+      catch (e) { await this._ma('player_queues/play_media', Object.assign({ start_from_beginning: true }, d)); } /* before start_position existed */
+      this._toast(T_('Playing {0}', name));
+    } catch (e) { this._problem(e, 'audiobook'); }
   }
   async _openShow(id, prov, name) {
     const P = this._pod;
@@ -2691,15 +3585,16 @@ class MAEasyPlayerCard extends HTMLElement {
   _renderPods() {
     if (this._view !== 'podcasts') return;
     const el = this._$('.view'), top = el.scrollTop;
-    el.innerHTML = this._htmlPodcasts(); el.scrollTop = top;
+    el.innerHTML = this._htmlPodcasts(); this._lzMount('podcasts'); el.scrollTop = top; this._lzSync();
   }
-  _ptile(it, book) {
-    const img = this._imgOf(it) || this._podArt(it.name), dur = +it.duration || 0, res = (+it.resume_position_ms || 0) / 1000;
-    const pct = book && dur && res && !it.fully_played ? Math.min(100, Math.round((res / dur) * 100)) : 0;
-    const sub = book ? ((it.authors || []).map((x) => x && x.name).filter(Boolean).join(', ') || it.publisher || '') : (it.publisher || '');
+  /* left: show how much is left instead of the author. */
+  _ptile(it, book, left) {
+    const img = this._imgOf(it) || (book ? '' : this._podArt(it.name)), dur = +it.duration || 0, res = book ? this._bookAt(it) : 0;
+    const pct = dur && res ? Math.min(100, Math.round((res / dur) * 100)) : 0;
+    const sub = (left && dur && res && T_('{0} left', lenLabel(dur - res))) || (book && this._people(it.authors)) || it.publisher || '';
     const data = book ? `data-a="playitem" data-uri="${esc(it.uri)}" data-t="audiobook" data-n="${esc(it.name)}"` : `data-a="podopen" data-id="${esc(it.item_id)}" data-p="${esc(it.provider || 'library')}" data-n="${esc(it.name)}"`;
     return `<button class="tile" ${data}>
-      <span class="img" style="background:${gradFor(it.name)}">${img ? `<img loading="lazy" src="${esc(img)}" alt=""${book ? '' : ` data-pod="${esc(it.name)}"`}>` : `<span class="ticon">${book ? I.book : I.podcast}</span>`}${book ? `<span class="tplay">${I.play}</span>` : ''}${pct ? `<span class="tprog"><i style="width:${pct}%"></i></span>` : ''}</span>
+      <span class="img" style="background:${gradFor(it.name)}">${img ? `<img loading="lazy" ${book ? this._src(img, it.uri) : `src="${esc(img)}" data-pod="${esc(it.name)}"`} alt="">` : `<span class="ticon">${book ? I.book : I.podcast}</span>`}${book ? `<span class="tplay" data-a="tileplay" role="button" aria-label="${esc(T_('Play {0}', it.name))}">${I.play}</span>` : ''}${pct ? `<span class="tprog"><i style="width:${pct}%"></i></span>` : ''}</span>
       <span class="tname">${esc(it.name)}</span>${sub ? `<span class="tsub">${esc(sub)}</span>` : ''}</button>`;
   }
   _htmlPodcasts() {
@@ -2728,15 +3623,22 @@ class MAEasyPlayerCard extends HTMLElement {
         </section>
         <span class="sec">${T_('Episodes · newest first · tap to play')}</span>${rows}`;
     }
+    if (P.book) return this._htmlBook(P.book);
     const tab = P.tab === 'books' && this._bookCount ? 'books' : 'podcasts';
     const items = tab === 'books' ? P.books : P.shows;
-    if (!items) this._loadPods(tab);
+    if (!items || (tab === 'books' && Date.now() - (P.booksAt || 0) > 60000)) this._loadPods(tab, true);
     const tabs = this._bookCount && this._podCount !== 0
       ? `<div class="row"><button class="pill sm ${tab === 'podcasts' ? 'sel' : ''}" data-a="podtab" data-s="podcasts">${I.podcast}<span>${T_('Podcasts')}</span></button><button class="pill sm ${tab === 'books' ? 'sel' : ''}" data-a="podtab" data-s="books">${I.book}<span>${T_('Audiobooks')}</span></button></div>` : '';
-    const head = `<div class="libhead"><span class="sec">${tab === 'books' ? T_('Audiobooks · tap to play or pick up where you stopped') : T_('Your podcasts · tap a show for its episodes')}</span>${tabs}</div>`;
+    const head = `<div class="libhead"><span class="sec">${tab === 'books' ? T_('Your audiobooks · tap one to open it') : T_('Your podcasts · tap a show for its episodes')}</span>${tab === 'books' ? `<div class="row wrap">${tabs}${this._rowsBtn()}</div>` : tabs}</div>`;
     if (!items) return head + '<div class="loading">' + T_('Loading…') + '</div>';
     if (!items.length) return head + `<p class="muted">${tab === 'books' ? T_('No audiobooks in Music Assistant yet.') : T_('No podcasts yet. Add shows in Music Assistant, or find them with Search.')}</p>`;
-    return head + `<div class="grid">${items.map((it) => this._ptile(it, tab === 'books')).join('')}</div>`;
+    const lz = tab === 'books' && this._navOn('podcasts'); if (lz) this._lzBooks(items);
+    const gc = tab === 'books' && this._rowsOn() ? 'grid asrows' : 'grid';
+    const grid = lz ? `<div class="lzbox"><div class="${gc} lzg"></div></div>` : `<div class="${gc}">${items.map((it) => this._ptile(it, tab === 'books')).join('')}</div>`;
+    if (tab !== 'books') return head + grid;
+    const going = this._booksGoing().slice(0, 6);
+    return head + (going.length ? `<h3 class="sec">${T_('Continue listening')}</h3><div class="grid">${going.map((it) => this._ptile(it, true, true)).join('')}</div><h3 class="sec">${T_('All audiobooks')}</h3>` : '') +
+      grid;
   }
   _playEp(uri, name) {
     const P = this._player;
@@ -2898,6 +3800,16 @@ class MAEasyPlayerCard extends HTMLElement {
     /* The whole queue, including songs that already played. */
     let list = [];
     try { const r = await this._svc('mass_queue', 'get_queue_items', { entity: P, limit_before: 500, limit_after: 500 }, null, true); list = (r && r[P]) || []; } catch (e) { /* fall back to Up next */ }
+    const aq = st && st.attributes.active_queue;
+    if (aq) {
+      try {
+        const q = await this._ma('player_queues/get', { queue_id: aq });
+        if (q && this._qStale(list, q)) {
+          const raw = await this._ma('player_queues/items', { queue_id: aq, limit: 500, offset: Math.max(0, (q.current_index || 0) - 250) });
+          if (raw && raw.length) list = raw.map((it) => this._qItem(it));
+        }
+      } catch (e) { /* keep mass_queue's list */ }
+    }
     const ci = list.findIndex((it) => it.media_content_id === curId);
     let picked;
     if (ci < 0) { await this._loadQueue(); picked = [curId].concat(this._queue.map((it) => it.media_content_id)); mf = null; }
@@ -2955,7 +3867,8 @@ class MAEasyPlayerCard extends HTMLElement {
         off(); this._itemMenu(t);
         /* Swallow only the click that ends this press; it may land on the menu instead, so don't let it linger. */
         this._suppressClick = true;
-        window.addEventListener('pointerup', () => setTimeout(() => { this._suppressClick = false; }, 80), { once: true });
+        const end = () => { window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); setTimeout(() => { this._suppressClick = false; }, 80); };
+        window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
       }, 550);
       return;
     }
@@ -2963,31 +3876,44 @@ class MAEasyPlayerCard extends HTMLElement {
     if (!b) return;
     clearTimeout(this._pressT);
     this._pressT = setTimeout(() => {
+      /* Swallow only the click that ends this press (see the tile menu above). */
       this._suppressClick = true;
+      const end = () => { window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); setTimeout(() => { this._suppressClick = false; }, 80); };
+      window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
       const i = +b.dataset.i, cfgN = (this._config.presets || []).length;
       if (i < cfgN) { this._toast(T_('That group is set in the card config')); return; }
       const saved = lsGet('maep.presets', []); const p = saved[i - cfgN];
-      if (p && confirm(T_('Delete the one-tap group “{0}”?', p.name))) { saved.splice(i - cfgN, 1); lsSet('maep.presets', saved); this._renderView(); }
+      /* Asked inside the card: kiosk browsers on wall tablets often don't show the browser's own confirm box. */
+      if (p) this._askChoice(T_('Delete the one-tap group “{0}”?', p.name), [['del', T_('Delete'), 'red']]).then((v) => {
+        if (v !== 'del') return;
+        const l = lsGet('maep.presets', []), k = l.findIndex((x, j) => j >= i - cfgN && JSON.stringify(x) === JSON.stringify(p));
+        if (k >= 0) { l.splice(k, 1); lsSet('maep.presets', l); }
+        if (this._view === 'speakers') this._renderView();
+      });
     }, 650);
   }
 
   _onClick(e) {
     const b = e.target.closest && e.target.closest('[data-a]');
+    /* A swiped song is waiting for Remove: a tap anywhere else in the list just puts it back. */
+    if (this._qOpen && !(b && b.classList.contains('qbin')) && Date.now() - (this._swipeEnd || 0) >= 400) {
+      const inList = e.target.closest && e.target.closest('.qlist'); this._qOpen = null; this._renderTray(); if (inList) return;
+    }
     /* In full screen, a tap anywhere that isn't a control brings the menus back. */
     if (!b && this._fs) { this._setFs(false); return; }
     if (!b) return;
     if (this._suppressClick) { this._suppressClick = false; return; }
     /* The click that ends a drag can land on another control (e.g. play/pause under the progress bar): ignore it. */
-    if (Date.now() - Math.max(this._seekDragEnd || 0, this._volDragEnd || 0, this._swipeEnd || 0) < 400) return;
+    if (Date.now() - Math.max(this._seekDragEnd || 0, this._volDragEnd || 0, this._swipeEnd || 0, this._lnEnd || 0) < 400) return;
     const a = b.dataset.a, P = this._player, H = this._hass;
     const tgt = { entity_id: P };
     switch (a) {
       case 'view':
-        this._setFs(false); this._view = b.dataset.v; this._focusSearch = this._view === 'search';
+        this._setFs(false); this._lzLast = null; this._view = b.dataset.v; this._focusSearch = this._view === 'search';
         if (this._view === 'discover' && this._disc) this._disc.genre = null;
-        if (this._view === 'podcasts') this._pod.show = null;
+        if (this._view === 'podcasts') this._pod.show = this._pod.book = null;
         if (this._view === 'speakers' && (!this._playersAt || Date.now() - this._playersAt > 30000)) this._loadPlayers().then(() => { if (this._view === 'speakers') this._renderView(); });
-        this._renderAll(); if (this._view === 'now') this._loadQueue();
+        this._renderAll(); this._pageTop(); if (this._view === 'now') this._loadQueue();
         break;
       case 'playpause': if (P) {
         /* Send what the button shows (not a toggle), so a quick second tap can't undo the first before HA catches up. */
@@ -2998,6 +3924,14 @@ class MAEasyPlayerCard extends HTMLElement {
         this._sig = null; this._onHass();
         this._do((starting ? this._prep(P) : Promise.resolve()).then(() => this._svc('media_player', starting ? 'media_play' : 'media_pause', {}, tgt)));
       } break;
+      case 'spplay': { const se = b.dataset.e, ss = this._st(se); if (!ss) break;
+        const go = !this._isPlaying(ss);
+        this._opt = { e: se, play: go, at: Date.now() };
+        if (go) delete this._pz[se]; else { this._pz[se] = Date.now(); this._pzPos[se] = this._posNow(ss); }
+        delete this._stopAt[se];
+        this._sig = null; this._spSig = null; this._onHass();
+        this._do((go ? this._prep(se) : Promise.resolve()).then(() => this._svc('media_player', go ? 'media_play' : 'media_pause', {}, { entity_id: se })));
+        break; }
       case 'next': if (P) this._do(this._svc('media_player', 'media_next_track', {}, tgt)); break;
       case 'prev': if (P) this._do(this._svc('media_player', 'media_previous_track', {}, tgt)); break;
       case 'stop': this._lastMeta = null; if (P) { this._stopAt[P] = Date.now(); delete this._pz[P]; this._opt = null; this._queue = []; this._sig = null; this._onHass(); this._renderTray(); this._do(this._svc('media_player', 'media_stop', {}, tgt), T_('Stopped')); } break;
@@ -3065,11 +3999,13 @@ class MAEasyPlayerCard extends HTMLElement {
         else if (c.entity) this._do(this._svc('homeassistant', 'toggle', {}, { entity_id: c.entity }));
         break;
       }
-      case 'queue': this._queueOpen = !this._queueOpen; this._renderTray(); if (this._queueOpen) this._loadQueue(); break;
+      case 'queue': this._queueOpen = !this._queueOpen; this._qOpen = null; this._renderTray(); if (this._queueOpen) this._loadQueue(); break;
       case 'clearq': if (P && this._mqEntry) this._do(this._clearQueue(), T_('Queue cleared')); break;
-      case 'qplay': this._prep(P).then(() => this._svc('mass_queue', 'play_queue_item', { entity: this._queueEnt || P, queue_item_id: b.dataset.id })).catch((err) => this._problem(err, 'track')); break;
-      case 'qdel': this._queue = this._queue.filter((x) => x.queue_item_id !== b.dataset.id); this._renderTray();
-        this._do(this._svc('mass_queue', 'remove_queue_item', { entity: this._queueEnt || P, queue_item_id: b.dataset.id })); break;
+      case 'qplay': this._qPlay(P, b.dataset.id).catch((err) => this._problem(err, 'track')); break;
+      case 'qdel': this._qRemove(b.dataset.id); break;
+      case 'macheck': this._maCheck().then(() => { if (this._maDown) this._toast(T_('Still not reachable'), true); }); break;
+      case 'pladd': this._plAdd(); break;
+      case 'rows': lsSet('maep.rows', !this._rowsOn()); if (this._view === 'podcasts') this._renderPods(); else this._renderView(); break;
       case 'genre': this._openGenre(b.dataset.id); break;
       case 'gplay': this._playGenre(b.dataset.id, b.dataset.n); break;
       case 'aplay': if (!P) { this._toast(T_('Choose a speaker first'), true); this._view = 'speakers'; this._renderAll(); break; }
@@ -3095,8 +4031,9 @@ class MAEasyPlayerCard extends HTMLElement {
         break;
       }
       case 'playitem': {
-        if (b.dataset.t === 'artist' && this._config.artist_tap !== 'play') { this._openArtist(b.dataset.uri, b.dataset.n, b.querySelector('img') && b.querySelector('img').src); break; }
-        if ((b.dataset.t === 'album' && this._albumTapOn()) || (b.dataset.t === 'playlist' && this._config.playlist_tap !== 'play')) { const sb = b.querySelector('.tsub'); this._openAlbum(b.dataset.uri, b.dataset.n, b.querySelector('img') && b.querySelector('img').src, sb ? sb.textContent : ''); break; }
+        if (b.dataset.t === 'audiobook' && this._view === 'podcasts') { this._openBook(b.dataset.uri, b.dataset.n); break; }
+        if (b.dataset.t === 'artist' && this._config.artist_tap !== 'play') { this._openArtist(b.dataset.uri, b.dataset.n, this._imgUrl(b)); break; }
+        if ((b.dataset.t === 'album' && this._albumTapOn()) || (b.dataset.t === 'playlist' && this._config.playlist_tap !== 'play')) { const sb = b.querySelector('.tsub'); this._openAlbum(b.dataset.uri, b.dataset.n, this._imgUrl(b), sb ? sb.textContent : ''); break; }
         if (!P) { this._toast(T_('Choose a speaker first'), true); this._view = 'speakers'; this._renderAll(); break; }
         if (this._search.q.trim() && this._view === 'search') this._remember(this._search.q);
         this._playItem(b.dataset.uri, b.dataset.t, b.dataset.n);
@@ -3105,28 +4042,27 @@ class MAEasyPlayerCard extends HTMLElement {
       }
       case 'enqueue': if (P) {
         const nx = b.dataset.q === 'next';
-        this._playItem(b.dataset.uri, 'track', b.dataset.n, nx ? 'next' : 'add').then(() => setTimeout(() => this._loadQueue(), 1000));
+        if (this._mayCollect(P)) this._collect(P, b.dataset.uri, b.dataset.n, nx);
+        else this._playItem(b.dataset.uri, 'track', b.dataset.n, nx ? 'next' : 'add').then(() => setTimeout(() => this._loadQueue(), 1000));
       } break;
       case 'fav': this._favToggle(); break;
       case 'libfav': { const v = this._view; this._libFav[v] = !this._libFav[v]; this._lib[v] = null; this._renderView(); this._loadLib(v); break; }
       case 'power': this._powerSet(b.dataset.e); break;
       case 'skip': if (P) { const ss = this._st(P), d = +ss.attributes.media_duration || 0; let to = this._posNow(ss) + (+b.dataset.d); to = Math.max(0, d ? Math.min(d - 1, to) : to); this._do(this._seek(P, to)); } break;
       case 'transcript': this._trOn = !this._trOn; lsSet('maep.transcript', this._trOn); this._renderView(); break;
-      case 'podtab': this._pod.tab = b.dataset.s; this._renderPods(); break;
+      case 'podtab': this._pod.tab = b.dataset.s; this._lzLast = null; this._renderPods(); this._$('.view').scrollTop = 0; this._lzSync(); break;
       case 'podopen': this._openShow(b.dataset.id, b.dataset.p || 'library', b.dataset.n); break;
       case 'podback': this._pod.show = null; this._renderPods(); this._$('.view').scrollTop = 0; break;
+      case 'bookback': { const pd = this._pod; pd.book = null; this._renderPods(); this._lzScroller().scrollTop = pd.booksTop || 0; this._lzSync(); break; }
+      case 'bookplay': case 'bookover':
+        if (!P) { this._toast(T_('Choose a speaker first'), true); this._view = 'speakers'; this._renderAll(); break; }
+        if (a === 'bookover') { this._bookOver(b.dataset.uri, b.dataset.n); break; }
+        this._playItem(b.dataset.uri, 'audiobook', b.dataset.n); this._pod.booksAt = 0; this._view = 'now'; this._renderAll(); setTimeout(() => this._loadQueue(), 2500); break;
       case 'epplay': this._playEp(b.dataset.uri, b.dataset.n); break;
       case 'epmore': this._pod.epN = (this._pod.epN || 60) + 100; this._renderPods(); break;
       case 'recent': { const q = b.dataset.q; this._search.q = q; const inp = this.shadowRoot.getElementById('maep-q'); if (inp) inp.value = q; this._runSearch(); break; }
       case 'recentdel': lsSet('maep.recent', this._recent().filter((x) => x !== b.dataset.q)); this._refreshResults(); break;
       case 'recentclear': lsSet('maep.recent', []); this._refreshResults(); break;
-      case 'qup': case 'qdown': {
-        const id = b.dataset.id, i = this._queue.findIndex((x) => x.queue_item_id === id), j = a === 'qup' ? i - 1 : i + 1;
-        if (i < 0 || j < 0 || j >= this._queue.length) break;
-        const q = this._queue.slice(); [q[i], q[j]] = [q[j], q[i]]; this._queue = q; this._renderTray();
-        this._do(this._svc('mass_queue', a === 'qup' ? 'move_queue_item_up' : 'move_queue_item_down', { entity: this._queueEnt || P, queue_item_id: id }).catch((err) => { this._loadQueue(); throw err; }));
-        break;
-      }
       case 'qset': this._qSet(b.dataset.k); break;
       case 'info': { const t = MAEP_INFO[b.dataset.i]; if (t) this._askChoice(T_(t[0]), [['', T_('OK'), 'green']], T_(t[1])); break; }
       case 'sleep': this._sleepOpen(); break;
@@ -3148,7 +4084,7 @@ class MAEasyPlayerCard extends HTMLElement {
       case 'savepreset': {
         const added = this._addedMembers(P); if (!added.length) break;
         this._askName(T_('Name this group (e.g. "Downstairs")'), '').then((name) => {
-          if (name) { const saved = lsGet('maep.presets', []); saved.push({ name, leader: P, members: added }); lsSet('maep.presets', saved); this._renderView(); this._toast(T_('Saved “{0}”', name)); }
+          if (name) { const saved = lsGet('maep.presets', []).filter((x) => x.name !== name); saved.push({ name, leader: P, members: added }); /* the same name again replaces the old one */ lsSet('maep.presets', saved); this._renderView(); this._toast(T_('Saved “{0}”', name)); }
         });
         break;
       }
@@ -3222,7 +4158,7 @@ h3.sec{margin-top:10px}
 .loading{padding:40px;text-align:center;color:var(--mut)}
 /* now playing */
 .np{position:relative;overflow:hidden;flex:1;min-height:var(--maep-npminh,560px);border-radius:34px;border:1px solid rgba(255,255,255,.14);background:#0A0C16;display:flex;flex-wrap:wrap;align-items:stretch;flex-wrap:nowrap;gap:44px;padding:32px 36px}
-.wash{position:absolute;inset:-30%;opacity:.55;filter:blur(60px);pointer-events:none;transition:background 1s}
+.wash{position:absolute;inset:-30%;opacity:.55;filter:blur(60px);pointer-events:none}
 .wash.artbg{inset:-25%;opacity:1;filter:blur(var(--maep-blur,70px)) saturate(1.5) brightness(.5)}
 .art{position:relative;flex:none;align-self:stretch;aspect-ratio:1;max-width:56%;border-radius:30px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center}
 .art>svg{width:96px;height:96px}
@@ -3295,6 +4231,8 @@ img.broken{display:none}
 .tray{position:absolute;top:12px;right:12px;bottom:12px;width:360px;max-width:calc(100% - 24px);z-index:3;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:26px;border:1px solid rgba(255,255,255,.16);background:rgba(10,12,22,.84);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:-24px 0 60px -20px rgba(0,0,0,.8);transition:transform .35s ease,opacity .35s ease;transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
 .tray.open{transform:none;opacity:1;pointer-events:auto}
 .trayhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.colplay{flex:none;justify-content:center}
+.nowcol{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:17px;font-weight:600;margin-top:4px}.nowcol:empty{display:none}
 .trayhead .savebtn{padding:0 12px 0 10px;gap:6px}
 .trayhead h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(226,232,255,.8)}
 .qlist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
@@ -3322,8 +4260,8 @@ img.broken{display:none}
 .tplay{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border-radius:50%;background:rgba(10,12,22,.6);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
 .tplay svg{width:20px;height:20px}
 .tile:hover .tplay{opacity:1}
-.tile[data-t="album"] .tplay,.tile[data-t="playlist"] .tplay,.tile[data-t="artist"] .tplay{opacity:1;width:48px;height:48px;background:rgba(10,12,22,.78);color:#fff;border:1px solid rgba(255,255,255,.13);box-shadow:0 4px 14px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.tile[data-t="album"] .tplay svg,.tile[data-t="playlist"] .tplay svg,.tile[data-t="artist"] .tplay svg{width:22px;height:22px;margin-left:2px}
+.tile[data-t="album"] .tplay,.tile[data-t="playlist"] .tplay,.tile[data-t="artist"] .tplay,.tile[data-t="audiobook"] .tplay{opacity:1;width:48px;height:48px;background:rgba(10,12,22,.78);color:#fff;border:1px solid rgba(255,255,255,.13);box-shadow:0 4px 14px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tile[data-t="album"] .tplay svg,.tile[data-t="playlist"] .tplay svg,.tile[data-t="artist"] .tplay svg,.tile[data-t="audiobook"] .tplay svg{width:22px;height:22px;margin-left:2px}
 /* round artist pictures: the picture itself is clipped round, so the play button can sit in the corner on top */
 .img.round:has(.tplay[data-a]){overflow:visible}.img.round:has(.tplay[data-a]) img{border-radius:50%}
 .tile[data-t="artist"] .img.round .tplay{right:2px;bottom:2px;z-index:1}
@@ -3342,7 +4280,7 @@ img.broken{display:none}
 .ghead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .gsum{font-size:21px;font-weight:600;color:#fff}
 .spk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:14px}
-.scard{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0;min-height:84px;padding:12px 14px;border-radius:24px;border:var(--bd);background:var(--glass)}
+.scard{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:10px;min-width:0;min-height:84px;padding:12px 14px;border-radius:24px;border:var(--bd);background:var(--glass)}
 .scard.on{border-color:rgba(var(--grgb),.55);background:linear-gradient(150deg,rgba(var(--grgb),.24),rgba(255,255,255,.045) 60%)}
 .spick{flex:1 1 210px;min-width:0;display:flex;align-items:center;gap:14px;padding:0;border:none;background:transparent;text-align:left}
 .orb{flex:none;width:52px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;background:rgba(var(--grgb),.14);color:var(--g)}
@@ -3356,6 +4294,11 @@ img.broken{display:none}
 .stxt small{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:center;flex:0 1 auto;margin-left:auto;min-width:0}
 .tag{display:inline-flex;align-items:center;height:44px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.12)}
+.tag.sel{background:rgba(var(--grgb),.2);color:var(--gl)}
+.orb.pic{position:relative;overflow:hidden}.orb.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sctl{flex:1 1 100%;gap:10px;margin:0}
+.sctl .circ{font-size:22px;font-weight:500}
+.splay{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center}.splay svg{width:22px;height:22px}
 .tag.dash{background:transparent;border:1px dashed rgba(255,255,255,.25);color:var(--mut)}
 /* mini */
 .mini{display:flex;align-items:center;gap:16px;padding:10px 14px;border-radius:26px;border:1px solid rgba(var(--grgb),.35);background:linear-gradient(150deg,rgba(var(--grgb),.16),rgba(255,255,255,.05) 60%)}
@@ -3389,7 +4332,7 @@ img.broken{display:none}
 :host(.compact) .hrow{grid-auto-columns:140px}:host(.compact) .genres{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}:host(.compact) .gtile{min-height:80px}:host(.compact) .gtile b{font-size:17px}
 :host(.display) .rail,:host(.display) .top,:host(.display) .npbtns,:host(.display) .ctrls,:host(.display) .volrow,:host(.display) .tray,:host(.display) .mini{display:none!important}
 :host(.display) .wrap{gap:0}:host(.display) .main{gap:0}:host(.display) .np{pointer-events:none}
-:host(.display) .titles{margin-top:auto}:host(.display) .prog-wrap{margin-bottom:auto;margin-right:0}
+:host(.display) .titles{margin-top:auto}:host(.display) .prog-wrap{margin-bottom:0;margin-right:0}
 :host(.display) .title{font-size:44px}:host(.display) .artist{font-size:21px}:host(.display) .kicker{font-size:13px}
 .fsbtn{padding:0 14px}.fslbl{display:none}
 .fsexit{display:none;position:absolute;top:18px;right:18px;z-index:2;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(10,12,22,.35);color:rgba(236,240,255,.6);align-items:center;justify-content:center}
@@ -3442,9 +4385,25 @@ img.broken{display:none}
 .qset{display:inline-flex;align-items:center;gap:2px}
 .eqtgl.sm{height:38px;padding:0 5px 0 14px;font-size:14px}.eqtgl.sm i{width:40px;height:24px}.eqtgl.sm i::after{width:18px;height:18px}.eqtgl.sm.on i::after{transform:translateX(16px)}
 .infob{flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;color:rgba(226,232,255,.55);border-radius:999px;padding:0}.infob svg{width:20px;height:20px}
-.qmove{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
-.qmove i{display:block;width:34px;height:26px}
-.circ.sm{width:34px;height:26px;border-radius:10px}.circ.sm svg{width:18px;height:18px}
+.qrow{position:relative;flex:none;border-radius:16px}
+.qrow .qitem{touch-action:pan-y;gap:2px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.qgrip{flex:none;width:44px;height:48px;display:flex;align-items:center;justify-content:center;padding:0;border:none;background:transparent;color:rgba(226,232,255,.5);border-radius:12px;cursor:grab;touch-action:none}
+.qgrip svg{width:22px;height:22px}
+.sorting .qrow{transition:transform .18s ease}
+.sorting .qrow.held{transition:none;z-index:2;cursor:grabbing}
+.held .qitem{background:#2A2F45;box-shadow:0 16px 30px -10px rgba(0,0,0,.9)}.held .qgrip{color:#fff}
+.qbin{display:none;position:absolute;inset:0;align-items:center;justify-content:flex-end;gap:8px;padding-right:18px;border-radius:16px;background:rgba(248,113,113,.3);color:#fff;font-size:14px;font-weight:600}
+.qbin svg{width:20px;height:20px}
+.qrow.open .qbin{display:flex}
+.qbin.ask{left:auto;width:112px;padding:0;justify-content:center;border:none;font-family:inherit;background:#DC2626}
+.qrow.open .qitem{margin-right:118px}.qrow.open .qitem>.circ,.qrow.open .qgrip{display:none}
+.swiping{overflow:hidden}.swiping .qbin{display:flex}.swiping.go .qbin{background:#DC2626}
+.swiping .qitem{background:#1E2233}
+.plpick{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto}
+.plrow{flex:none;display:flex;align-items:center;gap:14px;min-height:58px;padding:6px 10px;border:none;border-radius:16px;background:rgba(255,255,255,.06);text-align:left}
+.plrow b{min-width:0;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plnew{display:flex;align-items:center;justify-content:center;background:rgba(var(--grgb),.16);color:var(--g)}.plnew svg{width:22px;height:22px}
+.np.down{display:flex!important;padding:24px!important}.np.down .empty{max-width:600px;margin:auto;padding:20px}.np.down h3{line-height:1.2}.np.down .empty svg{width:64px;height:64px;color:var(--mut)}.np.down p{margin:0 0 10px;font-size:17px;line-height:1.45;color:var(--mut)}
 .art.lyr{background:rgba(5,6,12,.55);border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 80px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12)}
 .lyrbox{position:absolute;inset:0;overflow-y:auto;padding:0 26px;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent)}
 .lyrbox::-webkit-scrollbar{display:none}
@@ -3472,6 +4431,8 @@ img.broken{display:none}
 .np{container-type:size}
 .art{align-self:center;max-width:none;height:auto;width:min(var(--artmax,56cqw),100cqh,calc(100cqw - 474px))}
 :host(.fs) .art,:host(.display) .art{--artmax:60cqw}
+/* TV views have no buttons beside the cover, so it doesn't leave room for them. */
+:host(.display) .art{width:min(60cqw,100cqh)}
 }}
 @container maep (min-width:901px) and (max-width:1400px){.art{--artmax:48cqw}}
 @container maep (max-width:900px){.wrap{flex-direction:column}.rail{width:auto;flex-direction:row;overflow-x:auto}.nav{min-width:84px}.spacer{display:none}.np{padding:24px;flex-wrap:wrap}.art{align-self:auto;width:100%;max-width:100%}.titles{padding-right:0;margin-top:56px}.title{font-size:32px}.spk{grid-template-columns:1fr}}
@@ -3496,6 +4457,7 @@ img.broken{display:none}
 @container maep (max-width:700px){
 .wrap{flex-direction:column;gap:12px;min-height:0;height:auto}
 .rail{width:auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:6px;gap:6px;border-radius:20px}
+.wrap.pin .rail{position:sticky;top:calc(max(var(--maep-hdr,0px),env(safe-area-inset-top,0px)) + 6px);z-index:5;background:rgba(16,19,32,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 24px rgba(0,0,0,.45)}
 .rail [data-v="speakers"]{display:none}
 .rail::-webkit-scrollbar{display:none}
 .nav{width:auto;min-width:0;min-height:46px;flex:none;border-radius:14px;gap:0}
@@ -3511,6 +4473,7 @@ img.broken{display:none}
 .acts{display:flex;gap:8px;width:100%}
 .acts .pill{flex:1 1 0;justify-content:center;height:44px;font-size:14px;padding:0 12px}
 .main.isnow .top,.main.isnow .topbtns{display:contents}
+.main.isnow .topbtns .pill.green{flex:0 0 44px}
 .main.isnow .acts{order:2}
 .view,.view.scroll{overflow:visible;min-height:0;padding-right:0}
 .np{flex-direction:column;flex-wrap:nowrap;min-height:0;padding:16px;gap:16px;border-radius:28px}
@@ -3545,11 +4508,64 @@ img.broken{display:none}
 .groupbox{padding:14px}
 .gsum{font-size:17px}
 /* 2.7.2: the bottom margin lets the last item (e.g. the bottom speaker) scroll up clear of the floating now-playing bar. */
-.mini{position:sticky;bottom:96px;z-index:4;margin-bottom:96px}
+.mini{position:sticky;bottom:96px;z-index:4;margin-bottom:96px;background:linear-gradient(150deg,rgba(var(--grgb),.2),rgba(255,255,255,.05) 60%),rgba(14,17,28,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 }
+.askitem{display:flex;align-items:center;gap:14px;min-width:0}.askitem>div{min-width:0;display:flex;flex-direction:column;gap:3px}
+.askitem .askq,.askitem .askhint{margin:0;padding:0}
+.askpic{flex:none;width:60px;height:60px;border-radius:13px;overflow:hidden}.askpic.round{border-radius:50%}.askpic img{display:block;width:100%;height:100%;object-fit:cover}
+/* The title gets the full width; the heart and add-to-playlist buttons sit on the artist's line (TV views have no buttons). */
+:host(:not(.display)) .titles{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:6px}
+:host(:not(.display)) .titles>*{grid-column:1/-1}:host(:not(.display)) .titles .ttl{display:contents}
+:host(:not(.display)) .titles .title{grid-column:1/-1;order:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.titles .title.free{display:block!important;overflow:visible}
+.titles .title.mq{display:block!important;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.mqrun{display:inline-flex;gap:48px;will-change:transform}.mqrun>span{flex:none}
+:host(:not(.display)) .titles .artist{grid-column:1;order:2}:host(:not(.display)) .titles .ttlbtns{grid-column:2;order:3}:host(:not(.display)) .titles .nowcol{order:4}
+.titles .ttlbtns .favbtn{margin-top:0}
+@container maep (max-width:1100px){.titles .ttlbtns{gap:8px}.titles .ttlbtns .favbtn{width:46px;height:46px}.titles .ttlbtns .favbtn svg{width:24px;height:24px}}
+/* List view: the same tiles as rows (small cover, name, play button at the end). */
+.rowsbtn{padding:0 11px}.rowsbtn svg{color:inherit}
+.grid.asrows{grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:8px 14px}
+.asrows .tile{position:relative;display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:14px;align-content:center;align-items:center;padding:8px 66px 8px 8px;border-radius:18px;row-gap:0;min-height:76px}
+.asrows .tile .img,.asrows.pl .tile .img{position:static;grid-row:1/span 2;width:58px;height:58px;aspect-ratio:1;border-radius:13px;overflow:hidden;clip-path:none}
+.asrows .tile .img.round{border-radius:50%}
+.asrows .tile .img img{position:static;display:block;width:58px;height:58px;object-fit:cover;border-radius:13px}.asrows .tile .img.round img{border-radius:50%}
+.asrows .tile .img img.broken{display:none}
+.asrows .tile .ticon{position:static;width:58px;height:58px}
+.asrows .tile .tname{grid-column:2;align-self:end;margin:0;padding:0;font-size:17px;line-height:1.3;text-align:left}.asrows .tile .tname:last-child{grid-row:1/span 2;align-self:center}
+.asrows .tile .tsub{grid-column:2;align-self:start;margin:1px 0 0;padding:0;line-height:1.35;text-align:left}
+.asrows .tile .tplay,.asrows .tile .img.round .tplay{position:absolute;right:12px;top:50%;bottom:auto;left:auto;transform:translateY(-50%);width:44px;height:44px;opacity:1}
+.asrows .tile .tprog{left:86px;right:66px;bottom:5px;height:3px}
+/* Long lists: only the rows in view are drawn; the slider / # A–Z bar sits on the right edge. */
+.lzbox{position:relative;flex:none;overflow-anchor:none}
+.lzg{position:absolute;left:0;right:0;top:0}
+.lzph{pointer-events:none;opacity:.5}.lzph .img{background:rgba(255,255,255,.08)}
+.view.scroll.lnl,.view.scroll.lns{scrollbar-width:none;overflow-anchor:none;padding-right:36px}
+.view.scroll.lnl,.view.scroll.lns{contain:size;min-height:var(--lzmin,360px)}
+.view.scroll.lnl::-webkit-scrollbar,.view.scroll.lns::-webkit-scrollbar{display:none}
+.lnav{position:fixed;z-index:3;font-family:Outfit,Inter,system-ui,sans-serif;color:var(--tx);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+.lnav[hidden]{display:none}
+.lnav.slider{pointer-events:none;opacity:0;transition:opacity .3s}
+.lnav.slider.show,.lnav.slider.held,.lnav.slider:focus-visible{opacity:1}
+.lnh{position:absolute;top:0;right:0;width:44px;height:56px;touch-action:none;cursor:grab}
+.lnav.show .lnh,.lnav.held .lnh{pointer-events:auto}
+.lnh::after{content:'';position:absolute;right:4px;top:4px;width:22px;height:48px;border-radius:11px;background:rgba(226,232,255,.5);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.lnav.held .lnh{cursor:grabbing}.lnav.held .lnh::after,.lnav.slider:focus-visible .lnh::after{background:var(--g)}
+@media (hover:hover){.lnav.slider{opacity:.55}.lnav.slider .lnh{pointer-events:auto}.lnav.slider:hover{opacity:1}}
+.lnav.letters{display:flex;flex-direction:column;border-radius:15px;background:rgba(255,255,255,.05);cursor:pointer}
+.lnav.letters[hidden]{display:none}
+.lnav.letters i{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:600;line-height:1;color:rgba(226,232,255,.72);border-radius:8px}
+.lnav.letters i.on{background:var(--g);color:var(--gink);font-weight:700}
+.lnav.letters:focus-visible{box-shadow:0 0 0 2px var(--c)}
+.lnav.letters.tight i:nth-child(even):not(.on){font-size:0}
+.lnav.letters.tight i:nth-child(even):not(.on)::after{content:'';width:3px;height:3px;border-radius:50%;background:rgba(226,232,255,.4)}
+.lnbub{position:fixed;z-index:4;width:76px;height:76px;display:flex;align-items:center;justify-content:center;border-radius:20px;border:1.5px solid rgba(var(--grgb),.6);background:rgba(10,12,22,.94);color:var(--g);font:700 38px/1 Outfit,Inter,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .15s}
+.lnbub.show{opacity:1}
+@container maep (max-width:700px){.grid.asrows{grid-template-columns:minmax(0,1fr);gap:8px}.view.scroll.lns .asrows{padding-right:22px}.view.scroll.lnl,.view.scroll.lns{contain:none;min-height:0}.view.scroll.lns{padding-right:0}.view.scroll.lnl{padding-right:34px}}
 /* 2.11.0: favorites heart, power buttons, podcasts, recent searches */
 .ttl{display:flex;align-items:flex-start;gap:14px}
 .ttl .title{flex:1;min-width:0}
+.ttlbtns{flex:none;display:flex;gap:10px}
 .favbtn{flex:none;width:56px;height:56px;margin-top:2px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:rgba(236,240,255,.8);display:flex;align-items:center;justify-content:center}
 .favbtn svg{width:28px;height:28px}
 .favbtn.on{color:#FB7185;border-color:rgba(251,113,133,.55);background:rgba(251,113,133,.16)}
@@ -3559,6 +4575,7 @@ img.broken{display:none}
 .ticon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.82)}
 .ticon svg{width:42%;height:42%}
 .tprog{position:absolute;left:10px;right:10px;bottom:10px;height:5px;border-radius:9px;background:rgba(0,0,0,.5);overflow:hidden}
+.tile[data-t="audiobook"] .tprog{right:66px}
 .tprog i,.eprog i{display:block;height:100%;background:var(--g)}
 .pwr{flex:none;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--mut);display:flex;align-items:center;justify-content:center}
 .pwr svg{width:20px;height:20px}
@@ -3570,6 +4587,7 @@ img.broken{display:none}
 .ptxt{display:flex;flex-direction:column;gap:10px;min-width:0}
 .ptxt h3{margin:0;font-size:30px;font-weight:600;line-height:1.1}
 .ptxt .muted{margin:0}
+.pshow.book .pimg{width:220px;height:220px}.bauth{font-size:19px;font-weight:600}.bprog{display:flex;align-items:center;gap:12px}.bprog .eprog{flex:0 1 280px;min-width:0;margin:0;height:6px}.bprog small{font-size:14px;color:var(--mut);white-space:nowrap}.pshow.book .row{margin-top:6px}.pshow.book .ptxt{flex:1;width:100%}
 .eps{display:flex;flex-direction:column;gap:8px}
 .erow{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:8px 12px;border-radius:18px;border:none;background:rgba(255,255,255,.05);text-align:left}
 .erow .qtxt{flex:1}
@@ -3591,15 +4609,11 @@ img.broken{display:none}
 .favbtn{width:44px;height:44px;margin-top:0}.favbtn svg{width:22px;height:22px}
 .pshow{flex-direction:column;align-items:flex-start;padding:14px;gap:14px}
 .pimg{width:120px;height:120px}
+.pshow.book .pimg{width:180px;height:180px}
 .ptxt h3{font-size:22px}
 .lyrbox.tr .ll{font-size:18px}
 .pwr{width:40px;height:40px}
 }
-/* library_layout: list — rows on the library pages (same rows as songs in Search). */
-.tracks.lib .qart.round{border-radius:50%}
-.tracks.lib .tsub{margin:0;padding:0}
-.tracks.lib .lplay{margin-left:auto;width:40px;height:40px}
-.tracks.lib .lplay svg{margin-left:2px}
 /* fixed_height / fixed_height_mobile: one height for the card; every page scrolls inside it. */
 :host(.fixh) .box > .wrap{height:var(--maep-fh);min-height:0}
 :host(.fixh) .view{overflow-y:auto}
@@ -3632,7 +4646,7 @@ img.broken{display:none}
 const MAEP_ED_DEFAULTS = {
   show_stop_all: true, follow_playing: true, volume_step: 5, show_playing_on: true, group_volume: true,
   show_discover: true, show_playlists: true, show_artists: true, show_albums: true, show_radio: true, show_podcasts: true, show_search: true,
-  favorites: true, power_buttons: true, transcripts: true,
+  favorites: true, add_to_playlist: true, power_buttons: true, transcripts: true,
   fullscreen_idle: 15, fullscreen_return: 120, background_blur: 70, min_art_width: 400,
   instant_mix: true, equalizer: true, sleep_timer: true, queue_settings: true, mix_size: 50, mix_provider: 'plex',
   discover_rows: 12, search_limit: 12, genre_limit: 24, genre_min_tracks: 15, genre_shuffle_size: 100,
@@ -3664,6 +4678,7 @@ const MAEP_ED_LABELS = {
   show_podcasts: 'Podcasts (and audiobooks)',
   show_search: 'Search',
   favorites: 'Show the favorite heart and Favorites filter',
+  add_to_playlist: 'Show the “Add to a playlist” button',
   power_buttons: 'Show power buttons on the Speakers screen',
   transcripts: 'Show the Transcript button for podcast episodes',
   fullscreen: 'Allow full screen',
@@ -3676,6 +4691,7 @@ const MAEP_ED_LABELS = {
   equalizer: 'Show the Sound (equalizer) button',
   sleep_timer: 'Show the sleep timer button',
   queue_settings: 'Show Smart fades and Autoplay in Up next',
+  swipe_remove: 'Swiping a song in Up next',
   follow_playing: 'Switch to the speaker that starts playing',
   volume_step: 'Volume button step',
   group_volume: 'Group volume (grouped speakers: one bar for the group, a button for each speaker)',
@@ -3692,11 +4708,13 @@ const MAEP_ED_LABELS = {
   artist_tap: 'Tapping an artist',
   album_tap: 'Tapping an album',
   playlist_tap: 'Tapping a playlist',
-  library_layout: 'Library pages',
+  playlist_tiles: 'Playlist tiles',
   return_to_now: 'Back to Now Playing after (seconds)',
   radio_stale: 'Radio: show the station after (seconds)',
   cover_swipe: 'Swipe the cover to skip',
   recent_count: 'Recently heard (entries)',
+  list_nav: 'Long lists: move through them with',
+  library_view: 'Library pages start as',
   color_theme: 'Color',
   station_badge: 'Show the station logo on the song cover (radio)',
   discover_rows: 'Discover page rows',
@@ -3709,10 +4727,12 @@ const MAEP_ED_HELP = {
   entity: 'The speaker the card starts on.',
   show_podcasts: 'Shows by itself once Music Assistant has podcasts or audiobooks.',
   favorites: 'A heart on Now Playing marks the song or station as a Music Assistant favorite; library pages get a Favorites filter. Needs Music Assistant Queue Actions.',
+  add_to_playlist: 'A button beside the heart on Now Playing adds the current song to one of your playlists. Needs Music Assistant Queue Actions.',
   power_buttons: 'Only for speakers with a power control set in Music Assistant (Settings → Players → the speaker), such as a receiver or TV.',
   transcripts: 'Appears in place of Lyrics for episodes that publish a transcript, and follows along like lyrics.',
   equalizer: 'Bass, mid and treble from Music Assistant, left of the volume icon. Needs Music Assistant Queue Actions.',
   sleep_timer: 'A moon button left of the volume: music stops by itself after 15–90 minutes, using Music Assistant’s own timer. Needs Music Assistant Queue Actions.',
+  swipe_remove: 'Show a Remove button to tap, or remove the song right away.',
   queue_settings: 'Switches at the top of Up next for Music Assistant’s Smart fades (crossfade) and Autoplay. Needs Music Assistant Queue Actions.',
   include: 'Leave empty to show every Music Assistant speaker.',
   no_group: 'They can be played to directly but never get an Add button.',
@@ -3735,12 +4755,14 @@ const MAEP_ED_HELP = {
   ma_url: 'Leave empty to use this address on port 8095.',
   config_entry_id: 'Leave empty to find it automatically.',
   search_limit: 'How many songs, artists, albums, … Search shows of each kind. The default is 12.',
+  list_nav: 'On long A–Z lists of artists, albums, playlists, stations and audiobooks.',
+  library_view: 'The button at the top of those pages switches between tiles and a list, and each screen remembers it.',
   color_theme: 'The accent color of buttons, bars and highlights.',
   station_badge: 'While a radio station plays a song with its own cover, the station logo shows as a small badge on it.',
   artist_tap: 'Show their albums (good for audio drama series), or start playing the artist right away.',
   album_tap: 'Show its songs first, or start playing the album right away.',
   playlist_tap: 'Show its songs first, or start playing the playlist right away. The play button on a tile always plays right away.',
-  library_layout: 'Playlists, Artists, Albums and Radio as tiles with large covers, or as a list with one row each (more fits on the screen).',
+  playlist_tiles: 'Square shows the whole cover, like albums. Wide cuts off its top and bottom.',
   radio_stale: 'Some stations keep the last song title through ads and news. After this long with the same song, the station shows again. 0 = off, default 420.',
   cover_swipe: 'On Now Playing, swipe the cover left for the next track and right for the previous one.',
   recent_count: 'While nothing plays, Now Playing shows what was played last (this speaker first). Number of entries, 0 = off.',
@@ -3802,13 +4824,15 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'color_theme', selector: { select: { mode: 'dropdown', options: [['', 'Green'], ['pink', 'Pink'], ['blue', 'Blue'], ['purple', 'Purple'], ['orange', 'Orange'], ['teal', 'Teal'], ['ha', 'Home Assistant (accent color)'], ['ha_primary', 'Home Assistant (primary color)']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'station_badge', selector: { boolean: {} } },
         { name: 'artist_tap', selector: { select: { mode: 'dropdown', options: [['', 'Show their albums'], ['play', 'Play the artist']].map(([value, l]) => ({ value, label: T_(l) })) } } },
+        { name: 'list_nav', selector: { select: { mode: 'dropdown', options: [['', 'A slider on the right edge'], ['letters', 'A # A–Z bar'], ['off', 'Neither (Load more button)']].map(([value, l]) => ({ value, label: T_(l) })) } } },
+        { name: 'library_view', selector: { select: { mode: 'dropdown', options: [['', 'Tiles'], ['list', 'A list']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'cover_swipe', selector: { boolean: {} } },
         { name: 'recent_count', selector: { number: { min: 0, max: 12, mode: 'box' } } },
         { name: 'radio_stale', selector: { number: { min: 0, max: 1800, step: 30, mode: 'box', unit_of_measurement: 's' } } },
         { name: 'return_to_now', selector: { number: { min: 0, max: 1800, step: 10, mode: 'box', unit_of_measurement: 's' } } },
         { name: 'album_tap', selector: { select: { mode: 'dropdown', options: [['', 'Show its songs'], ['play', 'Play the album']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'playlist_tap', selector: { select: { mode: 'dropdown', options: [['', 'Show its songs'], ['play', 'Play the playlist']].map(([value, l]) => ({ value, label: T_(l) })) } } },
-        { name: 'library_layout', selector: { select: { mode: 'dropdown', options: [['', 'Tiles'], ['list', 'List']].map(([value, l]) => ({ value, label: T_(l) })) } } },
+        { name: 'playlist_tiles', selector: { select: { mode: 'dropdown', options: [['', 'Wide'], ['square', 'Square']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'show_stop_all', selector: { boolean: {} } },
         ...(c.show_stop_all !== false ? [{ name: 'stop_all_script', selector: { entity: { domain: 'script' } } }] : []),
         { name: 'home_path', selector: { text: {} } },
@@ -3834,10 +4858,12 @@ class MAEasyPlayerCardEditor extends HTMLElement {
       { type: 'expandable', name: 'maep_features', flatten: true, title: T_('Playback features'), icon: 'mdi:playlist-music', schema: [
         { name: 'save_playlist', selector: { boolean: {} } },
         { name: 'favorites', selector: { boolean: {} } },
+        { name: 'add_to_playlist', selector: { boolean: {} } },
         { name: 'power_buttons', selector: { boolean: {} } },
         { name: 'equalizer', selector: { boolean: {} } },
         { name: 'sleep_timer', selector: { boolean: {} } },
         { name: 'queue_settings', selector: { boolean: {} } },
+        { name: 'swipe_remove', selector: { select: { mode: 'dropdown', options: [['', 'Shows a Remove button'], ['instant', 'Removes it right away']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'follow_playing', selector: { boolean: {} } },
         { name: 'volume_step', selector: num(1, 25, 1, '%') },
         { name: 'group_volume', selector: { boolean: {} } },
@@ -3980,9 +5006,11 @@ const MAEP_STRINGS = {
     'Show menus': 'Menüs zeigen', 'Full screen': 'Vollbild', 'Hide transcript': 'Transkript ausblenden', 'Show transcript': 'Transkript zeigen', 'Transcript': 'Transkript',
     'Hide lyrics': 'Songtext ausblenden', 'Show lyrics': 'Songtext zeigen', 'Lyrics': 'Songtext', 'Instant mix': 'Sofort-Mix',
     // queue
+    'Added {0} to Up next': '{0} zu „Als Nächstes“ hinzugefügt', '1 song collected': '1 Song gesammelt', '{0} songs are left from last time.': 'Vom letzten Mal sind noch {0} Songs übrig.',
+    'Start fresh': 'Neu anfangen', 'Add after them': 'Dahinter einreihen', 'Add before them': 'Davor einreihen', '{0} songs collected': '{0} Songs gesammelt',
     'Up next': 'Als Nächstes', '{0} songs': '{0} Songs', 'empty': 'leer', 'Save as a playlist': 'Als Playlist speichern', 'Save': 'Speichern', 'Clear': 'Leeren',
     'Close queue': 'Warteschlange schließen', 'Smart fades': 'Überblenden', 'Autoplay': 'Autoplay', 'About {0}': 'Über {0}',
-    'Move up': 'Nach oben', 'Move down': 'Nach unten', 'Remove from queue': 'Aus Warteschlange entfernen',
+    'Drag to move': 'Zum Verschieben ziehen', 'Move {0}: drag, or use the arrow keys': '{0} verschieben: ziehen oder Pfeiltasten benutzen', 'Remove from queue': 'Aus Warteschlange entfernen',
     'Couldn’t load the queue: {0}': 'Warteschlange konnte nicht geladen werden: {0}',
     'Queue is empty. Pick a playlist, artist or station to start something new.': 'Die Warteschlange ist leer. Wähle eine Playlist, einen Künstler oder einen Sender, um etwas Neues zu starten.',
     'Songs blend into each other instead of stopping between tracks. Where Music Assistant has analysed the songs, it matches the beats. Set per speaker.': 'Songs gehen ineinander über, statt zwischen den Titeln zu stoppen. Wo Music Assistant die Songs analysiert hat, passt es den Takt an. Gilt pro Lautsprecher.',
@@ -3997,7 +5025,7 @@ const MAEP_STRINGS = {
     'Couldn’t load playlists': 'Playlists konnten nicht geladen werden', 'Couldn’t load artists': 'Künstler konnten nicht geladen werden',
     'Couldn’t load albums': 'Alben konnten nicht geladen werden', 'Couldn’t load radio stations': 'Radiosender konnten nicht geladen werden',
     // discover
-    'Shuffle {0}': '{0} zufällig abspielen', 'Albums by {0}': 'Alben von {0}', '{0} albums': '{0}-Alben', 'Play album': 'Album abspielen', '{0} songs · {1}': '{0} Titel · {1}', 'No songs found.': 'Keine Titel gefunden.', 'Tapping an album': 'Tippen auf ein Album', 'Show its songs': 'Titel zeigen', 'Play the album': 'Album abspielen', 'Show its songs first, or start playing the album right away.': 'Erst die Titel zeigen oder das Album gleich abspielen.', 'Recently heard': 'Zuletzt gehört', 'Play playlist': 'Playlist abspielen', 'tap to open, ▶ plays right away': 'antippen zum Öffnen, ▶ spielt sofort', 'Tapping a playlist': 'Tippen auf eine Playlist', 'Play the playlist': 'Playlist abspielen', 'Show its songs first, or start playing the playlist right away. The play button on a tile always plays right away.': 'Erst die Titel zeigen oder die Playlist gleich abspielen. Der Play-Knopf auf einer Kachel spielt immer sofort.', 'Recently heard (entries)': 'Zuletzt gehört (Anzahl)', 'Episode': 'Folge', 'Audiobook': 'Hörbuch', 'While nothing plays, Now Playing shows what was played last (this speaker first). Number of entries, 0 = off.': 'Wenn nichts läuft, zeigt „Läuft gerade“, was zuletzt gehört wurde (dieser Lautsprecher zuerst). Anzahl der Einträge, 0 = aus.', 'Swipe the cover to skip': 'Cover wischen zum Springen', 'On Now Playing, swipe the cover left for the next track and right for the previous one.': 'Bei „Läuft gerade“ das Cover nach links wischen für den nächsten Titel, nach rechts für den vorherigen.', 'Radio: show the station after (seconds)': 'Radio: Sender zeigen nach (Sekunden)', 'Some stations keep the last song title through ads and news. After this long with the same song, the station shows again. 0 = off, default 420.': 'Manche Sender behalten den letzten Songtitel während Werbung und Nachrichten. Nach dieser Zeit mit demselben Song wird wieder der Sender gezeigt. 0 = aus, Standard 420.', 'Back to Now Playing after (seconds)': 'Zurück zu „Läuft gerade“ nach (Sekunden)', 'With no touch for this long, any other page goes back to Now Playing. 0 = off. Handy on wall tablets.': 'Ohne Berührung springt jede andere Seite nach dieser Zeit zurück zu „Läuft gerade“. 0 = aus. Praktisch für Wand-Tablets.', '{0} albums · tap to play': '{0}-Alben · antippen zum Abspielen', 'No albums found.': 'Keine Alben gefunden.',
+    'Shuffle {0}': '{0} zufällig abspielen', 'Albums by {0}': 'Alben von {0}', '{0} albums': '{0}-Alben', 'Play album': 'Album abspielen', '{0} songs · {1}': '{0} Titel · {1}', 'No songs found.': 'Keine Titel gefunden.', 'Tapping an album': 'Tippen auf ein Album', 'Show its songs': 'Titel zeigen', 'Play the album': 'Album abspielen', 'Show its songs first, or start playing the album right away.': 'Erst die Titel zeigen oder das Album gleich abspielen.', 'Recently heard': 'Zuletzt gehört', 'Play playlist': 'Playlist abspielen', 'tap to open, ▶ plays right away': 'antippen zum Öffnen, ▶ spielt sofort', 'Tapping a playlist': 'Tippen auf eine Playlist', 'Playlist tiles': 'Playlist-Kacheln', 'Wide': 'Breit', 'Square': 'Quadratisch', 'Square shows the whole cover, like albums. Wide cuts off its top and bottom.': 'Quadratisch zeigt das ganze Cover, wie bei Alben. Breit schneidet oben und unten etwas ab.', 'Play the playlist': 'Playlist abspielen', 'Show its songs first, or start playing the playlist right away. The play button on a tile always plays right away.': 'Erst die Titel zeigen oder die Playlist gleich abspielen. Der Play-Knopf auf einer Kachel spielt immer sofort.', 'Recently heard (entries)': 'Zuletzt gehört (Anzahl)', 'Episode': 'Folge', 'Audiobook': 'Hörbuch', 'While nothing plays, Now Playing shows what was played last (this speaker first). Number of entries, 0 = off.': 'Wenn nichts läuft, zeigt „Läuft gerade“, was zuletzt gehört wurde (dieser Lautsprecher zuerst). Anzahl der Einträge, 0 = aus.', 'Swipe the cover to skip': 'Cover wischen zum Springen', 'On Now Playing, swipe the cover left for the next track and right for the previous one.': 'Bei „Läuft gerade“ das Cover nach links wischen für den nächsten Titel, nach rechts für den vorherigen.', 'Radio: show the station after (seconds)': 'Radio: Sender zeigen nach (Sekunden)', 'Some stations keep the last song title through ads and news. After this long with the same song, the station shows again. 0 = off, default 420.': 'Manche Sender behalten den letzten Songtitel während Werbung und Nachrichten. Nach dieser Zeit mit demselben Song wird wieder der Sender gezeigt. 0 = aus, Standard 420.', 'Back to Now Playing after (seconds)': 'Zurück zu „Läuft gerade“ nach (Sekunden)', 'With no touch for this long, any other page goes back to Now Playing. 0 = off. Handy on wall tablets.': 'Ohne Berührung springt jede andere Seite nach dieser Zeit zurück zu „Läuft gerade“. 0 = aus. Praktisch für Wand-Tablets.', '{0} albums · tap to play': '{0}-Alben · antippen zum Abspielen', 'No albums found.': 'Keine Alben gefunden.',
     'Loading genres…': 'Lade Genres …', 'Browse by genre · tap to see albums, or the shuffle icon to play': 'Nach Genre stöbern · antippen für Alben, Zufallssymbol zum Abspielen',
     'Loading suggestions…': 'Lade Vorschläge …', 'Discover needs the Music Assistant Queue Actions integration': 'Entdecken braucht die Integration Music Assistant Queue Actions',
     'Couldn’t load suggestions': 'Vorschläge konnten nicht geladen werden', 'Genre': 'Genre', 'Choose a speaker first': 'Wähle zuerst einen Lautsprecher',
@@ -4011,13 +5039,13 @@ const MAEP_STRINGS = {
     // speakers
     'Playing on': 'Läuft auf', '{0} speakers': '{0} Lautsprecher', 'Save as one-tap group': 'Als Gruppe speichern', 'Ungroup all': 'Alle trennen',
     'One-tap groups:': 'Gespeicherte Gruppen:',
-    'Tip: group some speakers, then “Save as one-tap group” to make a button for it. Long-press a saved group to delete it.': 'Tipp: Gruppiere Lautsprecher und tippe dann auf „Als Gruppe speichern“, um eine Taste dafür anzulegen. Lange drücken löscht eine gespeicherte Gruppe.',
-    'Select a speaker to control it · Add to group it with {0}': 'Lautsprecher auswählen, um ihn zu steuern · „Hinzufügen“ gruppiert ihn mit {0}',
+    'Tip: group some speakers, then “Save as one-tap group” to make a button for it. Long-press a saved group to delete it.': 'Tipp: Verbinde Lautsprecher über „Hinzufügen“ und tippe dann auf „Als Gruppe speichern“. Die Gruppe steht danach hier zur Auswahl. Zum Löschen lange darauf drücken.',
+    'Tap a speaker to control it · Add to group it with {0}': 'Lautsprecher antippen, um ihn zu steuern · „Hinzufügen“ gruppiert ihn mit {0}',
     'the current speaker': 'dem aktuellen Lautsprecher', 'Playing': 'Spielt', 'Paused': 'Pausiert', 'Asleep · wakes when you play': 'Schläft · wacht beim Abspielen auf',
-    'Idle': 'Bereit', 'Controlling': 'Wird gesteuert', 'In this group': 'In dieser Gruppe', 'Grouped with {0}': 'Gruppiert mit {0}', 'Main': 'Haupt',
+    'Idle': 'Bereit', 'In this group': 'In dieser Gruppe', 'Grouped with {0}': 'Gruppiert mit {0}', 'Selected': 'Ausgewählt', 'Pause {0}': '{0} pausieren',
     'Remove': 'Entfernen', 'Add': 'Hinzufügen', 'Can’t group': 'Nicht gruppierbar', 'Move music here': 'Musik hierher holen',
     'Turn {0} off': '{0} ausschalten', 'Turn {0} on': '{0} einschalten', 'On · tap to switch off': 'An · antippen zum Ausschalten', 'Off · tap to switch on': 'Aus · antippen zum Einschalten',
-    'Select': 'Auswählen', 'Stopped': 'Gestoppt', 'Stopping all music': 'Alle Musik wird gestoppt', 'Ungrouped': 'Gruppe aufgelöst', 'Moving music to {0}': 'Musik wechselt zu {0}',
+    'Stopped': 'Gestoppt', 'Stopping all music': 'Alle Musik wird gestoppt', 'Ungrouped': 'Gruppe aufgelöst', 'Moving music to {0}': 'Musik wechselt zu {0}',
     'That group is set in the card config': 'Diese Gruppe ist in der Kartenkonfiguration festgelegt',
     'Delete the one-tap group “{0}”?': 'Gespeicherte Gruppe „{0}“ löschen?', 'Name this group (e.g. "Downstairs")': 'Name der Gruppe (z. B. „Erdgeschoss“)',
     // instant mix
@@ -4036,6 +5064,12 @@ const MAEP_STRINGS = {
     'Reset': 'Zurücksetzen', 'Done': 'Fertig', 'Couldn’t save the sound on every speaker: {0}': 'Klang konnte nicht auf jedem Lautsprecher gespeichert werden: {0}',
     'Couldn’t save the sound: {0}': 'Klang konnte nicht gespeichert werden: {0}',
     // dialogs and favorites
+    'Music Assistant can’t be reached': 'Music Assistant ist gerade nicht erreichbar', 'Check now': 'Jetzt prüfen', 'Still not reachable': 'Noch nicht erreichbar',
+    'The card keeps checking and comes back by itself as soon as Music Assistant is running again.': 'Sobald Music Assistant wieder läuft, geht es hier von selbst weiter.',
+    'Add to a playlist': 'Zu einer Playlist hinzufügen', 'Add “{0}” to which playlist?': 'Zu welcher Playlist soll „{0}“ hinzugefügt werden?', 'New playlist': 'Neue Playlist',
+    'Adding “{0}” to “{1}”': '„{0}“ wird zu „{1}“ hinzugefügt', 'Couldn’t add the song: {0}': 'Der Song konnte nicht hinzugefügt werden: {0}',
+    'Show the “Add to a playlist” button': 'Taste „Zu einer Playlist hinzufügen“ zeigen',
+    'A button beside the heart on Now Playing adds the current song to one of your playlists. Needs Music Assistant Queue Actions.': 'Mit der Taste neben dem Herz auf „Läuft gerade“ kommt der aktuelle Song in eine deiner Playlists. Benötigt Music Assistant Queue Actions.',
     'Cancel': 'Abbrechen', 'OK': 'OK', 'Added to favorites': 'Zu Favoriten hinzugefügt', 'Removed from favorites': 'Aus Favoriten entfernt',
     'Couldn’t change the favorite: {0}': 'Favorit konnte nicht geändert werden: {0}',
     // play problems
@@ -4052,7 +5086,9 @@ const MAEP_STRINGS = {
     'Loading episodes…': 'Lade Folgen …', 'Couldn’t load the episodes: {0}': 'Folgen konnten nicht geladen werden: {0}', 'No episodes yet.': 'Noch keine Folgen.',
     'Continuing at {0}': 'Weiter bei {0}', 'Played': 'Gehört', '{0} left': 'noch {0}', 'Show more episodes ({0} more)': 'Mehr Folgen zeigen ({0} weitere)', 'Play the latest episode': 'Neueste Folge abspielen',
     'Episodes · newest first · tap to play': 'Folgen · neueste zuerst · antippen zum Abspielen', 'Audiobooks': 'Hörbücher',
-    'Audiobooks · tap to play or pick up where you stopped': 'Hörbücher · antippen zum Abspielen oder Weiterhören', 'Your podcasts · tap a show for its episodes': 'Deine Podcasts · Sendung antippen für die Folgen',
+    'Your audiobooks · tap one to open it': 'Deine Hörbücher · Buch antippen zum Öffnen', 'Continue listening': 'Weiterhören', 'All audiobooks': 'Alle Hörbücher',
+    'Read by {0}': 'Gelesen von {0}', 'Length: {0}': 'Länge: {0}', 'Play audiobook': 'Hörbuch abspielen', 'Start from the beginning': 'Von vorn beginnen', 'Start from the beginning?': 'Von vorn beginnen?',
+    'You’re {0} into this audiobook. Music Assistant won’t remember that spot any more.': 'Du hast schon {0} gehört. Diese Stelle merkt sich Music Assistant dann nicht mehr.', 'Your podcasts · tap a show for its episodes': 'Deine Podcasts · Sendung antippen für die Folgen',
     'No audiobooks in Music Assistant yet.': 'Noch keine Hörbücher in Music Assistant.', 'No podcasts yet. Add shows in Music Assistant, or find them with Search.': 'Noch keine Podcasts. Füge Sendungen in Music Assistant hinzu oder finde sie über die Suche.',
     'Finding the transcript…': 'Suche Transkript …', 'Couldn’t load the transcript': 'Transkript konnte nicht geladen werden', 'No transcript for this episode': 'Kein Transkript für diese Folge',
     // sleep timer
@@ -4132,12 +5168,17 @@ const MAEP_STRINGS = {
     'Search results per type': 'Suchergebnisse pro Art', 'How many songs, artists, albums, … Search shows of each kind. The default is 12.': 'Wie viele Songs, Künstler, Alben, … die Suche jeweils zeigt. Standard ist 12.',
     'Green': 'Grün', 'Pink': 'Pink-Rot', 'Color': 'Farbe', 'The accent color of buttons, bars and highlights.': 'Die Akzentfarbe von Tasten, Balken und Hervorhebungen.', 'Blue': 'Blau', 'Purple': 'Lila', 'Orange': 'Orange', 'Teal': 'Türkis',
     'Home Assistant (accent color)': 'Home Assistant (Akzentfarbe)', 'Home Assistant (primary color)': 'Home Assistant (Primärfarbe)',
-    'Library pages': 'Bibliotheksseiten', 'Tiles': 'Kacheln', 'List': 'Liste',
-    'Playlists, Artists, Albums and Radio as tiles with large covers, or as a list with one row each (more fits on the screen).': 'Playlists, Künstler, Alben und Radio als Kacheln mit grossen Covern oder als Liste mit einer Zeile pro Eintrag (mehr auf einen Blick).',
     'Show the station logo on the song cover (radio)': 'Senderlogo auf dem Song-Cover zeigen (Radio)',
     'While a radio station plays a song with its own cover, the station logo shows as a small badge on it.': 'Spielt ein Radiosender einen Song mit eigenem Cover, erscheint das Senderlogo als kleines Abzeichen darauf.',
     'Artist': 'Künstler', 'Play {0}': '{0} abspielen', 'Tapping an artist': 'Tippen auf einen Künstler', 'Show their albums': 'Alben zeigen', 'Play the artist': 'Künstler abspielen',
     'Show their albums (good for audio drama series), or start playing the artist right away.': 'Alben zeigen (praktisch für Hörspielreihen) oder den Künstler gleich abspielen.',
+    'Swiping a song in Up next': 'Wischen über einen Titel in „Als Nächstes“', 'Show a Remove button to tap, or remove the song right away.': 'Zeigt eine Taste „Entfernen“ zum Antippen oder entfernt den Titel sofort.', 'Shows a Remove button': 'Zeigt „Entfernen“ an', 'Removes it right away': 'Entfernt ihn sofort',
+    'Long-press a saved group to delete it.': 'Eine gespeicherte Gruppe lange drücken, um sie zu löschen.', 'Delete': 'Löschen',
+    'Jump through the list': 'Durch die Liste springen', 'Couldn’t jump there, try again': 'Sprung nicht möglich, bitte noch einmal versuchen',
+    'Long lists: move through them with': 'Lange Listen: blättern mit', 'On long A–Z lists of artists, albums, playlists, stations and audiobooks.': 'In langen A–Z-Listen von Künstlern, Alben, Playlists, Sendern und Hörbüchern.',
+    'Show as a list': 'Als Liste zeigen', 'Show as tiles': 'Als Kacheln zeigen', 'Library pages start as': 'Bibliothek anfangs als', 'Tiles': 'Kacheln', 'A list': 'Liste',
+    'The button at the top of those pages switches between tiles and a list, and each screen remembers it.': 'Die Taste oben auf diesen Seiten wechselt zwischen Kacheln und Liste; jeder Bildschirm merkt sich das.',
+    'A slider on the right edge': 'Schieberegler am rechten Rand', 'A # A–Z bar': '# A–Z-Leiste', 'Neither (Load more button)': 'Nichts davon (Taste „Mehr laden“)',
     'Leave empty to find it automatically.': 'Leer lassen, dann wird sie automatisch gefunden.',
     'Leave empty to follow the language set in your Home Assistant profile.': 'Leer lassen, um der Sprache aus deinem Home-Assistant-Profil zu folgen.',
   },
