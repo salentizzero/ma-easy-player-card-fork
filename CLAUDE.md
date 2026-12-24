@@ -70,7 +70,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 16. [ ] `cover_style`: was das Cover macht, wenn Now Playing mit fester Höhe nicht Platz hat. Eine Variante nach der anderen, alle im Editor-Dropdown „Cover bei wenig Platz“:
     - [x] `shrink` (Standard): Cover wird kleiner (`_artFit()`).
     - [x] `overlap`: Info-Teil schiebt sich mit Milchglas über das Cover, mindestens 45 % bleiben sichtbar; nur wenn Cover und Info untereinander stehen (v2.14.0-3). Mittig und Senderlogo im sichtbaren Teil des Covers (v2.14.0-4).
-    - [x] `background`: Cover scharf als ganzer Hintergrund, Titel und Steuerung unten auf einem Verlauf; gilt mit fester Höhe immer, in jedem Layout (Klasse `bgc`, `--bgh`, v2.14.0-7).
+    - [x] `background`: Cover scharf als ganzer Hintergrund, Titel und Steuerung unten auf einem Verlauf; gilt mit fester Höhe immer, in jedem Layout (Klasse `bgc`, `--bgh`, v2.14.0-7). Knöpfe mit dunklem Milchglas, inaktive nur mit gedämpftem Symbol (v2.14.0-8).
     - [x] Pro Layout einstellbar: `cover_style_mobile` / `_medium` / `_wide` (`_coverStyle()`, v2.14.0-7).
     - [ ] `drawer`: Steuerung als Schublade, nach unten wischen zeigt das ganze Cover (Gesten: Cover-Wischen für nächsten Titel beachten).
     - [ ] `sticky`: Cover bleibt oben stehen, der Rest gleitet beim Scrollen darüber.
