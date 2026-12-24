@@ -88,6 +88,7 @@ setTimeout(() => {
    volume panel (_alignEnds) may not have run: run it once here, as a browser does after every redraw. */
 setTimeout(() => {
   if (card._alignEnds) card._alignEnds();
+  if (card._tintStop) card._tintStop(true);  /* a color blend (color_theme: cover) in progress: measure where it ends */
   const R = card.shadowRoot, L = document.getElementById('log');
   const C = card.getBoundingClientRect(), rel = (r) => [r.top - C.top, r.bottom - C.top, r.left - C.left, r.right - C.left].map(Math.round);
   const seen = (e) => { const r = e.getBoundingClientRect(), k = getComputedStyle(e); return r.width > 0 && r.height > 0 && k.visibility !== 'hidden' && k.opacity !== '0'; };

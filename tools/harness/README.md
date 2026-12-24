@@ -37,4 +37,4 @@ python3 -I tools/harness/regress.py --update   # write baseline.json from this r
 - A finding is not always a bug: after an intended layout change, check the screenshots (`--shots`), then `--update` and commit `baseline.json` with the change.
 - Before a merge from the original: run it on the old state (all ok), merge, run it again; every finding is something the merge moved.
 - The baseline depends on Chrome's version and fonts. After a Chrome update a run on an unchanged card can find small shifts: check them once, then `--update`.
-- Before measuring, the test runs the card's `_alignEnds()` once (cover and panel fit), as a browser does after a redraw: Chrome's `--dump-dom` doesn't always draw frames after a click.
+- Before measuring, the test runs the card's `_alignEnds()` once (cover and panel fit), as a browser does after a redraw, and ends a color blend in progress (`_tintStop(true)`, `color_theme: cover`): Chrome's `--dump-dom` doesn't always draw frames, so neither would run by itself.
