@@ -2002,7 +2002,8 @@ class MAEasyPlayerCard extends HTMLElement {
     const lm = this._lastMeta;
     if (lm && lm.title === title && lm.artist === artist) lm.pic = url;
     if (!lm || lm.player !== this._player || lm.title !== title || lm.artist !== artist) return;
-    const img = this.shadowRoot.querySelector('.art img');
+    /* .art>img: the cover itself, not the station logo badge (an img inside .art too). From the original (#19). */
+    const img = this.shadowRoot.querySelector('.art>img');
     if (img) { img.classList.add('artfade'); img.src = url; } else if (this._view === 'now') this._renderView();
     const mi = this.shadowRoot.querySelector('.miniart img'); if (mi) mi.src = url; else this._renderMini();
     this._applyWash(); this._coverTint();
