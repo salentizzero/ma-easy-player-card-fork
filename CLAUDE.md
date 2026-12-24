@@ -34,7 +34,7 @@ Updates vom Original werden nicht mehr laufend übernommen.
 - `_artFit()` rund Zeile 1291: verkleinert das Cover. Der erste Zweig gilt für `fixed_height`: Cover so klein, dass Now Playing bis zu den Knöpfen Lyrics / Als Nächstes in die Karte passt (mindestens 120 px). Aufgerufen über den ResizeObserver (Zeile 704) → `_alignEnds()`.
 - CSS-Block für `fixed_height` am Ende des Stylesheets (rund Zeile 3586). Die Handy-Regeln (`fixhm`) stehen in `@container maep (max-width:700px)`.
 - Visueller Editor rund Zeile 3615–3910, Speichern in `_changed()` (rund Zeile 3889).
-- `PAGE = 120` (Zeile 282): wie viele Einträge die Bibliotheksseiten auf einmal laden.
+- `PAGE = 50` (Zeile 282): wie viele Einträge die Bibliotheksseiten auf einmal laden.
 
 ## Stolperfallen im CSS
 - Das schmale Layout („Handy“) hängt an der Breite der Karte, nicht des Bildschirms: `@container maep (max-width:700px)`.
@@ -53,7 +53,7 @@ Updates vom Original werden nicht mehr laufend übernommen.
 6. [x] Farbthemen `ha` und `ha_primary` (Farben aus dem HA-Profil).
 7. [x] `fixed_height` / `fixed_height_mobile` (Pixel oder `screen`), Now Playing passt auf dem Handy ganz in die Karte.
 8. [x] `screen` auf dem iPhone prüfen (v2.13.0-7, untere Safe Area abgezogen): passt.
-9. [ ] Option `library_page_size`: Anzahl Einträge pro Ladevorgang auf den Bibliotheksseiten (heute fest `PAGE = 120`).
+9. [x] Einträge pro Ladevorgang auf den Bibliotheksseiten: `PAGE` von 120 auf 50 gesenkt (v2.13.0-8). Keine Option, weil die Liste mit `fixed_height` in der Karte scrollt.
 10. [ ] Option `library_layout`: Bibliothek als Kacheln (heute), Liste oder Zeilen (die Zeilen-Darstellung `.hrow` von Discover, rund Zeile 1783, gibt es schon).
 11. [ ] Sprungleiste A–Z auf den Bibliotheksseiten.
 
