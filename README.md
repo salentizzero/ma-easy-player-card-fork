@@ -9,6 +9,7 @@ A simple, touch-friendly [Music Assistant](https://www.music-assistant.io/) play
 > - **Colors from Home Assistant:** `color_theme: ha` uses the accent color of your Home Assistant profile or theme, `ha_primary` its primary color. They follow a theme change by themselves.
 > - **`fixed_height` and `fixed_height_mobile`:** keep the card at one height (pixels, or `screen` for the visible screen below the top bar), and every page scrolls inside it. On Now Playing the cover shrinks until everything fits; in the phone layout the controls are a little smaller. Set them under **Layout and buttons**.
 > - Library pages load 50 items at a time instead of 120 (also the size of each part the A–Z lists load). `library_layout: list` from earlier fork versions still works; it is now called `library_view`.
+> - **`cover_style: overlap`:** with a fixed height, the song and controls slide over the cover instead of making it smaller.
 > - **Podcasts as a list too:** the tiles / list button on the Podcasts page also works for podcasts, not only for audiobooks.
 > - Versions are tagged `v2.14.0-N`.
 >
@@ -432,6 +433,7 @@ include:
 | `min_height` | number | `640` | Minimum card height in pixels; lower it for small screens. Only used in the wide layout, and not with `fixed_height`. |
 | `fixed_height` | number or `screen` | none | Keeps the card at one height, and every page scrolls inside it. A number is pixels; `screen` fits the visible screen below the Home Assistant top bar. Without it, the card grows with its content. |
 | `fixed_height_mobile` | number or `screen` | `fixed_height` | The same for a card 700 px wide or narrower (the phone layout), e.g. `fixed_height: 800` with `fixed_height_mobile: screen`. |
+| `cover_style` | string | shrink | With `fixed_height`, when Now Playing doesn't fit: the cover gets smaller (default), or with `overlap` the song and controls slide up over the cover on a frosted panel, so the cover stays big (phone layout; at least about half of the cover stays in view). |
 | `fullscreen` | boolean | `false` | Adds an expand button on Now Playing that hides the menus and top buttons (controls and volume stay). |
 | `fullscreen_idle` | number | `15` | Seconds with no touches, while music plays on Now Playing, before the card goes full screen by itself. `0` = manual only. |
 | `fullscreen_return` | number | `120` | After you leave full screen by hand, seconds to wait before it goes back on its own. |
