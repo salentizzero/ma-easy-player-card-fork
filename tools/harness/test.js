@@ -2,7 +2,7 @@
    Settings come from window.CFG (card config) and window.VIEW (menu page to open, e.g. "search"). */
 const ent = 'media_player.test_speaker', now = new Date().toISOString();
 const MQ = !!(window.CFG || {}).harness_mq;
-/* "harness_group": true — the speaker plays as a group with two more; "harness_click": a selector to click once loaded. */
+/* "harness_group": true — the speaker plays as a group with two more, plus a fourth speaker outside it; "harness_click": a selector to click once loaded. */
 const GRP = !!(window.CFG || {}).harness_group, CLICK = (window.CFG || {}).harness_click;
 const hass = {
   states: { [ent]: { entity_id: ent, state: 'playing', last_updated: now, last_changed: now, attributes: {
@@ -41,6 +41,9 @@ if (GRP) {
     hass.states[e] = { entity_id: e, state: 'playing', last_updated: now, last_changed: now, attributes: { friendly_name: n, mass_player_type: 'player', supported_features: 1048575, volume_level: v } };
     hass.entities[e] = { platform: 'music_assistant', entity_id: e };
   });
+  /* One more speaker outside the group (Office), for the Speakers page's + button. */
+  hass.states['media_player.test_speaker_4'] = { entity_id: 'media_player.test_speaker_4', state: 'idle', last_updated: now, last_changed: now, attributes: { friendly_name: 'Office', mass_player_type: 'player', supported_features: 1048575, volume_level: 0.3 } };
+  hass.entities['media_player.test_speaker_4'] = { platform: 'music_assistant', entity_id: 'media_player.test_speaker_4' };
 }
 card.hass = hass;
 if (CLICK) setTimeout(() => { const b = card.shadowRoot.querySelector(CLICK); if (b) b.click(); else document.getElementById('log').textContent += 'CLICK: nothing matches ' + CLICK + '\n'; }, 800);
