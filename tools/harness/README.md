@@ -32,6 +32,7 @@ python3 -I tools/harness/regress.py --update   # write baseline.json from this r
 ```
 
 - Always reported: JavaScript errors, and parts that stick out of the card.
+- The case `editor` checks the visual editor (`_schema()`, built in English for a few configs that together show every option): no option twice, every option with a label in `MAEP_ED_LABELS`, every label, help text, section title and dropdown choice with a German translation in `MAEP_STRINGS.de`, and no option gone against the baseline. A new option shows as "new in the editor": check it, then `--update`. `python3 -I tools/harness/regress.py editor` runs only this check (a few seconds).
 - Compared with the baseline: the card's classes, its accent color (`--g`), which parts scroll, and the position of the main parts (cover, title, controls, volume row, drawer grip, …), with 2 px tolerance. A finding names the part and its old and new box (top, bottom, left, right, in px from the card's top left corner).
 - A finding is not always a bug: after an intended layout change, check the screenshots (`--shots`), then `--update` and commit `baseline.json` with the change.
 - Before a merge from the original: run it on the old state (all ok), merge, run it again; every finding is something the merge moved.
