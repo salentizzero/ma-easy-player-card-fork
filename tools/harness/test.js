@@ -39,6 +39,10 @@ if ((window.CFG || {}).harness_pic) hass.states[ent].attributes.entity_picture =
   + '<rect width="600" height="600" fill="url(#g)"/><rect x="12" y="12" width="576" height="576" fill="none" stroke="#fff" stroke-width="8"/>'
   + '<circle cx="300" cy="300" r="150" fill="#f6e05e"/><text x="300" y="80" font-size="48" font-family="sans-serif" fill="#fff" text-anchor="middle">TOP</text>'
   + '<text x="300" y="560" font-size="48" font-family="sans-serif" fill="#fff" text-anchor="middle">BOTTOM</text></svg>');
+/* "harness_ls": {"key": value} — values the card finds in localStorage, e.g. {"maep.drawer": true} for a shut drawer. */
+/* Every run starts empty: all runs share one Chrome profile, so the card's saved choices would carry over. */
+localStorage.clear();
+Object.entries((window.CFG || {}).harness_ls || {}).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
 const card = document.createElement('ma-easy-player-card');
 card.setConfig(Object.assign({ type: 'custom:ma-easy-player-card', entity: ent }, window.CFG || {}));
 document.getElementById('wrap').appendChild(card);
