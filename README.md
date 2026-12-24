@@ -8,6 +8,8 @@ A simple, touch-friendly [Music Assistant](https://www.music-assistant.io/) play
 > - **`show_group_members`** (off by default): also list the speakers of a Music Assistant sync group on their own, next to the group. Switch in the visual editor under **Speakers**.
 > - **Colors from Home Assistant:** `color_theme: ha` uses the accent color of your Home Assistant profile or theme, `ha_primary` its primary color. They follow a theme change by themselves.
 > - **`fixed_height` and `fixed_height_mobile`:** keep the card at one height (pixels, or `screen` for the visible screen below the top bar), and every page scrolls inside it. On Now Playing the cover shrinks until everything fits; in the phone layout the controls are a little smaller. Set them under **Layout and buttons**.
+> - **`library_layout: list`:** Playlists, Artists, Albums and Radio as a list with one row each instead of tiles, so more fits on the screen. Set it under **Layout and buttons**.
+> - Library pages load 50 items at a time instead of 120.
 > - Versions are tagged `v2.13.0-N`.
 >
 > The rest of this README is the original documentation, with the install link and options updated for this fork.
@@ -388,6 +390,7 @@ include:
 | `station_badge` | boolean | `true` | Radio: shows the station logo as a small badge on the song's cover. |
 | `artist_tap` | string | albums | Tapping an artist (Search, Artists, Discover) opens a page with all their albums; `play` starts the artist right away instead. |
 | `album_tap` | string | songs | Tapping an album opens its song list (tap a song to play the album from there); `play` starts the album right away instead. |
+| `library_layout` | string | tiles | `list` shows Playlists, Artists, Albums and Radio as a list with one row each (small cover, name, and for albums the artist) instead of tiles. Where a tap opens the page, a ▶ at the end of the row plays right away. |
 | `playlist_tap` | string | songs | Tapping a playlist opens its song list (tap a song to play from there); `play` starts it right away instead. The play button on album, playlist and artist tiles always plays right away. |
 | `return_to_now` | number | `0` | Seconds without a touch after which any other page (and Up next) goes back to Now Playing. `0` = off. Handy on wall tablets. |
 | `radio_stale` | number | `420` | Radio: some stations keep the last song title through ads and news. After this many seconds with the same song the station shows again. `0` = off. |
