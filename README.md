@@ -13,7 +13,7 @@ A simple, touch-friendly [Music Assistant](https://www.music-assistant.io/) play
 > - **Each speaker's volume opens upward** with a fixed height: the list for a group opens as a panel over Now Playing, above the volume row, instead of making the page longer.
 > - **Phone layout: volume on a row of its own.** With the sleep timer, sound or group buttons, − / volume bar / + get the full width on a second row, so the bar is easier to use. With `cover_style: overlap` the frosted panel keeps a gap to the Lyrics / Up next buttons.
 > - **A more compact Speakers page:** round buttons on each speaker's name row (+ to add, × to remove, a check for the selected one) instead of a row of words, "Can't group" in the status line, and "Playing on" on one line with the speakers. **`show_speaker_tips: false`** hides the tips there.
-> - **`card_background` and `card_background_opacity`:** a color behind the whole card, with an opacity, instead of leaving it see-through. Set them under **Look**.
+> - **`card_background` and `card_background_opacity`:** a color behind the whole card, with an opacity, instead of leaving it see-through; `card_background: cover` takes a dark shade of the song's cover color and fades to the next one with each song. Set them under **Look**.
 > - **Station logo** on a radio song's cover is a rounded square.
 > - **More room in the phone layout:** tap "Playing on …" above the song to pick a speaker, so Now Playing needs no speaker row (it stays with `show_playing_on: false`); the menu row is flatter, with **Stop all music** as a red button at its end; the speaker button on the other pages is a little lower.
 > - **Podcasts as a list too:** the tiles / list button on the Podcasts page also works for podcasts, not only for audiobooks.
@@ -423,7 +423,7 @@ include:
 | `search_limit` | number | `12` | Search: results shown per kind (songs, artists, albums, …), up to 200. |
 | `language` | string | automatic | Language of the card's text: follows your Home Assistant profile, or set `en` or `de`. Anything not yet translated stays in English. |
 | `color_theme` | string | green | Accent color: `pink` (pink-red), `blue`, `purple`, `orange`, `teal`, `ha` (the accent color from your Home Assistant profile or theme), `ha_primary` (its primary color) or `cover` (the strongest color of the song's cover, changing with each song; grey covers, and covers from another site that the browser won't let the card read, keep green). |
-| `card_background` | color | none | A color behind the whole card instead of leaving it see-through: a CSS color such as `"#1c2340"`, `[28, 35, 64]` (what the editor's color picker saves), or `theme` for your theme's card color. |
+| `card_background` | color | none | A color behind the whole card instead of leaving it see-through: a CSS color such as `"#1c2340"`, `[28, 35, 64]` (what the editor's color picker saves), `theme` for your theme's card color, or `cover` for a dark shade of the strongest color of the song's cover (changes with each song; grey covers use the theme's card color). In the editor: **Card background from the song's cover**. |
 | `card_background_opacity` | number | `100` | Opacity of `card_background` in percent (0 = see-through). Set alone, it uses your theme's card color. |
 | `station_badge` | boolean | `true` | Radio: shows the station logo as a small badge (a rounded square) on the song's cover. |
 | `artist_tap` | string | albums | Tapping an artist (Search, Artists, Discover) opens a page with all their albums; `play` starts the artist right away instead. |
