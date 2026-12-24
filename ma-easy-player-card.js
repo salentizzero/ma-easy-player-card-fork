@@ -1604,6 +1604,13 @@ class MAEasyPlayerCard extends HTMLElement {
   /* On a short screen the open speaker list can push the song title up under the Lyrics / Up next buttons:
    * shorten the list (it scrolls) until the title clears them. */
   /* fixed_height is in effect at the card's current width. */
+  /* cover_style per layout (the fork): cover_style_mobile (card 700 px or narrower), cover_style_medium (the
+     two-column layout, class mid) and cover_style_wide (wider) override cover_style; shrink is the default. */
+  _coverStyle() {
+    const c = this._config || {}, w = this.getBoundingClientRect().width;
+    const v = c[w <= 700 ? 'cover_style_mobile' : this.classList.contains('mid') ? 'cover_style_medium' : 'cover_style_wide'] || c.cover_style || '';
+    return v === 'shrink' ? '' : v;
+  }
   _fixOn() { return this.classList.contains(this.getBoundingClientRect().width > 700 ? 'fixh' : 'fixhm'); }
   _gvFit() {
     const R = this.shadowRoot, gv = R.querySelector('.gvols'), t = R.querySelector('.titles'), nb = R.querySelector('.npbtns');
@@ -1646,7 +1653,7 @@ class MAEasyPlayerCard extends HTMLElement {
       if (info && info.style.marginTop) info.style.marginTop = '';
       np.style.removeProperty('--lap'); np.classList.remove('ovl');  /* measure without the panel's gap below */
       /* cover_style: background — nothing to fit; the gradient starts a little above the song title (--bgh). */
-      const cs = this._config.cover_style, bgc = !!this._bgcOk && cs === 'background';
+      const cs = this._coverStyle(), bgc = !!this._bgcOk && cs === 'background';
       np.classList.toggle('bgc', bgc);
       if (bgc) {
         np.classList.remove('ovm');
@@ -1992,7 +1999,7 @@ class MAEasyPlayerCard extends HTMLElement {
        controls lie on a dark gradient at the bottom. Not for lyrics or transcripts, nor when nothing plays. _artFit
        turns it on or off when the layout changes (another cover style, or no fixed height). */
     this._bgcOk = active && !panel.startsWith('<div class="art lyr');
-    return `<section class="np${rec && rec.length ? ' hasrec' : ''}${this._bgcOk && this._fixOn() && this._config.cover_style === 'background' ? ' bgc' : ''}">
+    return `<section class="np${rec && rec.length ? ' hasrec' : ''}${this._bgcOk && this._fixOn() && this._coverStyle() === 'background' ? ' bgc' : ''}">
       <div class="wash"></div>
       ${panel}
       <div class="info">
@@ -4789,6 +4796,9 @@ const MAEP_ED_LABELS = {
   fixed_height: 'Fixed card height (pixels or “screen”)',
   fixed_height_mobile: 'Fixed card height on narrow cards (pixels or “screen”)',
   cover_style: 'Cover when space is short',
+  cover_style_mobile: '… on narrow cards (phone layout)',
+  cover_style_medium: '… in the two-column layout',
+  cover_style_wide: '… on wide cards',
   background_blur: 'Background art blur',
   min_art_width: 'Find sharper art below this width',
   display_only: 'Display only (TV / wall screen, no buttons)',
@@ -4850,6 +4860,9 @@ const MAEP_ED_LABELS = {
   search_limit: 'Search results per type',
 };
 const MAEP_ED_HELP = {
+  cover_style_mobile: 'Instead of the setting above, for a card 700 px wide or narrower.',
+  cover_style_medium: 'Instead of the setting above, where the cover sits beside the song with the buttons below (cards about 700–1100 px wide).',
+  cover_style_wide: 'Instead of the setting above, for wider cards, e.g. in a panel view.',
   card_background: 'A color behind the whole card instead of leaving it see-through. With only an opacity, your theme’s card color is used.',
   card_background_opacity: '0 = see-through, 100 = solid (the default once a color is set).',
   entity: 'The speaker the card starts on.',
@@ -4949,6 +4962,7 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'fixed_height', selector: { text: {} } },
         { name: 'fixed_height_mobile', selector: { text: {} } },
         { name: 'cover_style', selector: { select: { mode: 'dropdown', options: [['', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background']].map(([value, l]) => ({ value, label: T_(l) })) } } },
+        ...['cover_style_mobile', 'cover_style_medium', 'cover_style_wide'].map((name) => ({ name, selector: { select: { mode: 'dropdown', options: [['', 'Same as above'], ['shrink', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background']].map(([value, l]) => ({ value, label: T_(l) })) } } })),
         { name: 'background_blur', selector: { number: { min: 0, max: 150, step: 5, mode: 'slider', unit_of_measurement: 'px' } } },
         { name: 'min_art_width', selector: { number: { min: 0, max: 1000, step: 50, mode: 'box', unit_of_measurement: 'px' } } },
         { name: 'show_playing_on', selector: { boolean: {} } },
@@ -5303,6 +5317,11 @@ const MAEP_STRINGS = {
     'Home Assistant (accent color)': 'Home Assistant (Akzentfarbe)', 'Home Assistant (primary color)': 'Home Assistant (Primärfarbe)',
     'Cover when space is short': 'Cover bei wenig Platz', 'Make it smaller': 'Verkleinern', 'Slide the controls over it': 'Steuerung darüberschieben',
     'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout).': 'Mit fester Kartenhöhe, wenn „Läuft gerade“ nicht ganz Platz hat: das Cover verkleinern oder Titel und Steuerung darüberschieben (Handy-Layout). Als Hintergrund füllt das Cover immer ganz „Läuft gerade“, Titel und Steuerung liegen darauf (jedes Layout).', 'Cover as the background': 'Cover als Hintergrund',
+    '… on narrow cards (phone layout)': '… auf schmalen Karten (Handy-Layout)', '… in the two-column layout': '… im zweispaltigen Layout', '… on wide cards': '… auf breiten Karten',
+    'Same as above': 'Wie oben',
+    'Instead of the setting above, for a card 700 px wide or narrower.': 'Statt der Einstellung oben, für eine Karte bis 700 px Breite.',
+    'Instead of the setting above, where the cover sits beside the song with the buttons below (cards about 700–1100 px wide).': 'Statt der Einstellung oben, wo das Cover neben dem Song steht und die Knöpfe darunter (Karten etwa 700–1100 px breit).',
+    'Instead of the setting above, for wider cards, e.g. in a panel view.': 'Statt der Einstellung oben, für breitere Karten, z. B. in einer Panel-Ansicht.',
     'Show the station logo on the song cover (radio)': 'Senderlogo auf dem Song-Cover zeigen (Radio)',
     'Show the tips on the Speakers page': 'Tipps auf der Lautsprecherseite zeigen',
     'Card background color': 'Hintergrundfarbe der Karte', 'Card background opacity': 'Deckkraft des Kartenhintergrunds',
