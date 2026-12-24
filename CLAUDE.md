@@ -52,7 +52,7 @@ Updates vom Original werden nicht mehr laufend übernommen.
 5. [x] Gruppen-Lautstärke wie MA: Anzeige = lautester Lautsprecher, − / + skalieren wie `set_group_volume`.
 6. [x] Farbthemen `ha` und `ha_primary` (Farben aus dem HA-Profil).
 7. [x] `fixed_height` / `fixed_height_mobile` (Pixel oder `screen`), Now Playing passt auf dem Handy ganz in die Karte.
-8. [ ] `screen` auf dem iPhone prüfen (v2.13.0-7, untere Safe Area abgezogen). Falls die Höhe noch nicht passt: Syntax `screen-N` (N Pixel weniger) überlegen.
+8. [x] `screen` auf dem iPhone prüfen (v2.13.0-7, untere Safe Area abgezogen): passt.
 9. [ ] Option `library_page_size`: Anzahl Einträge pro Ladevorgang auf den Bibliotheksseiten (heute fest `PAGE = 120`).
 10. [ ] Option `library_layout`: Bibliothek als Kacheln (heute), Liste oder Zeilen (die Zeilen-Darstellung `.hrow` von Discover, rund Zeile 1783, gibt es schon).
 11. [ ] Sprungleiste A–Z auf den Bibliotheksseiten.
