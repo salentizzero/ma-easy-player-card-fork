@@ -2075,7 +2075,7 @@ class MAEasyPlayerCard extends HTMLElement {
       ${panel}
       <div class="info">${grip}
         <div class="titles">
-          ${this._config.show_playing_on === false ? '' : `<button class="kicker kbtn" data-a="view" data-v="speakers" title="${T_('Choose a speaker')}">${esc(kicker)}${I.chevDown}</button>`}
+          ${this._config.show_playing_on === false ? '' : `<button class="kicker kbtn" data-a="view" data-v="speakers" title="${T_('Choose a speaker')}"><span>${esc(kicker)}</span>${I.chevDown}</button>`}
           <div class="ttl"><h2 class="title">${esc(active ? m.title : T_('Pick some music'))}</h2>${heart || plus ? `<span class="ttlbtns">${heart}${plus}</span>` : ''}</div>
           <span class="artist">${esc(active ? [m.artist, m.album].filter((x, i, l) => x && l.findIndex((y) => String(y || '').toLowerCase() === String(x).toLowerCase()) === i).join(' · ') : T_('Start a playlist, artist, album or station from the menu.'))}</span>
           ${active ? '' : '<div class="nowcol"></div>'}
@@ -4342,6 +4342,7 @@ img.broken{display:none}
 /* The fork: "Playing on …" picks the speaker (task 23). */
 .kbtn{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;max-width:100%;margin:0;padding:0;border:0;background:none;font-family:inherit;line-height:inherit;text-align:left;cursor:pointer}
 .kbtn svg{flex:none;width:15px;height:15px;opacity:.8}
+.kbtn > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .railstop{display:none}
 .title{margin:0;font-size:52px;line-height:1.05;font-weight:600;color:#fff;overflow-wrap:anywhere}
 .artist{font-size:24px;color:rgba(236,240,255,.82)}
