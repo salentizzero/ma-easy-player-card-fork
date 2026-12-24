@@ -1699,7 +1699,7 @@ class MAEasyPlayerCard extends HTMLElement {
       const fit = bgc && !!this._config.cover_fit;
       np.classList.toggle('fitc', fit);
       if (bgc) {
-        np.classList.remove('ovm');
+        np.classList.remove('ovm', 'stk');
         const t = np.querySelector('.titles'), nr = np.getBoundingClientRect();
         if (t) { this._bgh = Math.round(nr.bottom - t.getBoundingClientRect().top); np.style.setProperty('--bgh', this._bgh + 'px'); }
         /* cover_fit: the square fills the room above the song (the drawer's top edge), with Now Playing's top
@@ -1717,6 +1717,13 @@ class MAEasyPlayerCard extends HTMLElement {
       /* Room below the last row: Now Playing's own bottom padding (24px in the two-column layout), at least 16px. */
       const pb = Math.max(16, parseFloat(getComputedStyle(np).paddingBottom) || 0);
       let over = Math.max(art.getBoundingClientRect().bottom, vr.getBoundingClientRect().bottom, nbB) + view.scrollTop + pb - view.getBoundingClientRect().bottom;
+      /* cover_style: sticky — the cover stays at the top of the page and the song and controls scroll over it; only
+         where the info sits below the cover (side by side, the cover gets smaller). Stacked is told by the sides,
+         which the sticky cover doesn't move. */
+      const stk = cs === 'sticky' && info && getComputedStyle(info).display !== 'contents'
+        && art.getBoundingClientRect().right > info.getBoundingClientRect().left + 1;
+      np.classList.toggle('stk', !!stk);
+      if (stk) { np.classList.remove('ovm', 'ovl'); np.style.setProperty('--stkt', (parseFloat(getComputedStyle(np).paddingTop) || 0) + 'px'); return; }
       /* cover_style: overlap — slide the song info and controls up over the cover instead of shrinking it. At least 45%
          of the cover stays in view; past that the cover also gets smaller. Only where the info sits below the cover. */
       const ovl = cs === 'overlap' && info && getComputedStyle(info).display !== 'contents'
@@ -1733,7 +1740,7 @@ class MAEasyPlayerCard extends HTMLElement {
       if (lap) { info.style.marginTop = 'calc(' + -lap + 'px - var(--ovp))'; np.style.setProperty('--lap', lap + 'px'); }
       return;
     }
-    art.parentNode.classList.remove('bgc', 'drw', 'dshut');  /* cover_style: background / drawer only with a fixed height */
+    art.parentNode.classList.remove('bgc', 'drw', 'dshut', 'stk');  /* cover_style: background / drawer only with a fixed height */
     if (w < 520 || w > 700 || this._view !== 'now') { if (art.style.maxWidth) art.style.maxWidth = ''; return; }
     /* Fit down to the bottom of the main volume row (the buttons below it may scroll). */
     const vr = this.shadowRoot.querySelector('.volrow'); if (!vr) return;
@@ -4854,7 +4861,13 @@ img.broken{display:none}
 .np.bgc.fitc > .art{z-index:1;inset:auto;top:var(--fitt,20px);left:calc(50% - var(--fitw,200px) / 2);width:var(--fitw,200px);height:var(--fitw,200px);border-radius:24px;box-shadow:0 30px 60px -20px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.3)}
 .np.bgc.fitc > .art.badged{overflow:visible}
 .np.bgc.fitc .stbadge{left:-10px;top:auto;bottom:-10px;width:22%}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.np.ovl .info,:host .gvols.gvpop{background:rgba(10,12,22,.92)}}
+/* cover_style: sticky — the cover sticks to the top of the scrolling page (overflow:clip keeps .np from being the
+   scroller) and the frosted info panel scrolls over it. */
+.np.stk{overflow:clip;--ovp:12px}
+.np.stk > .art{position:sticky;top:var(--stkt,14px);z-index:0}
+.np.stk .info{position:relative;z-index:3;box-sizing:border-box;width:calc(100% + 2 * var(--ovp));margin:0 calc(-1 * var(--ovp));padding:var(--ovp);border-radius:24px;background:rgba(10,12,22,.62);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 -18px 40px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+@container maep (max-width:700px){.np.stk > .npbtns{position:relative;inset:auto;z-index:3}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.np.stk .info,.np.ovl .info,:host .gvols.gvpop{background:rgba(10,12,22,.92)}}
 /* fixed_height: each speaker's volume as a panel that opens upward over Now Playing (placed by _gvFit). */
 :host .np .gvols.gvpop{position:absolute;z-index:6;visibility:hidden;box-sizing:border-box;margin:0;grid-column:auto;grid-row:auto;padding:12px 14px;gap:10px;border-radius:20px;overflow-y:auto;
   background:rgba(10,12,22,.72);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px -10px rgba(0,0,0,.7)}
@@ -4977,7 +4990,7 @@ const MAEP_ED_HELP = {
   min_height: 'Default is 640. Lower it for small screens.',
   fixed_height: 'Keeps the card at one height; every page scrolls inside it. Enter a number (pixels, e.g. 700) or screen to fit the visible screen below the Home Assistant top bar. Empty: the card grows with its content.',
   fixed_height_mobile: 'Used when the card is 700 px wide or narrower (phone layout). Empty: same as above.',
-  cover_style: 'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout). In a drawer: the same, and the drawer folds down to the title and play / pause (drag or tap its grip).',
+  cover_style: 'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout). In a drawer: the same, and the drawer folds down to the title and play / pause (drag or tap its grip). Sticky: the cover stays at the top and the song and controls scroll over it (phone layout).',
   show_discover: 'Turn off any menu button you don’t use. Now Playing always shows.',
   stop_all_script: 'Optional. Leave empty and Stop all music stops every playing speaker.',
   mix_provider: 'Tried first for the mix. Plex works best. Songs it doesn’t have use the service they’re playing from (Tidal, Spotify, …).',
@@ -5058,8 +5071,8 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'min_height', selector: num(200, 2000, 10, 'px') },
         { name: 'fixed_height', selector: { text: {} } },
         { name: 'fixed_height_mobile', selector: { text: {} } },
-        { name: 'cover_style', selector: { select: { mode: 'dropdown', options: [['', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background'], ['drawer', 'Controls in a drawer over the cover']].map(([value, l]) => ({ value, label: T_(l) })) } } },
-        ...['cover_style_mobile', 'cover_style_medium', 'cover_style_wide'].map((name) => ({ name, selector: { select: { mode: 'dropdown', options: [['', 'Same as above'], ['shrink', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background'], ['drawer', 'Controls in a drawer over the cover']].map(([value, l]) => ({ value, label: T_(l) })) } } })),
+        { name: 'cover_style', selector: { select: { mode: 'dropdown', options: [['', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background'], ['drawer', 'Controls in a drawer over the cover'], ['sticky', 'Cover stays, the rest scrolls over it']].map(([value, l]) => ({ value, label: T_(l) })) } } },
+        ...['cover_style_mobile', 'cover_style_medium', 'cover_style_wide'].map((name) => ({ name, selector: { select: { mode: 'dropdown', options: [['', 'Same as above'], ['shrink', 'Make it smaller'], ['overlap', 'Slide the controls over it'], ['background', 'Cover as the background'], ['drawer', 'Controls in a drawer over the cover'], ['sticky', 'Cover stays, the rest scrolls over it']].map(([value, l]) => ({ value, label: T_(l) })) } } })),
         { name: 'cover_fit', selector: { boolean: {} } },
         { name: 'background_blur', selector: { number: { min: 0, max: 150, step: 5, mode: 'slider', unit_of_measurement: 'px' } } },
         { name: 'min_art_width', selector: { number: { min: 0, max: 1000, step: 50, mode: 'box', unit_of_measurement: 'px' } } },
@@ -5414,7 +5427,7 @@ const MAEP_STRINGS = {
     'Green': 'Grün', 'Pink': 'Pink-Rot', 'Color': 'Farbe', 'The accent color of buttons, bars and highlights.': 'Die Akzentfarbe von Tasten, Balken und Hervorhebungen.', 'Blue': 'Blau', 'Purple': 'Lila', 'Orange': 'Orange', 'Teal': 'Türkis',
     'Home Assistant (accent color)': 'Home Assistant (Akzentfarbe)', 'Home Assistant (primary color)': 'Home Assistant (Primärfarbe)',
     'Cover when space is short': 'Cover bei wenig Platz', 'Make it smaller': 'Verkleinern', 'Slide the controls over it': 'Steuerung darüberschieben',
-    'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout). In a drawer: the same, and the drawer folds down to the title and play / pause (drag or tap its grip).': 'Mit fester Kartenhöhe, wenn „Läuft gerade“ nicht ganz Platz hat: das Cover verkleinern oder Titel und Steuerung darüberschieben (Handy-Layout). Als Hintergrund füllt das Cover immer ganz „Läuft gerade“, Titel und Steuerung liegen darauf (jedes Layout). Als Schublade: ebenso, und die Schublade klappt bis auf Titel und Play/Pause zu (Griff ziehen oder antippen).', 'Cover as the background': 'Cover als Hintergrund', 'Controls in a drawer over the cover': 'Steuerung als Schublade über dem Cover',
+    'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout). In a drawer: the same, and the drawer folds down to the title and play / pause (drag or tap its grip). Sticky: the cover stays at the top and the song and controls scroll over it (phone layout).': 'Mit fester Kartenhöhe, wenn „Läuft gerade“ nicht ganz Platz hat: das Cover verkleinern oder Titel und Steuerung darüberschieben (Handy-Layout). Als Hintergrund füllt das Cover immer ganz „Läuft gerade“, Titel und Steuerung liegen darauf (jedes Layout). Als Schublade: ebenso, und die Schublade klappt bis auf Titel und Play/Pause zu (Griff ziehen oder antippen). Stehendes Cover: Das Cover bleibt oben, Titel und Steuerung gleiten beim Scrollen darüber (Handy-Layout).', 'Cover as the background': 'Cover als Hintergrund', 'Controls in a drawer over the cover': 'Steuerung als Schublade über dem Cover', 'Cover stays, the rest scrolls over it': 'Cover bleibt stehen, der Rest gleitet darüber',
     'Show the controls': 'Steuerung zeigen', 'Cover as the background: show the whole cover': 'Cover als Hintergrund: ganzes Cover zeigen',
     'With the cover as the background or a drawer: the whole cover sits as a square at the top, over a blurred copy of itself that fills the rest.': 'Mit dem Cover als Hintergrund oder der Schublade: Das ganze Cover steht als Quadrat oben, über einer unscharfen Kopie, die den Rest füllt.', 'Show the whole cover': 'Ganzes Cover zeigen',
     '… on narrow cards (phone layout)': '… auf schmalen Karten (Handy-Layout)', '… in the two-column layout': '… im zweispaltigen Layout', '… on wide cards': '… auf breiten Karten',
