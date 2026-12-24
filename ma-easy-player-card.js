@@ -139,6 +139,59 @@ const artProbe = (url) => new Promise((res) => {
   im.onerror = () => fin(-1, false);
   setTimeout(() => fin(-1, false), 8000); im.src = url;
 });
+/* color_theme: cover (the fork) — the strongest color of a picture, as [r, g, b], or null when it has none (grey or
+   black-and-white art) or the browser won't let the page read it (art from another site that doesn't allow it).
+   Tries each address in turn, first plainly (same site), then asking the other site for permission (CORS). */
+const MAEP_TINT = new Map();
+const artTint = async (urls) => {
+  const read = (url, cors) => new Promise((res) => {
+    const im = new Image(); let done = false;
+    const fin = (v) => { if (!done) { done = true; res(v); } };
+    if (cors) im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      try {
+        const N = 32, c = document.createElement('canvas'); c.width = N; c.height = N;
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, N, N);
+        fin(x.getImageData(0, 0, N, N).data);
+      } catch (e) { fin(undefined); }  /* tainted: not allowed to read */
+    };
+    im.onerror = () => fin(undefined);
+    setTimeout(() => fin(undefined), 8000); im.src = url;
+  });
+  for (const u of urls.filter(Boolean)) {
+    const url = new URL(u, location.href).href;
+    let d = await read(url, false);
+    if (d === undefined && new URL(url).origin !== location.origin && !url.startsWith('data:')) d = await read(url, true);
+    if (d === undefined) continue;
+    /* Twelve hue families; a pixel counts by how colorful it is, very dark, very light and grey pixels not at all. */
+    const B = Array.from({ length: 12 }, () => ({ w: 0, r: 0, g: 0, b: 0 }));
+    for (let i = 0; i < d.length; i += 4) {
+      const R = d[i], G = d[i + 1], Bl = d[i + 2], mx = Math.max(R, G, Bl), mn = Math.min(R, G, Bl), ch = mx - mn;
+      if (d[i + 3] < 128 || mx < 40 || mn > 235 || ch < 40) continue;
+      let h = mx === R ? ((G - Bl) / ch) % 6 : mx === G ? (Bl - R) / ch + 2 : (R - G) / ch + 4; h = (h * 60 + 360) % 360;
+      const w = (ch / 255) * (ch / 255), k = B[Math.floor(h / 30) % 12];
+      k.w += w; k.r += R * w; k.g += G * w; k.b += Bl * w;
+    }
+    /* A family and its two neighbours together, so a color right on a border isn't split in two. */
+    let best = -1, bw = 0;
+    B.forEach((k, i) => { const w = k.w + 0.5 * (B[(i + 11) % 12].w + B[(i + 1) % 12].w); if (w > bw) { bw = w; best = i; } });
+    if (best < 0 || bw < 3) return null;  /* hardly any color: grey or black-and-white art */
+    const k = B[best];
+    return tintFix([k.r / k.w, k.g / k.w, k.b / k.w]);
+  }
+  return null;
+};
+/* Make a picked color work as the card's accent on its dark background: saturated enough, neither too dark nor too light. */
+const tintFix = (c) => {
+  let [r, g, b] = c.map((v) => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn;
+  let h = 0, sat = 0;
+  if (dl) { sat = dl / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; h = (h * 60 + 360) % 360; }
+  return hslRgb(h, Math.max(0.55, Math.min(0.9, sat)), Math.max(0.5, Math.min(0.62, l)));
+};
+const hslRgb = (h, s, l) => {
+  const a = s * Math.min(l, 1 - l), f = (n) => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return [f(0), f(8), f(4)].map((v) => Math.round(v * 255));
+};
 const artItunes = async (artist, title) => {
   const r = await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=25&term=' + encodeURIComponent(artFirst(artist) + ' ' + artNorm(title)));
   if (!r.ok) return null;
@@ -613,27 +666,49 @@ class MAEasyPlayerCard extends HTMLElement {
   getGridOptions() { return { columns: 'full', rows: this.classList.contains('fixhm') ? 'auto' : 10, min_rows: 8 }; }  /* fixhm: set whenever either value is */
 
   /* color_theme: ha / ha_primary — take the accent or primary color from the Home Assistant profile or theme
-     (--accent-color / --primary-color) and derive the card's lighter and darker shades from it. */
+     (--accent-color / --primary-color) and derive the card's lighter and darker shades from it. cover: from the song's
+     cover (_coverTint). */
   _haColor() {
-    const P = ['--g', '--gx', '--gl', '--gl2', '--gd', '--gink', '--grgb', '--c', '--crgb'];
-    const name = { ha: '--accent-color', ha_primary: '--primary-color' }[String((this._config || {}).color_theme || '').toLowerCase()];
-    if (!name) {
-      if (this._haTh) { P.forEach((p) => this.style.removeProperty(p)); this._haTh = null; }
-      return;
-    }
+    const th = String((this._config || {}).color_theme || '').toLowerCase();
+    if (th === 'cover') { if (this._tintKey && !this._tintKey.startsWith('cover|')) this._setTint(null); this._tintWant = null; this._coverTint(); return; }
+    const name = { ha: '--accent-color', ha_primary: '--primary-color' }[th];
+    if (!name) { this._setTint(null); return; }
     const raw = this.isConnected ? getComputedStyle(this).getPropertyValue(name).trim() : '';
-    if (!raw || name + raw === this._haTh) return;
+    if (!raw || name + raw === this._tintKey) return;
     /* Let the browser turn any CSS color (hex, rgb(), name) into numbers. */
     const cx = MAEasyPlayerCard._cx || (MAEasyPlayerCard._cx = document.createElement('canvas').getContext('2d'));
     cx.fillStyle = '#000'; cx.fillStyle = raw;
     const f = cx.fillStyle, h = /^#([0-9a-f]{6})$/i.exec(f);
-    const c = h ? [0, 2, 4].map((i) => parseInt(h[1].substr(i, 2), 16)) : (f.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+    this._setTint(h ? [0, 2, 4].map((i) => parseInt(h[1].substr(i, 2), 16)) : (f.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number), name + raw);
+  }
+  /* Set the card's accent color and its lighter and darker shades from one color [r, g, b]; null = the theme's own. */
+  _setTint(c, key) {
+    const P = ['--g', '--gx', '--gl', '--gl2', '--gd', '--gink', '--grgb', '--c', '--crgb'];
+    if (!c) { if (this._tintKey) { P.forEach((p) => this.style.removeProperty(p)); this._tintKey = null; } return; }
+    if (key && key === this._tintKey) return;
     const mix = (to, t) => c.map((v) => Math.round(v + (to - v) * t)), rgb = (a) => `rgb(${a.join(',')})`;
     const light = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 > 0.5;
     const v = { '--g': rgb(c), '--gx': rgb(mix(0, 0.55)), '--gl': rgb(mix(255, 0.8)), '--gl2': rgb(mix(255, 0.45)), '--gd': rgb(mix(0, 0.3)),
       '--gink': light ? rgb(mix(0, 0.88)) : '#FFFFFF', '--grgb': c.join(','), '--c': rgb(mix(255, 0.45)), '--crgb': mix(255, 0.45).join(',') };
     Object.keys(v).forEach((k) => this.style.setProperty(k, v[k]));
-    this._haTh = name + raw;
+    this._tintKey = key || 'x';
+  }
+  /* color_theme: cover — the accent color follows the song's cover. A song without a cover takes the hue of its
+     generated background; grey or unreadable art, or nothing playing at first, keeps the theme's green. Each cover
+     is read once (MAEP_TINT). Called when the song or its art changes. */
+  _coverTint() {
+    if (String((this._config || {}).color_theme || '').toLowerCase() !== 'cover' || !this._hass) return;
+    const s = this._st(this._player), m = s && this._nowMeta(s);
+    if (!m) return;  /* nothing playing: keep the last color */
+    const pic = m.pic, key = 'cover|' + (pic || '#' + (s.attributes.media_title || 'x'));
+    if (key === this._tintWant) return;
+    this._tintWant = key;
+    if (!pic) { this._setTint(tintFix(hslRgb(hash(s.attributes.media_title || 'x') % 360, 0.7, 0.5)), key); return; }
+    const apply = (c) => { if (this._tintWant === key) { if (c) this._setTint(c, key); else this._setTint(null); } };
+    if (MAEP_TINT.has(pic)) { apply(MAEP_TINT.get(pic)); return; }
+    /* Home Assistant's own copy of the art (same address as the dashboard) can always be read: the fallback. */
+    const local = s.attributes.entity_picture_local;
+    artTint([pic, local && local !== pic ? local : null]).then((c) => { MAEP_TINT.set(pic, c); apply(c); });
   }
 
   set hass(hass) {
@@ -1930,7 +2005,7 @@ class MAEasyPlayerCard extends HTMLElement {
     const img = this.shadowRoot.querySelector('.art img');
     if (img) { img.classList.add('artfade'); img.src = url; } else if (this._view === 'now') this._renderView();
     const mi = this.shadowRoot.querySelector('.miniart img'); if (mi) mi.src = url; else this._renderMini();
-    this._applyWash();
+    this._applyWash(); this._coverTint();
     if (this._config.this_device) { this._tdMsKey = null; this._tdSession(); }
   }
 
@@ -2533,6 +2608,7 @@ class MAEasyPlayerCard extends HTMLElement {
     if (sig !== this._sig) {
       const titleChanged = !this._sig || this._sig.split('|')[1] !== String(a.media_title);
       this._sig = sig;
+      this._coverTint();
       if (this._view === 'now' && !this._volDrag && !this._seekDrag && !this._swiping) this._renderView();
       this._renderMini();
       if (titleChanged) this._loadQueue();
@@ -5025,7 +5101,7 @@ const MAEP_ED_HELP = {
   search_limit: 'How many songs, artists, albums, … Search shows of each kind. The default is 12.',
   list_nav: 'On long A–Z lists of artists, albums, playlists, stations and audiobooks.',
   library_view: 'The button at the top of those pages switches between tiles and a list, and each screen remembers it.',
-  color_theme: 'The accent color of buttons, bars and highlights.',
+  color_theme: 'The accent color of buttons, bars and highlights. From the song’s cover: it changes with each song (grey covers keep green).',
   station_badge: 'While a radio station plays a song with its own cover, the station logo shows as a small badge on it.',
   artist_tap: 'Show their albums (good for audio drama series), or start playing the artist right away.',
   album_tap: 'Show its songs first, or start playing the album right away.',
@@ -5088,7 +5164,7 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         perSpeaker('before_play_scripts', T_('Wake speakers before playing (script per speaker)'), { entity: { domain: 'script' } }),
       ] },
       { type: 'expandable', name: 'maep_look', flatten: true, title: T_('Look'), icon: 'mdi:palette-outline', schema: [
-        { name: 'color_theme', selector: { select: { mode: 'dropdown', options: [['', 'Green'], ['pink', 'Pink'], ['blue', 'Blue'], ['purple', 'Purple'], ['orange', 'Orange'], ['teal', 'Teal'], ['ha', 'Home Assistant (accent color)'], ['ha_primary', 'Home Assistant (primary color)']].map(([value, l]) => ({ value, label: T_(l) })) } } },
+        { name: 'color_theme', selector: { select: { mode: 'dropdown', options: [['', 'Green'], ['pink', 'Pink'], ['blue', 'Blue'], ['purple', 'Purple'], ['orange', 'Orange'], ['teal', 'Teal'], ['ha', 'Home Assistant (accent color)'], ['ha_primary', 'Home Assistant (primary color)'], ['cover', 'From the song’s cover']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'card_background', selector: { color_rgb: {} } },
         { name: 'card_background_opacity', selector: { number: { min: 0, max: 100, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'background_blur', selector: { number: { min: 0, max: 150, step: 5, mode: 'slider', unit_of_measurement: 'px' } } },
@@ -5456,8 +5532,8 @@ const MAEP_STRINGS = {
     'Leave empty: it’s found next to the card file, or downloaded from GitHub.': 'Leer lassen: Die Datei wird neben der Kartendatei gefunden oder von GitHub geladen.',
     'Leave empty to use this address on port 8095.': 'Leer lassen, um diese Adresse mit Port 8095 zu nutzen.',
     'Search results per type': 'Suchergebnisse pro Art', 'How many songs, artists, albums, … Search shows of each kind. The default is 12.': 'Wie viele Songs, Künstler, Alben, … die Suche jeweils zeigt. Standard ist 12.',
-    'Green': 'Grün', 'Pink': 'Pink-Rot', 'Color': 'Farbe', 'The accent color of buttons, bars and highlights.': 'Die Akzentfarbe von Tasten, Balken und Hervorhebungen.', 'Blue': 'Blau', 'Purple': 'Lila', 'Orange': 'Orange', 'Teal': 'Türkis',
-    'Home Assistant (accent color)': 'Home Assistant (Akzentfarbe)', 'Home Assistant (primary color)': 'Home Assistant (Primärfarbe)',
+    'Green': 'Grün', 'Pink': 'Pink-Rot', 'Color': 'Farbe', 'The accent color of buttons, bars and highlights. From the song’s cover: it changes with each song (grey covers keep green).': 'Die Akzentfarbe von Tasten, Balken und Hervorhebungen. Aus dem Cover: Sie wechselt mit jedem Song (graue Cover behalten Grün).', 'Blue': 'Blau', 'Purple': 'Lila', 'Orange': 'Orange', 'Teal': 'Türkis',
+    'Home Assistant (accent color)': 'Home Assistant (Akzentfarbe)', 'Home Assistant (primary color)': 'Home Assistant (Primärfarbe)', 'From the song’s cover': 'Aus dem Cover des Songs',
     'Cover on Now Playing': 'Cover auf „Läuft gerade“', 'Make it smaller': 'Verkleinern', 'Slide the controls over it': 'Steuerung darüberschieben',
     'With a fixed card height, when Now Playing doesn’t fit: make the cover smaller, or slide the song and controls over it (phone layout). As the background, the cover always fills all of Now Playing, with the song and controls on top (every layout). In a drawer: the same, and the drawer folds down to the title and play / pause (drag or tap its grip). Sticky: the cover stays at the top and the song and controls scroll over it (phone layout).': 'Mit fester Kartenhöhe, wenn „Läuft gerade“ nicht ganz Platz hat: das Cover verkleinern oder Titel und Steuerung darüberschieben (Handy-Layout). Als Hintergrund füllt das Cover immer ganz „Läuft gerade“, Titel und Steuerung liegen darauf (jedes Layout). Als Schublade: ebenso, und die Schublade klappt bis auf Titel und Play/Pause zu (Griff ziehen oder antippen). Stehendes Cover: Das Cover bleibt oben, Titel und Steuerung gleiten beim Scrollen darüber (Handy-Layout).', 'Cover as the background': 'Cover als Hintergrund', 'Controls in a drawer over the cover': 'Steuerung als Schublade über dem Cover', 'Cover stays, the rest scrolls over it': 'Cover bleibt stehen, der Rest gleitet darüber',
     'Show the controls': 'Steuerung zeigen', 'Cover as the background: show the whole cover': 'Cover als Hintergrund: ganzes Cover zeigen',
