@@ -59,6 +59,9 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 10. [x] Option `library_layout`: Bibliothek als Kacheln oder Liste (v2.13.0-9). Mit 2.14.0 durch `library_view` des Originals ersetzt; `library_layout: list` funktioniert weiter.
 11. ~~Sprungleiste A–Z auf den Bibliotheksseiten~~ (gestrichen; kam dann mit 2.14.0 aus dem Original: `list_nav`).
 12. [x] Original 2.14.0 per Merge übernommen (v2.14.0-1), `fixed_height` mit den neuen A–Z-Listen geprüft.
+13. [x] Listenansicht auch für Podcasts, nicht nur für Hörbücher (v2.14.0-2, `_htmlPodcasts()`).
+14. [ ] Doppelte Scrollleiste in der Mac-App von Home Assistant (Chrome, Safari, iPhone sind in Ordnung): dünne Leiste neben dem A–Z-Schieberegler, verschwindet beim ersten Scrollen. Ursache offen.
+15. [x] iPhone: Long-Press auf ein Cover öffnet nur noch das Menü der Karte, nicht zusätzlich „Bild sichern“ von iOS (`-webkit-touch-callout:none`, v2.14.0-2).
 
 ## Release und Update
 - Ablauf: `CCM_VERSION` hochzählen (`2.14.0-N`) und committen, pushen, dann das Tag `v2.14.0-N` mit git setzen und pushen. Das Release selbst veröffentlichst du im Browser auf GitHub (Tag wählen, Ziel `main`); die `gh`-CLI ist nicht installiert.
