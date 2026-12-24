@@ -12,7 +12,7 @@ Der Fork gehört `salentizzero` und ist öffentlich. Hier dürfen keine privaten
 ## Ziel
 Der Fork wird eigenständig weiterentwickelt. Der Code des Originals darf frei verändert werden, auch das Standardverhalten.
 Die Karte folgt der Logik von Music Assistant: Wo Karte und MA verschieden rechnen oder anzeigen, wird die Karte an MA angepasst, nicht umgekehrt.
-Updates vom Original werden nicht laufend übernommen. Grössere Versionen des Originals (zuletzt 2.14.0) können nach Prüfung per `git merge upstream/main` übernommen werden: Konflikte von Hand lösen, danach mit dem Testaufbau prüfen, besonders `fixed_height`. Die Quelle `upstream` holt keine Tags (`remote.upstream.tagOpt --no-tags`), damit die Versions-Tags des Originals nicht im Fork landen.
+Updates vom Original werden nicht laufend übernommen. Grössere Versionen des Originals (zuletzt 2.14.0) können nach Prüfung per `git merge upstream/main` übernommen werden: Konflikte von Hand lösen, danach mit dem Regressionstest (`tools/harness/regress.py`) und dem Testaufbau prüfen, besonders `fixed_height`. Die Quelle `upstream` holt keine Tags (`remote.upstream.tagOpt --no-tags`), damit die Versions-Tags des Originals nicht im Fork landen.
 
 ## Regeln
 - `CCM_VERSION` (Zeile 7) ist die Versionsnummer der Karte und muss zum Release-Tag passen: Tag = `v` + `CCM_VERSION` (Tag `v2.13.0-7` → `'2.13.0-7'`). Der Wert steckt in der jsDelivr-Adresse der Sendspin-Datei (rund Zeile 411), die auf diesen Fork zeigt; ohne passendes Tag findet sie die Datei dort nicht.
@@ -24,6 +24,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 
 ## Prüfen
 - Layout und CSS: mit dem Testaufbau in `tools/harness/` (headless Chrome mit einem Mock-Home-Assistant, siehe `tools/harness/README.md`). Beispiel: `tools/harness/run.sh 390 844 '{"fixed_height_mobile":"screen"}' phone` gibt Screenshot und Grössen von Cover, Steuerung, Lautstärke und Knöpfen aus. Der Mock liefert auch 60 Einträge pro Bibliotheksseite. Ausgaben landen in `tools/harness/out/` (nicht im Repo).
+- Regressionstest: `python3 -I tools/harness/regress.py` rendert 41 Fälle (alle `cover_style` in Handy / Mittel / Breit, Gruppen-Panel, Lautsprecher, Alben) und vergleicht sie mit `tools/harness/baseline.json`. Vor jedem Release laufen lassen. Nach einer gewollten Layout-Änderung Screenshots prüfen (`--shots`), dann `--update` und `baseline.json` mit der Änderung committen. Vor einem Merge vom Original: vorher alles ok, nach dem Merge zeigt jede Meldung, was der Merge verschoben hat.
 - Alles mit Music Assistant, Diensten und echten Lautsprechern: von Hand in Home Assistant, nach dem Release über HACS.
 
 ## Wichtige Stellen (Zeilen von v2.14.0-1, können sich verschieben)
@@ -84,7 +85,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 23. [x] Hauptmenü und Lautsprecherauswahl im schmalen Layout kompakter (v2.14.0-11; `.kbtn`, Klasse `kpick` auf `.main`, `.railstop`): brauchen oben viel Höhe. Entschieden: A + D. A: Lautsprecher über „Läuft auf … ▾“ auf Now Playing wählen, die eigene Lautsprecher-Zeile entfällt dort (auf den Bibliotheksseiten klein oben oder im Menü). D: Zeilen flacher (Menü-Knöpfe 44 statt 56 px, Lautsprecher-Knopf 40 px), „Alle Musik stoppen“ als rundes Symbol in der Menüzeile.
 24. [ ] Farbthema `cover`: Akzentfarbe aus dem laufenden Cover (Pixel lesen wie `artProbe`; Cover von fremden Seiten sind nicht lesbar, dann normale Farbe).
 25. [ ] Release automatisch: GitHub Action erstellt beim Push eines Tags das Release und prüft, dass `CCM_VERSION` zum Tag passt.
-26. [ ] Regressionstest im Testaufbau: ein Befehl rendert alle `cover_style` in allen drei Layouts und meldet Scrollleisten oder Überläufe (vor allem vor einem Merge vom Original).
+26. [x] Regressionstest im Testaufbau: `tools/harness/regress.py` mit `baseline.json` (41 Fälle, JS-Fehler, Überläufe, Scrollen, Positionen der Hauptteile).
 27. ~~„Als Nächstes“ umsortieren~~ (gibt es schon aus dem Original: Song am Griff `.qgrip` ziehen oder Pfeiltasten, `_qDragStart()`, MA-Befehl `player_queues/move_item`).
 
 ## Release und Update
