@@ -4558,7 +4558,7 @@ img.broken{display:none}
 .volrow{gap:10px}.volico svg{width:24px;height:24px}
 /* The fork: with sleep timer, sound or group buttons, the volume buttons and slider get a row of their own, so the
    slider is wide enough to use. */
-.volrow:has(> .vbr){flex-wrap:wrap;column-gap:16px;row-gap:12px}.volrow:has(> .vbr) .volico{margin:-6px 0}
+.volrow:has(> .vbr){flex-wrap:wrap;justify-content:space-evenly;column-gap:16px;row-gap:12px}.volrow:has(> .vbr) .volico{margin:-6px 0}
 .vbr{display:block;flex-basis:100%;height:0}
 .vbr ~ .volcol{margin-inline:-12px}
 .tray{position:fixed;left:8px;right:8px;top:auto;bottom:96px;height:68vh;width:auto;max-width:none;z-index:20;transform:translateY(120%)}
