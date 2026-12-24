@@ -1612,6 +1612,7 @@ class MAEasyPlayerCard extends HTMLElement {
       const np = art.parentNode, info = np.querySelector('.info');
       if (art.style.maxWidth) { art.style.maxWidth = ''; art.style.marginInline = ''; }
       if (info && info.style.marginTop) info.style.marginTop = '';
+      np.style.removeProperty('--lap');
       const nb = this.shadowRoot.querySelector('.np .npbtns'), nbB = nb && nb.offsetParent ? nb.getBoundingClientRect().bottom : 0;
       const over = Math.max(art.getBoundingClientRect().bottom, vr.getBoundingClientRect().bottom, nbB) + view.scrollTop + 16 - view.getBoundingClientRect().bottom;
       /* cover_style: overlap — slide the song info and controls up over the cover instead of shrinking it. At least 45%
@@ -1625,7 +1626,7 @@ class MAEasyPlayerCard extends HTMLElement {
       if (ovl) { size = Math.min(ah, Math.max(120, (ah - over) / 0.45)); lap = Math.max(0, Math.min(Math.floor(size * 0.55), Math.floor(over - (ah - size)))); }
       else size = Math.max(120, Math.floor(ah - over));
       if (size < ah) { art.style.maxWidth = Math.floor(size) + 'px'; art.style.marginInline = 'auto'; }
-      if (lap) info.style.marginTop = 'calc(' + -lap + 'px - var(--ovp))';
+      if (lap) { info.style.marginTop = 'calc(' + -lap + 'px - var(--ovp))'; np.style.setProperty('--lap', lap + 'px'); }
       return;
     }
     if (w < 520 || w > 700 || this._view !== 'now') { if (art.style.maxWidth) art.style.maxWidth = ''; return; }
@@ -4656,7 +4657,9 @@ img.broken{display:none}
 /* cover_style: overlap — the info panel slides over the cover. Its padding is cancelled by its margin, so nothing
    moves until it overlaps; then it gets a frosted background. */
 .np.ovm{--ovp:12px}
-.np.ovm .info{z-index:1;padding:var(--ovp);margin:0 calc(-1 * var(--ovp)) calc(-1 * var(--ovp));border-radius:24px}
+.np.ovm .info{z-index:3;box-sizing:border-box;width:calc(100% + 2 * var(--ovp));padding:var(--ovp);margin:0 calc(-1 * var(--ovp)) calc(-1 * var(--ovp));border-radius:24px}
+/* The station logo moves up to the bottom of the part of the cover still in view. */
+.np.ovl .stbadge{left:8px;bottom:calc(var(--lap,0px) + var(--ovp) + 8px)}
 .np.ovl .info{background:rgba(10,12,22,.62);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 -18px 40px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.np.ovl .info{background:rgba(10,12,22,.88)}}
 
