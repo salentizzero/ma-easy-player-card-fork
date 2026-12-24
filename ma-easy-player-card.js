@@ -4857,7 +4857,7 @@ img.broken{display:none}
 @container maep (max-width:700px){.np.bgc > .npbtns{position:relative;inset:auto;z-index:1}}
 /* cover_fit — the whole cover as a square at the top (--fitt / --fitw from _artFit), over its blurred copy. */
 .np.bgc.fitc > .wash{display:block}
-.np.bgc.fitc > .wash.artbg{filter:blur(var(--maep-blur,24px)) saturate(1.3) brightness(.6)}
+.np.bgc.fitc > .wash.artbg{filter:blur(var(--maep-blur,14px)) saturate(1.3) brightness(.6)}
 .np.bgc.fitc > .art{z-index:1;inset:auto;top:var(--fitt,20px);left:calc(50% - var(--fitw,200px) / 2);width:var(--fitw,200px);height:var(--fitw,200px);border-radius:24px;box-shadow:0 30px 60px -20px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.3)}
 .np.bgc.fitc > .art.badged{overflow:visible}
 .np.bgc.fitc .stbadge{left:-10px;top:auto;bottom:-10px;width:22%}
