@@ -4754,7 +4754,8 @@ img.broken{display:none}
   background:linear-gradient(180deg,rgba(8,10,18,0) calc(100% - var(--bgh,60%) - 90px),rgba(8,10,18,.55) calc(100% - var(--bgh,60%)),rgba(8,10,18,.88) 100%)}
 .np.bgc .info,.np.bgc .titles,.np.bgc .prog-wrap,.np.bgc .ctrls,.np.bgc .volrow{position:relative;z-index:1}
 .np.bgc .info{justify-content:flex-end}
-.np.bgc .prog-wrap,.np.bgc .volrow,.np.bgc .gvols{margin-right:0}.np.bgc .ctrls{justify-content:center}
+.np.bgc .prog-wrap,.np.bgc .volrow,.np.bgc .gvols{margin-right:0}
+@container maep (min-width:701px){.np.bgc .ctrls{justify-content:center}}  /* the phone layout spreads them across */
 .np.bgc .title,.np.bgc .artist,.np.bgc .kicker{text-shadow:0 1px 12px rgba(0,0,0,.6)}
 :host(.mid) .np.bgc{grid-template-columns:minmax(0,1fr)}
 :host(.mid) .np.bgc .titles,:host(.mid) .np.bgc .prog-wrap{grid-column:1}
