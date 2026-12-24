@@ -182,11 +182,12 @@ const artTint = async (urls) => {
   return null;
 };
 /* Make a picked color work as the card's accent on its dark background: saturated enough, neither too dark nor too light. */
-const tintFix = (c) => {
-  let [r, g, b] = c.map((v) => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn;
+const tintFix = (c) => { const [h, sat, l] = rgbHsl(c); return hslRgb(h, Math.max(0.55, Math.min(0.9, sat)), Math.max(0.5, Math.min(0.62, l))); };
+const rgbHsl = (c) => {
+  const [r, g, b] = c.map((v) => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn;
   let h = 0, sat = 0;
   if (dl) { sat = dl / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; h = (h * 60 + 360) % 360; }
-  return hslRgb(h, Math.max(0.55, Math.min(0.9, sat)), Math.max(0.5, Math.min(0.62, l)));
+  return [h, sat, l];
 };
 const hslRgb = (h, s, l) => {
   const a = s * Math.min(l, 1 - l), f = (n) => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
@@ -634,17 +635,21 @@ class MAEasyPlayerCard extends HTMLElement {
     if (fhD) this.style.setProperty('--maep-fh', fhD); else this.style.removeProperty('--maep-fh');
     if (fhM) this.style.setProperty('--maep-fhm', fhM); else this.style.removeProperty('--maep-fhm');
     /* card_background / card_background_opacity (the fork): a background color behind the whole card instead of
-       leaving it see-through. A CSS color, [r, g, b] from the editor's color picker, or theme (the theme's card color,
-       also used when only the opacity is set); opacity 0–100 %, default 100. */
-    const cb = this._config.card_background, co = this._config.card_background_opacity;
+       leaving it see-through. A CSS color, [r, g, b] from the editor's color picker, theme (the theme's card color,
+       also used when only the opacity is set) or cover (a dark shade of the song's cover color, --maep-coverbg from
+       _coverTint; the theme's card color until there is one); opacity 0–100 %, default 100. */
+    const cb = this._config.card_background, co = this._config.card_background_opacity, cbS = Array.isArray(cb) ? '' : String(cb == null ? '' : cb).trim().toLowerCase();
+    if (cbS !== 'cover') this.style.removeProperty('--maep-coverbg');
     if ((cb != null && cb !== '') || (co != null && co !== '')) {
       const col = Array.isArray(cb) && cb.length === 3 ? 'rgb(' + cb.map((x) => Number(x) || 0).join(',') + ')'
-        : cb && !Array.isArray(cb) && String(cb).trim().toLowerCase() !== 'theme' ? String(cb).trim().replace(/[;{}]/g, '')
+        : cbS === 'cover' ? 'var(--maep-coverbg, var(--ha-card-background, var(--card-background-color, #1c1c1c)))'
+        : cb && !Array.isArray(cb) && cbS !== 'theme' ? String(cb).trim().replace(/[;{}]/g, '')
         : 'var(--ha-card-background, var(--card-background-color, #1c1c1c))';
       const op = co == null || co === '' ? 100 : Math.max(0, Math.min(100, Number(co) || 0));
       this.style.setProperty('--maep-cardbg', 'color-mix(in srgb, ' + col + ' ' + op + '%, transparent)');
       this.classList.add('cardbg');
     } else { this.style.removeProperty('--maep-cardbg'); this.classList.remove('cardbg'); }
+    if (cbS === 'cover') { this._tintWant = null; this._coverTint(); }
     /* compact: smaller transport buttons on one row, for small tablets. */
     this.classList.toggle('compact', !!this._config.compact);
     /* background_blur: how soft the album-art background is, in px (default 70; 0 = sharp). */
@@ -693,18 +698,31 @@ class MAEasyPlayerCard extends HTMLElement {
     Object.keys(v).forEach((k) => this.style.setProperty(k, v[k]));
     this._tintKey = key || 'x';
   }
-  /* color_theme: cover — the accent color follows the song's cover. A song without a cover takes the hue of its
-     generated background; grey or unreadable art, or nothing playing at first, keeps the theme's green. Each cover
-     is read once (MAEP_TINT). Called when the song or its art changes. */
+  /* color_theme: cover — the accent color follows the song's cover; card_background: cover — a dark shade of it
+     behind the card. A song without a cover takes the hue of its generated background; grey or unreadable art, or
+     nothing playing at first, keeps the theme's green and card color. Each cover is read once (MAEP_TINT). Called
+     when the song or its art changes. */
+  _coverOn() {
+    const c = this._config || {};
+    return String(c.color_theme || '').toLowerCase() === 'cover' || (!Array.isArray(c.card_background) && String(c.card_background || '').trim().toLowerCase() === 'cover');
+  }
+  _coverApply(c, key) {
+    const cf = this._config || {};
+    if (String(cf.color_theme || '').toLowerCase() === 'cover') this._setTint(c, key);
+    if (!Array.isArray(cf.card_background) && String(cf.card_background || '').trim().toLowerCase() === 'cover') {
+      if (c) { const [h, sat] = rgbHsl(c); this.style.setProperty('--maep-coverbg', 'rgb(' + hslRgb(h, Math.min(sat, 0.45), 0.15).join(',') + ')'); }
+      else this.style.removeProperty('--maep-coverbg');
+    }
+  }
   _coverTint() {
-    if (String((this._config || {}).color_theme || '').toLowerCase() !== 'cover' || !this._hass) return;
+    if (!this._coverOn() || !this._hass) return;
     const s = this._st(this._player), m = s && this._nowMeta(s);
     if (!m) return;  /* nothing playing: keep the last color */
     const pic = m.pic, key = 'cover|' + (pic || '#' + (s.attributes.media_title || 'x'));
     if (key === this._tintWant) return;
     this._tintWant = key;
-    if (!pic) { this._setTint(tintFix(hslRgb(hash(s.attributes.media_title || 'x') % 360, 0.7, 0.5)), key); return; }
-    const apply = (c) => { if (this._tintWant === key) { if (c) this._setTint(c, key); else this._setTint(null); } };
+    if (!pic) { this._coverApply(tintFix(hslRgb(hash(s.attributes.media_title || 'x') % 360, 0.7, 0.5)), key); return; }
+    const apply = (c) => { if (this._tintWant === key) this._coverApply(c, key); };
     if (MAEP_TINT.has(pic)) { apply(MAEP_TINT.get(pic)); return; }
     /* Home Assistant's own copy of the art (same address as the dashboard) can always be read: the fallback. */
     const local = s.attributes.entity_picture_local;
@@ -4349,7 +4367,7 @@ svg{display:block}
 .box{container:maep/inline-size;height:100%}
 .wrap{display:flex;gap:20px;height:100%;min-height:var(--maep-minh,640px);font-family:Outfit,Inter,system-ui,sans-serif;color:var(--tx)}
 /* card_background (the fork): a color behind the whole card, set in setConfig as --maep-cardbg. */
-:host(.cardbg) .box > .wrap{background:var(--maep-cardbg);padding:14px;border-radius:40px}
+:host(.cardbg) .box > .wrap{background:var(--maep-cardbg);padding:14px;border-radius:40px;transition:background-color .8s ease}
 .rail{flex:none;width:128px;display:flex;flex-direction:column;gap:10px;padding:14px 12px;border-radius:30px;background:var(--glass);border:var(--bd)}
 .spacer{flex:1}
 .raildiv{height:1px;margin:2px 6px;background:rgba(255,255,255,.12)}
@@ -4991,6 +5009,7 @@ const MAEP_ED_LABELS = {
   show_group_members: 'Also list the speakers of a sync group on their own',
   show_speaker_tips: 'Show the tips on the Speakers page',
   card_background: 'Card background color',
+  maep_cardbg_cover: 'Card background from the song’s cover',
   card_background_opacity: 'Card background opacity',
   compact: 'Compact layout (small tablets)',
   min_height: 'Minimum card height',
@@ -5068,6 +5087,7 @@ const MAEP_ED_HELP = {
   cover_style_wide: 'Instead of the setting above, for wider cards, e.g. in a panel view.',
   card_background: 'A color behind the whole card instead of leaving it see-through. With only an opacity, your theme’s card color is used.',
   card_background_opacity: '0 = see-through, 100 = solid (the default once a color is set).',
+  maep_cardbg_cover: 'A dark shade of the cover’s strongest color behind the whole card, changing with each song (card_background: cover).',
   entity: 'The speaker the card starts on.',
   show_podcasts: 'Shows by itself once Music Assistant has podcasts or audiobooks.',
   favorites: 'A heart on Now Playing marks the song or station as a Music Assistant favorite; library pages get a Favorites filter. Needs Music Assistant Queue Actions.',
@@ -5166,7 +5186,8 @@ class MAEasyPlayerCardEditor extends HTMLElement {
       ] },
       { type: 'expandable', name: 'maep_look', flatten: true, title: T_('Look'), icon: 'mdi:palette-outline', schema: [
         { name: 'color_theme', selector: { select: { mode: 'dropdown', options: [['', 'Green'], ['pink', 'Pink'], ['blue', 'Blue'], ['purple', 'Purple'], ['orange', 'Orange'], ['teal', 'Teal'], ['ha', 'Home Assistant (accent color)'], ['ha_primary', 'Home Assistant (primary color)'], ['cover', 'From the song’s cover']].map(([value, l]) => ({ value, label: T_(l) })) } } },
-        { name: 'card_background', selector: { color_rgb: {} } },
+        { name: 'maep_cardbg_cover', selector: { boolean: {} } },
+        ...(c.card_background === 'cover' ? [] : [{ name: 'card_background', selector: { color_rgb: {} } }]),
         { name: 'card_background_opacity', selector: { number: { min: 0, max: 100, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'background_blur', selector: { number: { min: 0, max: 150, step: 5, mode: 'slider', unit_of_measurement: 'px' } } },
         { name: 'station_badge', selector: { boolean: {} } },
@@ -5288,7 +5309,10 @@ class MAEasyPlayerCardEditor extends HTMLElement {
       host.appendChild(this._form);
     }
     this._form.hass = this._hass;
-    this._form.data = Object.assign({}, MAEP_ED_DEFAULTS, this._config);
+    /* card_background: cover shows as its own switch (maep_cardbg_cover); the color picker can't hold "cover". */
+    const fd = Object.assign({}, MAEP_ED_DEFAULTS, this._config, { maep_cardbg_cover: this._config.card_background === 'cover' });
+    if (fd.maep_cardbg_cover) delete fd.card_background;
+    this._form.data = fd;
     this._form.schema = this._schema();
     const extras = [];
     const nc = (this._config.chips || []).length, np = (this._config.presets || []).length;
@@ -5301,6 +5325,11 @@ class MAEasyPlayerCardEditor extends HTMLElement {
 
   _changed(v) {
     const out = {}, MAPS = ['before_play_scripts', 'volume_entities', 'mute_scripts', 'mute_states'];
+    v = Object.assign({}, v);
+    if ('maep_cardbg_cover' in v) {
+      if (v.maep_cardbg_cover) v.card_background = 'cover'; else if (this._config.card_background === 'cover') v.card_background = undefined;
+      delete v.maep_cardbg_cover;
+    }
     /* Keep the original key order, then add new keys. Drop anything left at its default. */
     [...new Set(Object.keys(this._config).concat(Object.keys(v)))].forEach((k) => {
       let val = k in v ? v[k] : this._config[k];
@@ -5546,7 +5575,7 @@ const MAEP_STRINGS = {
     'Instead of the setting above, for wider cards, e.g. in a panel view.': 'Statt der Einstellung oben, für breitere Karten, z. B. in einer Panel-Ansicht.',
     'Show the station logo on the song cover (radio)': 'Senderlogo auf dem Song-Cover zeigen (Radio)',
     'Show the tips on the Speakers page': 'Tipps auf der Lautsprecherseite zeigen',
-    'Card background color': 'Hintergrundfarbe der Karte', 'Card background opacity': 'Deckkraft des Kartenhintergrunds',
+    'Card background color': 'Hintergrundfarbe der Karte', 'Card background from the song’s cover': 'Kartenhintergrund aus dem Cover des Songs', 'A dark shade of the cover’s strongest color behind the whole card, changing with each song (card_background: cover).': 'Ein dunkler Ton der kräftigsten Cover-Farbe hinter der ganzen Karte, wechselt mit jedem Song (card_background: cover).', 'Card background opacity': 'Deckkraft des Kartenhintergrunds',
     'A color behind the whole card instead of leaving it see-through. With only an opacity, your theme’s card color is used.': 'Eine Farbe hinter der ganzen Karte, statt sie durchsichtig zu lassen. Ist nur die Deckkraft gesetzt, gilt die Kartenfarbe deines Themes.',
     '0 = see-through, 100 = solid (the default once a color is set).': '0 = durchsichtig, 100 = deckend (Standard, sobald eine Farbe gesetzt ist).',
     'While a radio station plays a song with its own cover, the station logo shows as a small badge on it.': 'Spielt ein Radiosender einen Song mit eigenem Cover, erscheint das Senderlogo als kleines Abzeichen darauf.',
