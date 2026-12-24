@@ -82,3 +82,22 @@ setTimeout(() => {
     ...kids('.box > .wrap'), ...kids('.main'), ...kids('.view'),
   ].join('\n');
 }, 2500);
+/* One line for regress.py: classes, scrolling parts, the boxes of the main parts (relative to the card) and the
+   parts that stick out of the card. Measured later than the log above, so a click's redraw has settled.
+   Chrome's --dump-dom doesn't always draw frames after a click, so the ResizeObserver that sizes the cover and the
+   volume panel (_alignEnds) may not have run: run it once here, as a browser does after every redraw. */
+setTimeout(() => {
+  if (card._alignEnds) card._alignEnds();
+  const R = card.shadowRoot, L = document.getElementById('log');
+  const C = card.getBoundingClientRect(), rel = (r) => [r.top - C.top, r.bottom - C.top, r.left - C.left, r.right - C.left].map(Math.round);
+  const seen = (e) => { const r = e.getBoundingClientRect(), k = getComputedStyle(e); return r.width > 0 && r.height > 0 && k.visibility !== 'hidden' && k.opacity !== '0'; };
+  const SEL = ['.rail', '.main', '.view', '.np', '.np > .art', '.info', '.titles', '.kicker', '.ctrls', '.bigplay', '.prog-wrap', '.volrow', '.npbtns', '.gvols', '.dgrip', '.stbadge', '[data-v=speakers].pill', '.mini', '.groupbox', '.lzlist', '.grid', '.rows'];
+  const boxes = {}; SEL.forEach((s) => { const e = R.querySelector(s); if (e && seen(e)) boxes[s] = rel(e.getBoundingClientRect()); });
+  const clipped = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const k = getComputedStyle(p); if (/auto|scroll|hidden|clip/.test(k.overflowY + k.overflowX)) return true; } return false; };
+  const out = [...new Set([...R.querySelectorAll('.box *')].filter((e) => seen(e) && !clipped(e) && !e.closest('.wash')).filter((e) => {
+    const r = e.getBoundingClientRect(); return r.bottom > C.bottom + 1 || r.right > C.right + 1 || r.left < C.left - 1; })
+    .map((e) => e.tagName.toLowerCase() + '.' + String(e.className).trim().split(/\s+/)[0]))];
+  L.textContent += '\nRESULT ' + JSON.stringify({ host: card.className, np: (R.querySelector('.np') || {}).className || '', h: Math.round(C.height),
+    scrollers: [...R.querySelectorAll('*')].filter((e) => { const k = getComputedStyle(e); return /auto|scroll/.test(k.overflowY) && e.scrollHeight > e.clientHeight + 1; })
+      .map((e) => e.tagName.toLowerCase() + '.' + String(e.className).trim().replace(/\s+/g, '.')), boxes, out }) + '\n';
+}, 3500);
