@@ -1,0 +1,54 @@
+# Watches the original (deejay4959/ma-easy-player-card): once a week, lists its new commits in an issue (label
+# "upstream"), so fixes there don't go unnoticed. Each issue remembers the last commit it listed (a hidden
+# upstream-head line), and the next one starts after it; before the first issue, it lists everything that isn't in
+# this fork's main. Nothing new: no issue. Run it by hand under Actions → Upstream watch → Run workflow.
+# Needs Issues turned on (Settings → General → Features); if the issue can't be made, the run fails, and GitHub
+# emails about the failed run.
+name: Upstream watch
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'  # Mondays, 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      UP: deejay4959/ma-easy-player-card
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Look for new commits in the original
+        run: |
+          git remote add upstream "https://github.com/$UP.git"
+          git fetch --quiet --no-tags upstream main
+          HEAD_SHA=$(git rev-parse upstream/main)
+          LAST=$(gh issue list --label upstream --state all --limit 30 --json body --jq '.[].body' \
+            | grep -o 'upstream-head: [0-9a-f]\{40\}' | head -1 | cut -d' ' -f2 || true)
+          echo "original at $HEAD_SHA, last listed: ${LAST:-none}"
+          if [ "$LAST" = "$HEAD_SHA" ]; then echo "Nothing new."; exit 0; fi
+          if [ -n "$LAST" ] && git merge-base --is-ancestor "$LAST" upstream/main 2>/dev/null; then RANGE="$LAST..upstream/main"; else RANGE="HEAD..upstream/main"; fi
+          N=$(git rev-list --count --no-merges "$RANGE")
+          if [ "$N" = 0 ]; then echo "Nothing new ($RANGE)."; exit 0; fi
+          if [ "$N" = 1 ]; then W="1 neuen Commit"; TW="1 neuer Commit"; else W="$N neue Commits"; TW="$N neue Commits"; fi
+          {
+            echo "Das Original ([$UP](https://github.com/$UP)) hat $W:"
+            echo
+            git log --no-merges --reverse --format="- [%h](https://github.com/$UP/commit/%H) %s (%cs)" "$RANGE"
+            echo
+            echo "Prüfen und bei Bedarf übernehmen: kleine Fixes von Hand, grössere Versionen per \`git merge upstream/main\` (siehe CLAUDE.md). Danach dieses Issue schliessen."
+            echo
+            echo "<!-- upstream-head: $HEAD_SHA -->"
+          } > body.md
+          cat body.md
+          gh label create upstream --color 0E8A16 --description "New commits in the original" 2>/dev/null || true
+          gh issue create --title "Original: $TW (bis $(git rev-parse --short upstream/main))" --label upstream --body-file body.md
