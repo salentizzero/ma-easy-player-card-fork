@@ -1,6 +1,6 @@
 # Layout harness
 
-Loads `ma-easy-player-card.js` from the repository in headless Chrome, with a mock Home Assistant that has one Music Assistant speaker playing a song. It saves a screenshot and prints the position and size of the card's main parts (cover, controls, volume row, buttons) and whether a page scrolls.
+Loads `ma-easy-player-card.js` from the repository in headless Chrome, with a mock Home Assistant that has one Music Assistant speaker playing a song, and 60 items on each library page (Playlists, Artists, Albums, Radio), so **Load more** shows after the first 50. It saves a screenshot and prints the position and size of the card's main parts (cover, controls, volume row, buttons) and whether a page scrolls.
 
 It checks layout only. Music Assistant, services and real speakers are not involved, so test everything else in Home Assistant.
 
@@ -9,6 +9,7 @@ tools/harness/run.sh <width> <height> '<cfg-json>' <name> [view]
 
 tools/harness/run.sh 390 844 '{"fixed_height_mobile":"screen"}' phone          # Now Playing, phone
 tools/harness/run.sh 1200 900 '{"fixed_height":700}' search search             # Search page, desktop
+tools/harness/run.sh 390 844 '{"library_layout":"list"}' albums albums         # Albums as a list, phone
 ```
 
 - `width` and `height` are the browser window in pixels; the card fills the width minus 16 px, below a 56 px stand-in for the Home Assistant top bar.

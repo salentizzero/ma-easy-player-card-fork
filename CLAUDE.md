@@ -18,30 +18,31 @@ Updates vom Original werden nicht mehr laufend übernommen.
 - `CCM_VERSION` (Zeile 7) ist die Versionsnummer der Karte und muss zum Release-Tag passen: Tag = `v` + `CCM_VERSION` (Tag `v2.13.0-7` → `'2.13.0-7'`). Der Wert steckt in der jsDelivr-Adresse der Sendspin-Datei (rund Zeile 357), die auf diesen Fork zeigt; ohne passendes Tag findet sie die Datei dort nicht.
 - Vor jedem Commit: `node --check ma-easy-player-card.js`.
 - Ein Commit pro Änderung.
-- Neue Config-Optionen in snake_case. Soll eine Option im visuellen Editor erscheinen, braucht sie einen Eintrag in `MAEP_ED_DEFAULTS` (rund Zeile 3615), in der Beschriftung `MAEP_ED_LABELS` (rund Zeile 3624), bei Bedarf einen Hilfetext in `MAEP_ED_HELP` (rund Zeile 3690) und einen Eintrag im Schema `_schema()` (rund Zeile 3758). Ein Boolean mit Wert `true` bleibt beim Speichern im Editor auch ohne diese Einträge erhalten.
-- Neue Texte (Karte und Editor) bekommen eine deutsche Übersetzung in `MAEP_STRINGS.de` (ab rund Zeile 3911).
+- Neue Config-Optionen in snake_case. Soll eine Option im visuellen Editor erscheinen, braucht sie einen Eintrag in `MAEP_ED_DEFAULTS` (rund Zeile 3632), in der Beschriftung `MAEP_ED_LABELS` (rund Zeile 3641), bei Bedarf einen Hilfetext in `MAEP_ED_HELP` (rund Zeile 3708) und einen Eintrag im Schema `_schema()` (rund Zeile 3777). Ein Boolean mit Wert `true` bleibt beim Speichern im Editor auch ohne diese Einträge erhalten.
+- Neue Texte (Karte und Editor) bekommen eine deutsche Übersetzung in `MAEP_STRINGS.de` (ab rund Zeile 3931).
 - Neue Optionen kommen in die Optionstabelle der README und, wenn sie den Fork vom Original unterscheiden, in den Fork-Hinweis oben in der README.
 
 ## Prüfen
-- Layout und CSS: mit dem Testaufbau in `tools/harness/` (headless Chrome mit einem Mock-Home-Assistant, siehe `tools/harness/README.md`). Beispiel: `tools/harness/run.sh 390 844 '{"fixed_height_mobile":"screen"}' phone` gibt Screenshot und Grössen von Cover, Steuerung, Lautstärke und Knöpfen aus. Ausgaben landen in `tools/harness/out/` (nicht im Repo).
+- Layout und CSS: mit dem Testaufbau in `tools/harness/` (headless Chrome mit einem Mock-Home-Assistant, siehe `tools/harness/README.md`). Beispiel: `tools/harness/run.sh 390 844 '{"fixed_height_mobile":"screen"}' phone` gibt Screenshot und Grössen von Cover, Steuerung, Lautstärke und Knöpfen aus. Der Mock liefert auch 60 Einträge pro Bibliotheksseite. Ausgaben landen in `tools/harness/out/` (nicht im Repo).
 - Alles mit Music Assistant, Diensten und echten Lautsprechern: von Hand in Home Assistant, nach dem Release über HACS.
 
-## Wichtige Stellen (Zeilen von v2.13.0-7, können sich verschieben)
+## Wichtige Stellen (Zeilen von v2.13.0-9, können sich verschieben)
 - `setConfig` rund Zeile 510: liest `fixed_height` / `fixed_height_mobile` (Zahl, `700px` oder `screen`), setzt die Klassen `fixh` / `fixhm` auf der Karte und die CSS-Variablen `--maep-fh` / `--maep-fhm`. `screen` = `100dvh` minus HA-Kopfzeile, obere und untere Safe Area und 16 px.
 - `_haColor()` rund Zeile 549: Farbthemen `ha` / `ha_primary` lesen `--accent-color` / `--primary-color` aus dem HA-Theme und setzen daraus die Akzentfarben der Karte. Wird bei Theme-Wechsel neu berechnet (`set hass`).
-- `_speakers()` rund Zeile 920–941: baut die Lautsprecherliste. Zeile 928 versteckt die Mitglieder einer MA-Sync-Gruppe, sobald die Gruppe angeboten wird, ausser mit `show_group_members`. Der Editor hat ein eigenes `_speakers()` (rund Zeile 3747).
+- `_speakers()` rund Zeile 920–941: baut die Lautsprecherliste. Zeile 928 versteckt die Mitglieder einer MA-Sync-Gruppe, sobald die Gruppe angeboten wird, ausser mit `show_group_members`. Der Editor hat ein eigenes `_speakers()` (rund Zeile 3766).
 - Gruppen-Lautstärke und Gruppen-Mute rund Zeile 1180–1250. Mit `group_volume: false` ausschaltbar. Gruppenwert wie in MA = lautester Lautsprecher (`_groupLevel`); ohne MA-Gruppenbefehl skaliert `_groupVolSpread` die Lautsprecher wie MA (`set_group_volume`: hoch Richtung 100, runter Richtung 0).
 - `_artFit()` rund Zeile 1291: verkleinert das Cover. Der erste Zweig gilt für `fixed_height`: Cover so klein, dass Now Playing bis zu den Knöpfen Lyrics / Als Nächstes in die Karte passt (mindestens 120 px). Aufgerufen über den ResizeObserver (Zeile 704) → `_alignEnds()`.
-- CSS-Block für `fixed_height` am Ende des Stylesheets (rund Zeile 3586). Die Handy-Regeln (`fixhm`) stehen in `@container maep (max-width:700px)`.
-- Visueller Editor rund Zeile 3615–3910, Speichern in `_changed()` (rund Zeile 3889).
+- Bibliotheksseiten: `_htmlLibrary()` rund Zeile 1710 zeichnet Kacheln (`_tile()`) oder mit `library_layout: list` Zeilen (`_lrow()`, rund Zeile 1728).
+- CSS-Block für `library_layout` und `fixed_height` am Ende des Stylesheets (rund Zeile 3598–3620). Die Handy-Regeln (`fixhm`) stehen in `@container maep (max-width:700px)`.
+- Visueller Editor rund Zeile 3632–3930, Speichern in `_changed()` (rund Zeile 3909).
 - `PAGE = 50` (Zeile 282): wie viele Einträge die Bibliotheksseiten auf einmal laden.
 
 ## Stolperfallen im CSS
 - Das schmale Layout („Handy“) hängt an der Breite der Karte, nicht des Bildschirms: `@container maep (max-width:700px)`.
 - Die Klasse `wrap` gibt es zweimal: der äussere Rahmen (`.box > .wrap`) und Knopfzeilen (`.row.wrap`). Regeln für den Rahmen immer mit `.box > .wrap` schreiben.
-- `.main.isnow .top` und `.topbtns` haben `display:contents` (Zeile 3501); ihre Kinder sind direkt Flex-Kinder von `.main`.
+- `.main.isnow .top` und `.topbtns` haben `display:contents` (Zeile 3513); ihre Kinder sind direkt Flex-Kinder von `.main`.
 - `.topbtns .pill.green` hat `flex-basis:100%`; `flex-grow:0` allein reicht nicht, es braucht `flex:none`.
-- `.mini` ist auf dem Handy `sticky` mit `bottom:96px` und `margin-bottom:96px` (Zeile 3536).
+- `.mini` ist auf dem Handy `sticky` mit `bottom:96px` und `margin-bottom:96px` (Zeile 3548).
 - `:host(.x) .sel` schlägt ein einfaches `.sel` (höhere Spezifität).
 
 ## Aufgaben
