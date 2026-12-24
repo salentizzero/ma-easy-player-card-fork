@@ -57,6 +57,8 @@ if (GRP) {
   hass.entities['media_player.test_speaker_4'] = { platform: 'music_assistant', entity_id: 'media_player.test_speaker_4' };
 }
 card.hass = hass;
+/* "harness_scroll": px — scrolls the card's page by that much once loaded (e.g. cover_style: sticky). */
+if ((window.CFG || {}).harness_scroll) setTimeout(() => { const v = card.shadowRoot.querySelector('.view'); if (v) v.scrollTop = window.CFG.harness_scroll; }, 1200);
 if (CLICK) setTimeout(() => { const b = card.shadowRoot.querySelector(CLICK); if (b) b.click(); else document.getElementById('log').textContent += 'CLICK: nothing matches ' + CLICK + '\n'; }, 800);
 if (window.VIEW) setTimeout(() => { const b = card.shadowRoot.querySelector('[data-v="' + window.VIEW + '"]'); if (b) b.click(); }, 300);
 
