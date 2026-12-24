@@ -1196,7 +1196,9 @@ class MAEasyPlayerCard extends HTMLElement {
   _renderRail() {
     const nav = NAV.filter(([id]) => this._menuOn(id)).map(([id, lbl, ic]) => [id, T_(lbl), ic]).map(([id, label, ic]) => `<button class="nav ${this._navOf() === id ? 'on' : ''}" data-a="view" data-v="${id}" aria-label="${label}" title="${label}">${I[ic]}<span>${label}</span></button>`).join('');
     const home = this._config.home_path ? `<button class="nav homebtn" data-a="home" aria-label="${T_('Home')}">${I.home}<span>${T_('Home')}</span></button><div class="raildiv"></div>` : '';
-    this._$('.rail').innerHTML = home + nav;
+    /* The fork: in the phone layout "Stop all music" is a round red button at the end of the menu row (task 23). */
+    const stop = this._config.show_stop_all === false ? '' : `<button class="nav railstop" data-a="stopall" aria-label="${T_('Stop all music')}" title="${T_('Stop all music')}">${I.stop}</button>`;
+    this._$('.rail').innerHTML = home + nav + stop;
   }
 
   _groupLabel() {
@@ -1753,7 +1755,7 @@ class MAEasyPlayerCard extends HTMLElement {
   /* End the progress and volume bars just left of the "Stop all music" button. */
   _alignEnds() {
     this._midFit(); this._titleFit();
-    const sa = this.shadowRoot.querySelector('[data-a="stopall"]'), inf = this.shadowRoot.querySelector('.info');
+    const sa = this.shadowRoot.querySelector('.topbtns [data-a="stopall"]'), inf = this.shadowRoot.querySelector('.info');
     if (!sa || !inf) return;
     const ir = inf.getBoundingClientRect(), d = Math.round(ir.right - sa.getBoundingClientRect().left + 12);
     /* Only line up with the button when the volume row keeps enough room for a usable bar (it didn't while idle). */
@@ -1765,7 +1767,7 @@ class MAEasyPlayerCard extends HTMLElement {
   _renderView() {
     const v = this._view, el = this._$('.view');
     if (this._maDown) { el.classList.remove('scroll'); this._$('.main').classList.remove('isnow'); el.innerHTML = this._htmlDown(); this._lzMount(v); return; }
-    el.classList.toggle('scroll', v !== 'now'); this._$('.main').classList.toggle('isnow', v === 'now');
+    el.classList.toggle('scroll', v !== 'now'); this._$('.main').classList.toggle('isnow', v === 'now'); this._$('.main').classList.toggle('kpick', this._config.show_playing_on !== false);
     /* Phones: the menu stays in view on every page but Now Playing. */
     this._$('.wrap').classList.toggle('pin', v !== 'now'); this.style.setProperty('--maep-hdr', Math.round(this._hdrBottom()) + 'px');
     if (v === 'now') { el.innerHTML = this._htmlNow(); this._applyWash(); this._titleFit(); requestAnimationFrame(() => { this._titleFit(); this._artFit(); this._gvFit(); }); }
@@ -2073,7 +2075,7 @@ class MAEasyPlayerCard extends HTMLElement {
       ${panel}
       <div class="info">${grip}
         <div class="titles">
-          ${this._config.show_playing_on === false ? '' : `<span class="kicker">${esc(kicker)}</span>`}
+          ${this._config.show_playing_on === false ? '' : `<button class="kicker kbtn" data-a="view" data-v="speakers" title="${T_('Choose a speaker')}">${esc(kicker)}${I.chevDown}</button>`}
           <div class="ttl"><h2 class="title">${esc(active ? m.title : T_('Pick some music'))}</h2>${heart || plus ? `<span class="ttlbtns">${heart}${plus}</span>` : ''}</div>
           <span class="artist">${esc(active ? [m.artist, m.album].filter((x, i, l) => x && l.findIndex((y) => String(y || '').toLowerCase() === String(x).toLowerCase()) === i).join(' · ') : T_('Start a playlist, artist, album or station from the menu.'))}</span>
           ${active ? '' : '<div class="nowcol"></div>'}
@@ -4337,6 +4339,10 @@ img.broken{display:none}
 .info{position:relative;flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px;padding:6px 0 2px}
 .titles{display:flex;flex-direction:column;gap:6px;margin-top:auto}
 .kicker{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gl2)}
+/* The fork: "Playing on …" picks the speaker (task 23). */
+.kbtn{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;max-width:100%;margin:0;padding:0;border:0;background:none;font-family:inherit;line-height:inherit;text-align:left;cursor:pointer}
+.kbtn svg{flex:none;width:15px;height:15px;opacity:.8}
+.railstop{display:none}
 .title{margin:0;font-size:52px;line-height:1.05;font-weight:600;color:#fff;overflow-wrap:anywhere}
 .artist{font-size:24px;color:rgba(236,240,255,.82)}
 .prog-wrap{display:flex;flex-direction:column;gap:8px;margin-right:var(--endpad,0px)}
@@ -4628,7 +4634,16 @@ img.broken{display:none}
 .acts{display:flex;gap:8px;width:100%}
 .acts .pill{flex:1 1 0;justify-content:center;height:44px;font-size:14px;padding:0 12px}
 .main.isnow .top,.main.isnow .topbtns{display:contents}
-.main.isnow .topbtns .pill.green{flex:0 0 44px}
+.main.isnow .topbtns .pill.green{flex:0 0 40px}
+/* The fork (task 23): a flatter menu row with "Stop all music" as its last, red button; on Now Playing the speaker
+   is picked from "Playing on …", so its own row goes; elsewhere the speaker button is 40px high. */
+.rail{padding:4px;gap:4px;border-radius:18px}
+.nav{min-height:40px;border-radius:13px}.nav svg{width:21px;height:21px}
+.railstop{display:flex;color:var(--r);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.12)}.railstop svg{width:18px;height:18px}
+.topbtns [data-a="stopall"]{display:none}
+.acts:not(:has(> :not([data-a="stopall"]))){display:none}
+.topbtns .pill.green{height:40px}
+.main.isnow.kpick .topbtns .pill.green{display:none}
 .main.isnow .acts{order:2}
 .view,.view.scroll{overflow:visible;min-height:0;padding-right:0}
 .np{flex-direction:column;flex-wrap:nowrap;min-height:0;padding:16px;gap:16px;border-radius:28px}
