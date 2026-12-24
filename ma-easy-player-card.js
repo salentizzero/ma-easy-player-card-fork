@@ -4212,8 +4212,10 @@ h3.sec{margin-top:10px}
 .ahead.alb img{border-radius:16px;width:120px;height:120px}.ahead.alb .muted{margin-top:4px}
 .ahead{display:flex;align-items:center;gap:18px;margin:6px 0 18px}.ahead img{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.5)}.ahead h3{margin:0;font-size:28px;font-weight:700}
 .art.badged{overflow:visible}.art.badged>img{border-radius:inherit}
-.stbadge{position:absolute;z-index:2;left:-10px;bottom:-10px;width:22%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(0,0,0,.55);background:#fff}
-.stbadge img{position:static;width:100%;height:100%;object-fit:cover;display:block}
+.stbadge{position:absolute;z-index:2;left:-10px;bottom:-10px;width:22%;aspect-ratio:1;border-radius:20%;overflow:hidden;border:3px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(0,0,0,.55);background:#fff}
+/* The fork: a rounded square like most station logos; the logo is placed absolutely so its own size can't stretch
+   the badge into an oval (Safari). */
+.stbadge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .art img.artfade{animation:maepartin .6s ease}
 @keyframes maepartin{from{opacity:.35}to{opacity:1}}
 img.broken{display:none}
