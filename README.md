@@ -15,6 +15,7 @@ A simple, touch-friendly [Music Assistant](https://www.music-assistant.io/) play
 > - **A more compact Speakers page:** round buttons on each speaker's name row (+ to add, × to remove, a check for the selected one) instead of a row of words, "Can't group" in the status line, and "Playing on" on one line with the speakers. **`show_speaker_tips: false`** hides the tips there.
 > - **`card_background` and `card_background_opacity`:** a color behind the whole card, with an opacity, instead of leaving it see-through. Set them under **Layout and buttons**.
 > - **Station logo** on a radio song's cover is a rounded square.
+> - **More room in the phone layout:** tap "Playing on …" above the song to pick a speaker, so Now Playing needs no speaker row (it stays with `show_playing_on: false`); the menu row is flatter, with **Stop all music** as a red button at its end; the speaker button on the other pages is a little lower.
 > - **Podcasts as a list too:** the tiles / list button on the Podcasts page also works for podcasts, not only for audiobooks.
 > - Versions are tagged `v2.14.0-N`.
 >
@@ -461,7 +462,7 @@ include:
 | `equalizer` | boolean | `true` | Shows the **Sound** button left of the volume icon (bass, mid, treble and presets from Music Assistant's tone controls). Needs `mass_queue`. Hidden on `display_only` views. |
 | `background_blur` | number | `70` | How soft the album-art background behind Now Playing is, in pixels. `0` shows the art sharp (it stays dimmed so text is readable); up to `150`. |
 | `min_art_width` | number | `400` | Album art narrower than this (in pixels) is swapped for a sharper copy from iTunes or MusicBrainz / Cover Art Archive when the artist matches. Mainly helps SiriusXM and other live radio. `0` turns it off. |
-| `show_playing_on` | boolean | `true` | Set to `false` to hide the "Playing on …" line above the song title (Now Playing, full screen and display-only views). |
+| `show_playing_on` | boolean | `true` | Set to `false` to hide the "Playing on …" line above the song title (Now Playing, full screen and display-only views). Tapping the line opens the speakers; in the phone layout it replaces the speaker button on Now Playing. |
 | `show_discover`, `show_playlists`, `show_artists`, `show_albums`, `show_radio`, `show_search` | boolean | `true` | Set any to `false` to hide that button from the menu. Now Playing always shows. |
 | `favorites` | boolean | `true` | Shows the heart beside the title on Now Playing and the **Favorites** button on the library pages. Needs `mass_queue`. |
 | `add_to_playlist` | boolean | `true` | Shows the list icon beside the heart on Now Playing that adds the current song to one of your playlists (those Music Assistant can edit) or a new one. Needs `mass_queue`. |
