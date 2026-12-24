@@ -279,7 +279,7 @@ const NAV = [
 const MENU_OPTIONAL = ['discover', 'playlists', 'artists', 'albums', 'radio', 'podcasts', 'search'];
 const LIB_TYPE = { playlists: 'playlist', artists: 'artist', albums: 'album', radio: 'radio' };
 const LIB_TITLE = { playlists: 'Playlists', artists: 'Artists', albums: 'Albums', radio: 'Radio stations' };
-const PAGE = 120;
+const PAGE = 50;
 const MAEP_INFO = {
   fades: ['Smart fades', 'Songs blend into each other instead of stopping between tracks. Where Music Assistant has analysed the songs, it matches the beats. Set per speaker.'],
   auto: ['Autoplay', 'When Up next runs out, Music Assistant keeps adding songs so the music doesn’t stop. Choose how it picks them (similar songs, your library or a playlist) in Music Assistant’s settings.'],
