@@ -9,7 +9,7 @@ wide layout, plus library, speakers and group pages) in headless Chrome and comp
 Always reported, baseline or not: JavaScript errors, and parts that stick out of the card.
 The case "editor" checks the visual editor: no option twice, every option with a label, every label, help text,
 section title and dropdown choice with a German translation, and no option lost against the baseline.
-Compared with the baseline: the card's classes and accent color (--g), parts that scroll, and the boxes of the main parts (2 px tolerance).
+Compared with the baseline: the card's classes, accent color (--g) and background, parts that scroll, and the boxes of the main parts (2 px tolerance).
 Typical use before a merge from the original: --update on the old state, merge, then compare.
 """
 import concurrent.futures as cf, html, json, os, re, subprocess, sys, tempfile
@@ -42,6 +42,7 @@ def cases():
     out.append(('phone/no-playing-on', 390, 844, {'fixed_height_mobile': 'screen', 'show_playing_on': False}, ''))
     out.append(('phone/cover-color', 390, 844, {'fixed_height_mobile': 'screen', 'harness_pic': True, 'color_theme': 'cover'}, ''))
     out.append(('phone/cover-color-nopic', 390, 844, {'fixed_height_mobile': 'screen', 'color_theme': 'cover'}, ''))
+    out.append(('phone/card-background-cover', 390, 844, {'fixed_height_mobile': 'screen', 'harness_pic': True, 'card_background': 'cover', 'card_background_opacity': 80}, ''))
     out.append(('phone/card-background', 390, 844, {'fixed_height_mobile': 'screen', 'card_background': [40, 60, 90]}, ''))
     return out
 
@@ -138,7 +139,7 @@ def compare(name, now, old):
     bad += now['errors']
     if now['out']: bad.append('sticks out of the card: ' + ', '.join(now['out']))
     if old is None: return bad + ['new case (not in baseline.json)']
-    for k in ('host', 'np', 'scrollers', 'g'):
+    for k in ('host', 'np', 'scrollers', 'g', 'bg'):
         if now[k] != old.get(k): bad.append(f'{k}: {old.get(k)!r} -> {now[k]!r}')
     if abs(now['h'] - old.get('h', 0)) > TOL: bad.append(f'card height {old.get("h")} -> {now["h"]}')
     for s in sorted(set(now['boxes']) | set(old.get('boxes', {}))):

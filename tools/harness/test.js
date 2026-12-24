@@ -97,7 +97,7 @@ setTimeout(() => {
   const out = [...new Set([...R.querySelectorAll('.box *')].filter((e) => seen(e) && !clipped(e) && !e.closest('.wash')).filter((e) => {
     const r = e.getBoundingClientRect(); return r.bottom > C.bottom + 1 || r.right > C.right + 1 || r.left < C.left - 1; })
     .map((e) => e.tagName.toLowerCase() + '.' + String(e.className).trim().split(/\s+/)[0]))];
-  L.textContent += '\nRESULT ' + JSON.stringify({ host: card.className, g: getComputedStyle(card).getPropertyValue('--g').trim(), np: (R.querySelector('.np') || {}).className || '', h: Math.round(C.height),
+  L.textContent += '\nRESULT ' + JSON.stringify({ host: card.className, g: getComputedStyle(card).getPropertyValue('--g').trim(), bg: (R.querySelector('.box > .wrap') && getComputedStyle(R.querySelector('.box > .wrap')).backgroundColor) || '', np: (R.querySelector('.np') || {}).className || '', h: Math.round(C.height),
     scrollers: [...R.querySelectorAll('*')].filter((e) => { const k = getComputedStyle(e); return /auto|scroll/.test(k.overflowY) && e.scrollHeight > e.clientHeight + 1; })
       .map((e) => e.tagName.toLowerCase() + '.' + String(e.className).trim().replace(/\s+/g, '.')), boxes, out }) + '\n';
 }, 3500);
