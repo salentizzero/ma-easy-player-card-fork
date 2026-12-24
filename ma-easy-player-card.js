@@ -1589,10 +1589,23 @@ class MAEasyPlayerCard extends HTMLElement {
   }
   /* On a short screen the open speaker list can push the song title up under the Lyrics / Up next buttons:
    * shorten the list (it scrolls) until the title clears them. */
+  /* fixed_height is in effect at the card's current width. */
+  _fixOn() { return this.classList.contains(this.getBoundingClientRect().width > 700 ? 'fixh' : 'fixhm'); }
   _gvFit() {
     const R = this.shadowRoot, gv = R.querySelector('.gvols'), t = R.querySelector('.titles'), nb = R.querySelector('.npbtns');
     if (!gv || !t || !nb || this._fs) return;
     gv.style.maxHeight = '';
+    /* fixed_height: each speaker's volume opens upward over Now Playing, as a panel above the main volume row, instead
+       of making the page longer. */
+    if (gv.classList.contains('gvpop')) {
+      const vr = R.querySelector('.np .volrow'), op = gv.offsetParent; if (!vr || !op) return;
+      const o = op.getBoundingClientRect(), v = vr.getBoundingClientRect(), np = R.querySelector('.np').getBoundingClientRect();
+      gv.style.left = Math.round(v.left - o.left) + 'px'; gv.style.width = Math.round(v.width) + 'px';
+      const room = Math.floor(v.top - np.top - 16), h = Math.min(gv.scrollHeight, room);
+      gv.style.maxHeight = h + 'px'; gv.style.top = Math.round(v.top - o.top - h - 8) + 'px';
+      gv.style.visibility = 'visible';
+      return;
+    }
     /* Only when the buttons sit above the title (on phones and upright tablets they come after the list). */
     if (nb.getBoundingClientRect().top > t.getBoundingClientRect().top) return;
     const over = nb.getBoundingClientRect().bottom + 10 - t.getBoundingClientRect().top;
@@ -1646,8 +1659,8 @@ class MAEasyPlayerCard extends HTMLElement {
     const ir = inf.getBoundingClientRect(), d = Math.round(ir.right - sa.getBoundingClientRect().left + 12);
     /* Only line up with the button when the volume row keeps enough room for a usable bar (it didn't while idle). */
     inf.style.setProperty('--endpad', (d > 0 && d < ir.width * 0.6 && ir.width - d >= 400 ? d : 0) + 'px');
-    this._gvFit();
     this._artFit();
+    this._gvFit();  /* after the cover is sized: the volume panel (fixed_height) is placed above the volume row */
   }
 
   _renderView() {
@@ -1656,7 +1669,7 @@ class MAEasyPlayerCard extends HTMLElement {
     el.classList.toggle('scroll', v !== 'now'); this._$('.main').classList.toggle('isnow', v === 'now');
     /* Phones: the menu stays in view on every page but Now Playing. */
     this._$('.wrap').classList.toggle('pin', v !== 'now'); this.style.setProperty('--maep-hdr', Math.round(this._hdrBottom()) + 'px');
-    if (v === 'now') { el.innerHTML = this._htmlNow(); this._applyWash(); this._titleFit(); requestAnimationFrame(() => { this._titleFit(); this._gvFit(); this._artFit(); }); }
+    if (v === 'now') { el.innerHTML = this._htmlNow(); this._applyWash(); this._titleFit(); requestAnimationFrame(() => { this._titleFit(); this._artFit(); this._gvFit(); }); }
     else if (v === 'speakers') el.innerHTML = this._htmlSpeakers();
     else if (v === 'discover') { el.innerHTML = this._htmlDiscover(); this._loadDiscover(); }
     else if (v === 'podcasts') el.innerHTML = this._htmlPodcasts();
@@ -1966,7 +1979,7 @@ class MAEasyPlayerCard extends HTMLElement {
           <button class="sq sm txt" data-a="vol" data-d="-1" aria-label="${gRows.length ? T_('Group volume down') : T_('Volume down')}">−</button>
           <div class="volcol"><div class="vol" data-a="volset" aria-label="${gRows.length ? T_('Group volume') : T_('Volume')}"><div class="volfill" style="width:${vol}%"></div></div></div>
           <button class="sq sm txt" data-a="vol" data-d="1" aria-label="${gRows.length ? T_('Group volume up') : T_('Volume up')}">+</button>
-        </div>${gOpen ? `<div class="gvols">${gRows.map((x) => `
+        </div>${gOpen ? `<div class="gvols${this._fixOn() ? ' gvpop' : ''}">${gRows.map((x) => `
         <div class="volrow vol2 gvol"><span class="vlbl" title="${esc(x.label)}">${esc(x.label)}</span>
           <button class="volico gmute ${x.muted ? 'muted' : ''}" data-a="mute" data-member="${esc(x.member)}" aria-label="${esc(x.muted ? T_('Unmute {0}', x.label) : T_('Mute {0}', x.label))}">${x.muted ? I.volumeOff : I.volume}</button>
           <button class="sq sm txt" data-a="vol" data-d="-1" data-ve="${esc(x.entity)}" aria-label="${esc(T_('{0} volume down', x.label))}">−</button>
@@ -4661,7 +4674,10 @@ img.broken{display:none}
 /* The station logo moves up to the bottom of the part of the cover still in view. */
 .np.ovl .stbadge{left:8px;bottom:calc(var(--lap,0px) + var(--ovp) + 8px)}
 .np.ovl .info{background:rgba(10,12,22,.62);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 -18px 40px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.np.ovl .info{background:rgba(10,12,22,.88)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.np.ovl .info,:host .gvols.gvpop{background:rgba(10,12,22,.92)}}
+/* fixed_height: each speaker's volume as a panel that opens upward over Now Playing (placed by _gvFit). */
+:host .np .gvols.gvpop{position:absolute;z-index:6;visibility:hidden;box-sizing:border-box;margin:0;padding:12px 14px;gap:10px;border-radius:20px;overflow-y:auto;
+  background:rgba(10,12,22,.72);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px -10px rgba(0,0,0,.7)}
 
 `;
 
