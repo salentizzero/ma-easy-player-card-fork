@@ -18,6 +18,7 @@ A simple, touch-friendly [Music Assistant](https://www.music-assistant.io/) play
 > - **More room in the phone layout:** tap "Playing on …" above the song to pick a speaker, so Now Playing needs no speaker row (it stays with `show_playing_on: false`); the menu row is flatter, with **Stop all music** as a red button at its end; the speaker button on the other pages is a little lower.
 > - **Podcasts as a list too:** the tiles / list button on the Podcasts page also works for podcasts, not only for audiobooks.
 > - **`keep_awake`:** keeps the screen on while music plays (`playing`) or always (`always`), for wall tablets. Set it under **Now Playing**.
+> - **`ma_username`:** favorites, library pages and search as your Music Assistant user. Music Assistant keeps favorites per user, and without this Home Assistant asks as its own account (`homeassistant_system`), so the card's Favorites differ from the Music Assistant app. Set it under **Library**.
 > - **A tidier visual editor:** the settings are grouped by topic (Speakers, Look, Layout and cover, Now Playing, Menu buttons, Library, Playback, Volume, Lyrics, Full screen, This device, Advanced), the per-speaker scripts sit in the section they belong to, and the cover options only show with a fixed height. The YAML options are unchanged.
 > - Versions are tagged `v2.14.0.N` (four numbers, so Home Assistant's update check sees each new version; up to v2.14.0-12 they were tagged `v2.14.0-N`, and from v2.14.0-10 on HACS didn't offer those as an update).
 >
@@ -444,6 +445,7 @@ include:
 | `radio_stale` | number | `420` | Radio: some stations keep the last song title through ads and news. After this many seconds with the same song the station shows again. `0` = off. |
 | `library_view` | string | tiles | What Artists, Albums, Playlists, Radio and Audiobooks start as: `tiles` or `list`. The button on those pages switches, and each screen remembers it. |
 | `list_nav` | string | slider | Long A–Z lists (40 items or more): `slider` on the right edge, `letters` for a # A–Z bar, or `off` for the Load more button. |
+| `ma_username` | string | (empty) | Your username in Music Assistant (Settings → Users). Favorites, library pages, search and the favorite heart then act as that user, so they match the Music Assistant app. Empty: the account of the Home Assistant integration. Needs a Home Assistant version whose `music_assistant.get_library` action has `username`. |
 | `cover_swipe` | boolean | `true` | Now Playing: swipe the cover left for the next track, right for the previous one. |
 | `recent_count` | number | `6` | While nothing plays, Now Playing shows "Recently heard" from Music Assistant's play log (this speaker first, then the rest; songs left out). 0 = off. Needs mass_queue. |
 | `discover_rows` | number | `12` | Discover: most Music Assistant suggestion rows to show. |

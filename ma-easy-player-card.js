@@ -378,6 +378,8 @@ const LIB_TITLE = { playlists: 'Playlists', artists: 'Artists', albums: 'Albums'
 const PAGE = 50;
 /* Long A–Z lists: a slider or a # A–Z bar (list_nav), from this many items on. */
 const NAV_MIN = 40;
+/* ma_username: Music Assistant commands that may run as another user (MA keeps favorites per user). */
+const MA_AS_USER = /^music\/(\w+\/(library_items|get)|item_by_uri|item|get_library_item|search|favorites\/\w+)$/;
 /* Up next: width of the Remove button behind a swiped song. */
 const QBIN_W = 116;
 const NAV_LETTERS = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
@@ -1242,7 +1244,11 @@ class MAEasyPlayerCard extends HTMLElement {
   }
 
   /* ---------------- HA helpers ---------------- */
+  /* ma_username: library, favorites and search as this Music Assistant user, as in the MA app. Without it
+     Home Assistant asks as its own MA account (homeassistant_system), whose favorites are its own. */
+  _maUser() { const u = this._config && this._config.ma_username; return typeof u === 'string' ? u.trim() : ''; }
   async _svc(domain, service, data, target, returnResponse) {
+    if (domain === 'music_assistant' && (service === 'get_library' || service === 'search') && this._maUser()) data = Object.assign({}, data, { username: this._maUser() });
     const msg = { type: 'call_service', domain, service, service_data: data || {} };
     if (target) msg.target = target;
     if (returnResponse) msg.return_response = true;
@@ -3334,6 +3340,7 @@ class MAEasyPlayerCard extends HTMLElement {
     return this._svc('media_player', 'media_seek', { seek_position: pos }, { entity_id: P });
   }
   async _ma(command, data) {
+    if (this._maUser() && MA_AS_USER.test(command)) data = Object.assign({}, data, { user: this._maUser() });
     let r;
     try { r = await this._svc('mass_queue', 'send_command', { config_entry_id: this._mqEntry, command, data }, null, true); }
     catch (e) { if (/expected a dictionary/i.test((e && e.message) || '')) return null; throw e; }
@@ -5143,6 +5150,7 @@ const MAEP_ED_LABELS = {
   recent_count: 'Recently heard (entries)',
   list_nav: 'Long lists: move through them with',
   library_view: 'Library pages start as',
+  ma_username: 'Music Assistant user',
   color_theme: 'Color',
   station_badge: 'Show the station logo on the song cover (radio)',
   discover_rows: 'Discover page rows',
@@ -5193,6 +5201,7 @@ const MAEP_ED_HELP = {
   search_limit: 'How many songs, artists, albums, … Search shows of each kind. The default is 12.',
   list_nav: 'On long A–Z lists of artists, albums, playlists, stations and audiobooks.',
   library_view: 'The button at the top of those pages switches between tiles and a list, and each screen remembers it.',
+  ma_username: 'Your username in Music Assistant (Settings → Users). Favorites, library pages and search then show what you see in the Music Assistant app. Empty: the account of the Home Assistant integration.',
   color_theme: 'The accent color of buttons, bars and highlights. From the song’s cover: it changes with each song (grey covers keep green).',
   station_badge: 'While a radio station plays a song with its own cover, the station logo shows as a small badge on it.',
   artist_tap: 'Show their albums (good for audio drama series), or start playing the artist right away.',
@@ -5293,6 +5302,7 @@ class MAEasyPlayerCardEditor extends HTMLElement {
         { name: 'home_path', selector: { text: {} } },
       ] },
       { type: 'expandable', name: 'maep_library', flatten: true, title: T_('Library'), icon: 'mdi:music-box-multiple-outline', schema: [
+        { name: 'ma_username', selector: { text: {} } },
         { name: 'library_view', selector: { select: { mode: 'dropdown', options: [['', 'Tiles'], ['list', 'A list']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'list_nav', selector: { select: { mode: 'dropdown', options: [['', 'A slider on the right edge'], ['letters', 'A # A–Z bar'], ['off', 'Neither (Load more button)']].map(([value, l]) => ({ value, label: T_(l) })) } } },
         { name: 'artist_tap', selector: { select: { mode: 'dropdown', options: [['', 'Show their albums'], ['play', 'Play the artist']].map(([value, l]) => ({ value, label: T_(l) })) } } },
@@ -5659,6 +5669,8 @@ const MAEP_STRINGS = {
     'Jump through the list': 'Durch die Liste springen', 'Couldn’t jump there, try again': 'Sprung nicht möglich, bitte noch einmal versuchen',
     'Long lists: move through them with': 'Lange Listen: blättern mit', 'On long A–Z lists of artists, albums, playlists, stations and audiobooks.': 'In langen A–Z-Listen von Künstlern, Alben, Playlists, Sendern und Hörbüchern.',
     'Show as a list': 'Als Liste zeigen', 'Show as tiles': 'Als Kacheln zeigen', 'Library pages start as': 'Bibliothek anfangs als', 'Tiles': 'Kacheln', 'A list': 'Liste',
+    'Music Assistant user': 'Music-Assistant-Benutzer',
+    'Your username in Music Assistant (Settings → Users). Favorites, library pages and search then show what you see in the Music Assistant app. Empty: the account of the Home Assistant integration.': 'Dein Benutzername in Music Assistant (Einstellungen → Benutzer). Favoriten, Bibliothek und Suche zeigen dann, was du in der Music-Assistant-App siehst. Leer: das Konto der Home-Assistant-Integration.',
     'The button at the top of those pages switches between tiles and a list, and each screen remembers it.': 'Die Taste oben auf diesen Seiten wechselt zwischen Kacheln und Liste; jeder Bildschirm merkt sich das.',
     'A slider on the right edge': 'Schieberegler am rechten Rand', 'A # A–Z bar': '# A–Z-Leiste', 'Neither (Load more button)': 'Nichts davon (Taste „Mehr laden“)',
     'Leave empty to find it automatically.': 'Leer lassen, dann wird sie automatisch gefunden.',

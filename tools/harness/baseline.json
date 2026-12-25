@@ -45,6 +45,7 @@
    "lyrics_offset",
    "ma_token",
    "ma_url",
+   "ma_username",
    "maep_cardbg_cover",
    "min_art_width",
    "min_height",
