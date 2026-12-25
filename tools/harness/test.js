@@ -14,6 +14,9 @@ const hass = {
   callService: async () => {},
   /* Music Assistant answers: one loaded config entry, and 60 library items per kind (so "Load more" shows). */
   callWS: async (m) => {
+    /* "harness_calls": true — lists every service call after the RESULT line (CALL service [command] {user}), e.g. to see ma_username go along. */
+    if ((window.CFG || {}).harness_calls && m.type === 'call_service') (window.CALLS = window.CALLS || []).push(m.service + (m.service_data.command ? ' ' + m.service_data.command : '')
+      + ' ' + JSON.stringify({ username: m.service_data.username, user: (m.service_data.data || {}).user }));
     if (m.type === 'config_entries/get') return m.domain === 'music_assistant' ? [{ entry_id: 'test', state: 'loaded' }]
       : m.domain === 'mass_queue' && MQ ? [{ entry_id: 'mq', state: 'loaded' }] : [];
     /* With "harness_mq": true in the config: Music Assistant Queue Actions answers too (12 podcasts, nothing else). */
@@ -111,4 +114,5 @@ setTimeout(() => {
   L.textContent += '\nRESULT ' + JSON.stringify({ host: card.className, g: getComputedStyle(card).getPropertyValue('--g').trim(), bg: (R.querySelector('.box > .wrap') && getComputedStyle(R.querySelector('.box > .wrap')).backgroundColor) || '', np: (R.querySelector('.np') || {}).className || '', h: Math.round(C.height),
     scrollers: [...R.querySelectorAll('*')].filter((e) => { const k = getComputedStyle(e); return /auto|scroll/.test(k.overflowY) && e.scrollHeight > e.clientHeight + 1; })
       .map((e) => e.tagName.toLowerCase() + '.' + String(e.className).trim().replace(/\s+/g, '.')), boxes, out }) + '\n';
+  (window.CALLS || []).forEach((c) => { L.textContent += 'CALL ' + c + '\n'; });
 }, 3500);
