@@ -38,6 +38,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 - Bibliotheksseiten: `_htmlLibrary()` rund Zeile 2037. Kacheln oder Liste kommen aus dem Original (`library_view`, Knopf auf der Seite, `_rowsOn()` rund Zeile 2055; unser früheres `library_layout` gilt dort als zweiter Name). Lange A–Z-Listen (ab `NAV_MIN = 40`, Zeile 326) laden nur den sichtbaren Teil in Abschnitten von `PAGE` (`_lz…`, `list_nav`); `_lzFit()` (rund Zeile 2549) gibt der Liste bei wachsender Karte eine Bildschirmhöhe (`--lzmin`).
 - CSS-Block für `fixed_height` am Ende des Stylesheets (rund Zeile 4617–4640). Er schaltet dort auch `--lzmin` ab. Die Handy-Regeln (`fixhm`) stehen in `@container maep (max-width:700px)`.
 - Visueller Editor rund Zeile 4649–4960, Speichern in `_changed()` (rund Zeile 4938).
+- Benutzer in MA: `ma_username` → `_maUser()`, `_svc()` (`username` bei `get_library` / `search`) und `_ma()` (`user` bei `MA_AS_USER`). `play_media` und die Warteschlange laufen weiter als Konto der Integration.
 - `PAGE = 50` (Zeile 324): wie viele Einträge die Bibliotheksseiten auf einmal laden (bei `list_nav: off` bis „Mehr laden“, sonst je Abschnitt).
 
 ## Stolperfallen im CSS
@@ -96,6 +97,7 @@ Updates vom Original werden nicht laufend übernommen. Grössere Versionen des O
 32. [x] `keep_awake` (`playing` / `true` / `always`): Bildschirm bleibt an, solange Musik läuft bzw. immer, auf jeder Seite der Karte (`_wakeSync()` in `_onHass()`, `setConfig()`, `visibilitychange`; Screen Wake Lock, nur über https; Home-Assistant-App von Hand ausprobieren).
 33. [x] Sanfter Farbwechsel bei `color_theme: cover`: in JavaScript Bild für Bild über 0,7 s (`_tintFade()`, `_tintStop()`), nicht mit `CSS.registerProperty` (gälte für die ganze Seite und könnte gleichnamige Variablen anderer Karten stören); „Bewegung reduzieren“ springt. Der Testaufbau ruft vor dem Messen `_tintStop(true)` auf.
 34. [x] Eigene Screenshots für die README: `tools/harness/screenshots.py` erzeugt `screenshot-fork-phone.jpg` und `screenshot-fork-medium.jpg` (Demo-Song und gezeichnetes Cover über `harness_demo`, Sprache Englisch).
+35. [x] `ma_username` (v2.14.0.19): Favoriten, Bibliothek und Suche als MA-Benutzer. MA speichert Favoriten pro Benutzer; ohne `username` fragt HA bei `music_assistant.get_library` als `homeassistant_system` (die Suche nähme den angemeldeten HA-Benutzer, falls verknüpft). `_maUser()`; `_svc()` gibt `username` an `get_library` / `search`, `_ma()` gibt `user` an die MA-Befehle in `MA_AS_USER` (nur solche mit `allow_impersonation` in MA, sonst Fehler; `count`, `recommendations`, `recently_played_items` können es nicht). Testaufbau: `harness_calls` listet die Aufrufe.
 
 ## Release und Update
 - Ablauf: Regressionstest laufen lassen, `CCM_VERSION` hochzählen (`2.14.0.N`) und committen, pushen. Den Release-Text (Englisch: `## Changes` …, `## Update` …) in eine Datei im Scratchpad schreiben, dann `git tag -a v2.14.0.N --cleanup=verbatim -F <datei>` und das Tag pushen. Ohne `--cleanup=verbatim` löscht git die Zeilen mit `#`.
